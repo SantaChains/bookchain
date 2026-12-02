@@ -1,6 +1,6 @@
 export const DEFAULT_THEME_MODE = 'light';
 export const THEME_MODE_STORAGE_KEY = 'theme-mode';
-export const DEFAULT_THEME_ID = 'kindle-paper';
+export const DEFAULT_THEME_ID = 'classic-blue';
 export const DEFAULT_FONT_SIZE_ID = '18';
 
 export const THEMES = [

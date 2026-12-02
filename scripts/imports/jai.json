@@ -1,0 +1,66 @@
+{
+  "mode": "merge",
+  "slug": "jai",
+  "sources": [
+    {
+      "type": "dir",
+      "from": "../../archive/The_Way_to_Jai/book",
+      "imageDirs": [
+        { "from": "../../archive/The_Way_to_Jai/images", "to": "images" }
+      ],
+      "replacements": [
+        { "find": "https://github.com/Ivo-Balbaert/The_Way_to_Jai/tree/main/images/", "replace": "/docs/jai/images/" },
+        { "find": "https://github.com/Ivo-Balbaert/The_Way_to_Jai/raw/main/images/", "replace": "/docs/jai/images/" },
+        { "find": "debug info (array<T> instead", "replace": "debug info (array\\<T\\> instead" },
+        { "find": "https://github.com/Ivo-Balbaert/The_Way_to_Jai/blob/main/book/05C_Ascii_table.pdf", "replace": "/docs/jai/images/05C_Ascii_table.pdf" }
+      ],
+      "copyFiles": [
+        { "from": "../../archive/The_Way_to_Jai/book/05C_Ascii_table.pdf", "to": "images/05C_Ascii_table.pdf" }
+      ],
+      "sections": [
+        { "match": "^(00A|01A|01B)", "dir": "00-preface", "title": "序与概览" },
+        { "match": "^(02A|02B|03A|04A|04B|04C|04E)", "dir": "01-getting-started", "title": "上手环境" },
+        { "match": "^(05A|05B|06A|06B|07A|08A|08B|09A|10A|12A|13A|14A|15A|16A|17A)", "dir": "02-language", "title": "语言基础" },
+        { "match": "^(18A|18B|18C|19A|19B|19C|19D)", "dir": "03-data", "title": "数组与字符串" },
+        { "match": "^(04D|11A|21A)", "dir": "04-memory", "title": "内存管理" },
+        { "match": "^(20A|22A|23A|23B|24A|25A|26A|26B|26C)", "dir": "05-advanced", "title": "进阶特性" },
+        { "match": "^(27A|28A|29A|30A|30B|31A|32A)", "dir": "06-systems", "title": "系统编程" },
+        { "match": "^(33A|34A|35A|36A|37A|65A)", "dir": "07-modules", "title": "模块与生态" },
+        { "match": "^(50A|51A|52A)", "dir": "08-projects", "title": "实战项目" }
+      ]
+    },
+    {
+      "type": "split",
+      "from": "../../archive/JaiPrimer/JaiPrimer.md",
+      "fallbackTitle": "Introduction",
+      "include": [
+        "data-oriented-structures",
+        "reflection-and-run-time-type-information",
+        "code-refactoring",
+        "other-cool-stuff"
+      ],
+      "renames": {
+        "data-oriented-structures": "90A_Data-oriented_structures",
+        "reflection-and-run-time-type-information": "90B_Reflection_and_RTTI",
+        "code-refactoring": "90C_Code_refactoring",
+        "other-cool-stuff": "90D_Other_cool_stuff"
+      },
+      "dir": "09-primer",
+      "section": "Primer 专题"
+    },
+    {
+      "type": "split-merge",
+      "from": "../../archive/JaiPrimer/JaiPrimer.md",
+      "fallbackTitle": "Introduction",
+      "include": ["planned", "not-planned", "proposed-features"],
+      "output": "10-roadmap/91A_Jai_roadmap.md",
+      "title": "Jai 语言路线图（Planned / Not planned / Proposed）",
+      "section": "现状与路线图"
+    },
+    {
+      "type": "file",
+      "from": "scripts/imports/assets/jai-status-2026-12.md",
+      "output": "10-roadmap/92A_Status_2026-12.md"
+    }
+  ]
+}

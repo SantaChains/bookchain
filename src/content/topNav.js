@@ -1,17 +1,9 @@
-// Top navigation is a thin manual list. Each entry is a *reference* —
-//
-//   { kind: 'book',       id }         → label/href looked up from BOOKS
-//   { kind: 'collection', id }         → label/href looked up from COLLECTIONS
-//   { kind: 'route',      label, href }→ static label + href (use for pages
-//                                        that aren't books/collections, e.g.
-//                                        the /ai-insights archive feed)
-//
-// Order in this array == display order in the nav. Adding/removing an entry
-// is the only thing you need to touch when changing the top nav.
+// 顶部导航。数据源 ./site.json。每项是一个引用：
+//   { kind: 'book', id }          → 标签/链接从 BOOKS 查
+//   { kind: 'collection', id }    → 标签/链接从 COLLECTIONS 查
+//   { kind: 'route', label, href} → 静态标签 + 链接
+// 数组顺序即展示顺序。
 
-export const TOP_NAV = Object.freeze([
-  { kind: 'route',      label: 'AI 前沿学习',   href: '/ai-insights' },
-  { kind: 'book',       id: 'rust-course' },
-  { kind: 'collection', id: 'learn-ai' },
-  { kind: 'collection', id: 'mba' }
-]);
+import site from './site.json';
+
+export const TOP_NAV = Object.freeze(site.topNav.map((entry) => Object.freeze({ ...entry })));

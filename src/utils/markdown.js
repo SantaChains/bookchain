@@ -64,9 +64,23 @@ export function resolveMarkdownAssetUrl(assetPath, markdownUrl) {
   return resolveContentAssetUrl(assetPath, markdownUrl);
 }
 
+// 给根绝对路径补 PUBLIC_URL 前缀（GitHub Pages 项目站部署在 /<repo>/ 子路径下，
+// 内容里写死的 /docs/... 链接必须跟随）。开发环境 PUBLIC_URL 为空，原样放行。
+export function withPublicUrl(path) {
+  if (typeof path !== 'string' || !path.startsWith('/')) {
+    return path;
+  }
+  const base = process.env.PUBLIC_URL || '';
+  return base ? `${base}${path}` : path;
+}
+
 export function resolveContentAssetUrl(assetPath, baseUrl) {
   if (!assetPath || !isRelativeContentPath(assetPath) || !baseUrl) {
-    return proxyAssetHost(assetPath);
+    return proxyAssetHost(
+      typeof assetPath === 'string' && assetPath.startsWith('/')
+        ? withPublicUrl(assetPath)
+        : assetPath
+    );
   }
 
   const baseOrigin = typeof window !== 'undefined' ? window.location.origin : 'https://example.com';

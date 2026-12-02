@@ -1,0 +1,56 @@
+# NOTICE — 第三方代码与衍生归属
+
+## 1. beat-ai（本仓库的来源项目）
+
+本仓库的站点框架（React 文档渲染引擎、路由推导、主题系统、构建脚本结构）
+衍生自 origin-brain 组织的 beat-ai 项目。
+
+- 上游仓库: https://github.com/origin-brain/beat-ai
+- 上游站点: https://beatai.org
+- 版权: Copyright (c) origin-brain 组织及 beat-ai 项目贡献者
+
+**许可证状态声明**：截至本 NOTICE 书写时（2026-12），上游仓库未附带任何
+开源许可证（GitHub API 报告 license: null）。依据默认版权规则，上游保留
+所有权利。本仓库以 fork 形式保留完整出处链，仅作个人学习与研究使用；
+如需公开发布或再分发，应先取得上游作者的明确授权，或推动上游选择
+MIT / Apache-2.0 / CC-BY 等许可证。
+
+## 2. The Way to Jai
+
+`public/docs/way-to-jai/` 与 `mdbook/src/way-to-jai/` 的全部内容
+（含 images/）导入自 Ivo Balbaert 的 The Way to Jai 项目。
+
+- 上游仓库: https://github.com/Ivo-Balbaert/The_Way_to_Jai
+- 许可证: **Apache License 2.0**（随上游仓库分发，见其 LICENSE 文件）
+- 版权: Copyright The Way to Jai 贡献者（Ivo Balbaert 及贡献者）
+
+导入时仅做了格式转换（图片链接本地化），未修改正文内容。
+
+## 3. JaiPrimer
+
+`public/docs/jai-primer/` 与 `mdbook/src/jai-primer/` 的全部内容
+导入自 BSVino（VinoBS）的 JaiPrimer 项目。
+
+- 上游仓库: https://github.com/BSVino/JaiPrimer
+- 许可证状态: **上游仓库未附带许可证文件**（默认保留所有权利）。
+  依据作者公开文章的立场，内容供社区学习使用；正式再分发授权
+  正在与原作者对接中，取得书面授权前本仓库不作商业化使用。
+- 版权: Copyright (c) BSVino（VinoBS）
+
+导入时仅做了格式转换（按章节切分为多文件并注入标题元数据），
+未修改正文内容。
+
+## 4. mdbook
+
+`mdbook/book/` 构建产物由 [mdbook](https://github.com/rust-lang/mdbook)
+（Mozilla Public License 2.0）生成，配色方案来自
+[catppuccin/mdBook](https://github.com/catppuccin/mdBook)
+（MIT License，经 mdbook-catppuccin preprocessor 应用）。两者本身
+不随本仓库分发。
+
+## 5. 上游站点框架（来源声明）
+
+`scripts/build-index.mjs`、`scripts/build-mdbook.mjs`、
+`scripts/lib/content-scan.mjs`（文章索引规则引擎与 mdbook 投影）以及
+`src/content/site.json` 的内容注册表设计为本仓库的修改与新增部分，
+归属于 SantaChains。

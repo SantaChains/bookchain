@@ -42,3 +42,13 @@ temp-article
 /public/docs/**/*.avif
 /public/docs/**/*.bmp
 /public/docs/**/*.ico
+
+# mdbook 生成区（book.toml 手写保留，src/book 由脚本重建）
+mdbook/src/
+mdbook/book/
+
+# build-index 生成物
+public/sitemap.txt
+
+# build-index 生成物
+public/sitemap.txt

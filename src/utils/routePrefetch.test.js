@@ -1,9 +1,7 @@
 const mockLoaders = {
-  aiInsights: jest.fn(),
-  collectionPage: jest.fn(),
-  notFound: jest.fn(),
   bookPage: jest.fn(),
-  tag: jest.fn()
+  tag: jest.fn(),
+  notFound: jest.fn()
 };
 
 jest.mock('./routeModuleLoaders', () => ({
@@ -25,21 +23,18 @@ beforeEach(() => {
 });
 
 test('resolves route ids from internal paths', () => {
-  expect(getRouteIdForPath('/')).toBe('aiInsights');
-  expect(getRouteIdForPath('/ai-insights')).toBe('aiInsights');
+  // 根路径跟随 site.json 的 homePath（当前指向 Jai 手册的文章页）
+  expect(getRouteIdForPath('/')).toBe('bookPage');
+  expect(getRouteIdForPath('/jai/00-preface/00A_Preface')).toBe('bookPage');
   expect(getRouteIdForPath('/tags/Artificial%20Intelligence')).toBe('tag');
-  expect(getRouteIdForPath('/learn-ai')).toBe('collectionPage');
-  expect(getRouteIdForPath('/learn-ai/deep-learning/chapter-01/lesson-01')).toBe('bookPage');
-  expect(getRouteIdForPath('/mba')).toBe('collectionPage');
-  expect(getRouteIdForPath('/mba/elon-book/about')).toBe('bookPage');
-  expect(getRouteIdForPath('/rust-course/about-book')).toBe('bookPage');
-  expect(getRouteIdForPath('https://example.com/rust-course/about-book')).toBeNull();
+  expect(getRouteIdForPath('/no-such-book/page')).toBe('notFound');
+  expect(getRouteIdForPath('https://example.com/jai/intro')).toBeNull();
 });
 
 test('deduplicates route module preloads by resolved route id', async () => {
   await Promise.all([
-    preloadRouteForPath('/rust-course/about-book'),
-    preloadRouteForPath('/rust-course/into-rust')
+    preloadRouteForPath('/jai/00-preface/00A_Preface'),
+    preloadRouteForPath('/jai/02-language/18A_Arrays')
   ]);
 
   expect(mockLoaders.bookPage).toHaveBeenCalledTimes(1);

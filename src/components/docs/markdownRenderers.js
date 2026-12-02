@@ -1,6 +1,7 @@
 import React from 'react';
 import { defaultSchema } from 'rehype-sanitize';
-import { getTextContent, resolveMarkdownAssetUrl, slugifyHeading } from '../../utils/markdown';
+import { getTextContent, resolveMarkdownAssetUrl, slugifyHeading, withPublicUrl } from '../../utils/markdown';
+import { Link } from 'react-router-dom';
 import Prism from '../../utils/prism';
 
 function fallbackCopyText(text) {
@@ -196,8 +197,19 @@ export function createDocMarkdownComponents({
     p({ node, ...props }) {
       return <p className="doc-p" {...props} />;
     },
-    a({ node, children, ...props }) {
-      return <a className="doc-link" {...props}>{children}</a>;
+    a({ node, children, href, ...props }) {
+      // 站内文章路由（根绝对路径且非静态文件）→ react-router Link，
+      // 跟随 Router basename（Pages 子路径部署时自动带上 /<repo>/）。
+      const isInternalRoute = typeof href === 'string'
+        && href.startsWith('/')
+        && !/\.[a-z0-9]+$/i.test(href.split('#')[0]);
+
+      if (isInternalRoute) {
+        return <Link className="doc-link" to={href}>{children}</Link>;
+      }
+
+      // 其余（外链、静态资源如 PDF）：根绝对路径补 PUBLIC_URL 前缀
+      return <a className="doc-link" {...props} href={withPublicUrl(href)}>{children}</a>;
     },
     img({ node, src, alt, ...props }) {
       const resolvedSrc = resolveMarkdownAssetUrl(src, markdownUrl);

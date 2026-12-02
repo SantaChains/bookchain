@@ -1,12 +1,10 @@
-import { PAGE_CONFIG, PAGE_IDS } from './pageConfig';
-import { AI_INSIGHTS_PATH, HOME_PATH } from './siteRoutes';
+import { PAGE_IDS } from './pageConfig';
+import { HOME_PATH } from './siteRoutes';
 import { ROUTE_MODULE_LOADERS } from './routeModuleLoaders';
 import {
   getBookByPathname,
   getCollectionByPathname
 } from '../content';
-
-const LEGACY_LEARN_CLAUDE_CODE_BASE_PATH = '/learn-claude-code';
 
 const routeModulePreloadCache = new Map();
 
@@ -37,22 +35,9 @@ export function getRouteIdForPath(target) {
     return null;
   }
 
-  // / and /ai-insights both end up rendering the ai-insights BookPage now,
-  // so prefetch the bookPage chunk instead of the (deleted) archive chunk.
-  if (pathname === '/' || pathname === HOME_PATH || pathname === AI_INSIGHTS_PATH) {
-    return PAGE_IDS.bookPage;
-  }
-
-  if (pathname === PAGE_CONFIG[PAGE_IDS.genesisLab].path) {
-    return PAGE_IDS.genesisLab;
-  }
-
-  if (pathname === PAGE_CONFIG[PAGE_IDS.square].path) {
-    return PAGE_IDS.square;
-  }
-
-  if (pathname === PAGE_CONFIG[PAGE_IDS.logoShowcase].path) {
-    return PAGE_IDS.logoShowcase;
+  // 根路径跟随 site.json 的 homePath 落地（可能指向文章页或合集页）
+  if (pathname === '/') {
+    return getRouteIdForPath(HOME_PATH);
   }
 
   if (pathname.startsWith('/tags/')) {
@@ -63,7 +48,7 @@ export function getRouteIdForPath(target) {
     return PAGE_IDS.collectionPage;
   }
 
-  if (getBookByPathname(pathname) || pathname.startsWith(`${LEGACY_LEARN_CLAUDE_CODE_BASE_PATH}/`)) {
+  if (getBookByPathname(pathname)) {
     return PAGE_IDS.bookPage;
   }
 

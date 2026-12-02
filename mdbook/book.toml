@@ -1,0 +1,17 @@
+# 手写配置，build-mdbook.mjs 首次生成后不会被脚本覆盖。
+[book]
+title = "Jai 语言学习手册 · Learn Jai 中文教程"
+authors = ["SantaChains"]
+src = "src"
+language = "zh-CN"
+
+[build]
+build-dir = "book"
+create-missing = false
+
+[output.html]
+# Catppuccin 配色（MIT，见 NOTICE）：默认 Latte 浅色，暗色 Mocha。
+# 主题 css 来自 https://github.com/catppuccin/mdBook/releases（catppuccin.css）
+additional-css = ["./theme/catppuccin.css"]
+default-theme = "latte"
+preferred-dark-theme = "mocha"

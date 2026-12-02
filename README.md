@@ -1,34 +1,137 @@
-# BeatAI
+# bookchain（原 beat-ai 框架的复用骨架）
 
-> 最近 30 天发布 · 完整列表见 <https://beatai.org/ai-insights>
+> fork 自 [origin-brain/beat-ai](https://github.com/origin-brain/beat-ai)（[beatai.org](https://beatai.org)），
+> 已剥离全部站点内容，保留「markdown 文章 → 按规则自动分组、排序、排版」的最小架构。
+> 归属与许可证状态见 [NOTICE](NOTICE)。
 
-### 2026-08-20
+一句话：**往 `public/docs/<书目录>/` 里丢 markdown，其余全自动。**
 
-- [“上下文工程：悄然取代 prompt 工程的学科”](https://beatai.org/ai-insights/context-engineering-the-discipline-that-quietly-replaced-prompt-engineering?mode=read)  
-  prompt 工程旨在找到合适的词语。上下文工程则旨在决定模型究竟能看到什么——这是 Agentic AI 中最关键的技能。这是一份深入全面的指南。
-- [Agent 的经济学：token 计费、缓存和路由](https://beatai.org/ai-insights/the-economics-of-agents-token-accounting-caching-and-routing?mode=read)  
-  你的 agent 没有性能问题，而是有单位经济效益问题——解决之道在于工程设计，而非增加预算。
-- [飞行记录仪：AI agent 追踪与可观测性端到端指南](https://beatai.org/ai-insights/the-flight-recorder-an-end-to-end-guide-to-tracing-and-observability-for-ai-agents?mode=read)  
-  你无法修复看不见的问题。如何为 LLM 应用和 agent 添加插桩、追踪和评估，并真正加以改进——从第一个 span 到生产级质量循环。
-- [框架即产品：智能体 AI 框架端到端指南](https://beatai.org/ai-insights/the-harness-is-the-product-an-end-to-end-guide-to-harnessing-in-agentic-ai?mode=read)  
-  这是一个困扰了我很久的难题，也是几乎所有开始使用人工智能进行开发的人都会遇到的难题。
+- React 站（SPA）：dev server 与静态构建，文章目录自动生成
+- mdbook 静态站：同一份内容、同一套规则，产出 `SUMMARY.md` 并调用 mdbook 构建
 
-### 2026-08-06
+## 快速开始
 
-- [混合专家（MoE）LLM](https://beatai.org/ai-insights/mixture-of-experts-moe-llms?mode=read)  
-  从零开始理解 DeepSeek、Grok 和 Mixtral 等模型……
-- [Agentic Harness 的可观测性](https://beatai.org/ai-insights/observability-for-the-agentic-ai-harness?mode=read)  
-  OpenTelemetry 日志记录、Evals 与 FinOps（适用于 AI agent）
-- [自训练人工智能的兴起：当算法向算法学习](https://beatai.org/ai-insights/the-rise-of-self-training-ai-when-algorithms-learn-from-algorithms?mode=read)  
-  深入探究重塑现代人工智能的递归训练循环——以及那些无人足够重视的安全漏洞、对抗风险和四眼控制失效
-- [什么是编排者？为什么软件需要编排者？](https://beatai.org/ai-insights/whats-an-orchestrator-and-why-does-software-need-one?mode=read)  
-  一个新的职位名称，属于那些靠指挥系统、agent 和结果来交付系统的专家
+```bash
+npm install --legacy-peer-deps   # react-scripts 5 与 TS5 存在 peer 冲突，必须带此参数
+npm start                        # prestart 自动生成 _meta.json，然后起 dev server
+npm run mdbook:build             # 生成 mdbook/src + SUMMARY.md，并调 mdbook build
+```
 
-### 2026-07-29
+mdbook CLI 需要单独安装：`scoop install mdbook`。静态产物在 `mdbook/book/`。
 
-- [Anthropic 指出，Agentic Analytics 不仅仅是 text-to-SQL](https://beatai.org/ai-insights/anthropic-is-telling-you-that-agentic-analytics-is-not-just-text-to-sql?mode=read)  
-  Anthropic 的 Agentic Analytics 套件使用 Claude 实现了 95% 的准确率，他们在最新文章中分享了其实现方法。值得信赖的分析关键在于语义层、技能、评估和数据工程。
-- [我在 MacBook 上从零开始构建了一个 GPT——第 1-5 天：从二元语法到可运行的自注意力头](https://beatai.org/ai-insights/i-built-a-gpt-from-scratch-on-a-macbook-days-1-5-from-a-bigram-to-a-working-self-attention-head?mode=read)  
-  本文将从第一性原理出发，一步步用 PyTorch 手动构建 Transformer 的核心机制——包含真实代码、真实训练数据，以及每个选择背后的实际逻辑。不使用 nn.Transformer，没有捷径，只有好奇心和大量的 print() 语句。
-- [为什么机器学习能在百万维度中发现秩序](https://beatai.org/ai-insights/why-machine-learning-finds-order-in-a-million-dimensions?mode=read)  
-  流形假设解释了为什么图像、语音和其他现实世界的数据不会随机填充巨大的空间，而是聚集在隐藏的低维形状附近。
+## 添加一本书（三步）
+
+1. `src/content/site.json` 的 `books` 里加一项：
+
+   ```json
+   {
+     "id": "my-book",
+     "slug": "my-book",
+     "docsDir": "my-book",
+     "title": "我的书",
+     "description": "描述",
+     "metaFile": "/docs/my-book/_meta.json",
+     "defaultEntry": "intro",
+     "grouping": "tree",
+     "rootSectionTitle": "开始"
+   }
+   ```
+
+2. 在 `public/docs/my-book/` 丢 markdown（可放子目录）。
+3. 跑 `npm run index`（dev/build 前也会自动跑）。
+
+挂到合集：把书 id 加进 `collections[].bookIds`，URL 自动变成
+`<collection.basePath>/<book.slug>/...`；不挂合集则直接 `/<book.slug>/...`。
+根路径落地页由 `site.json` 的 `homePath` 声明（可直接指向一篇文章）。
+
+## 从外部仓库导入（去重合并示例：Jai 双书合一）
+
+`scripts/imports/jai.json` 演示了完整能力——把两个来源不同的仓库合并成
+一本书：
+
+| 来源 | 处理方式 |
+|---|---|
+| [The Way to Jai](https://github.com/Ivo-Balbaert/The_Way_to_Jai) 全部 60 篇 | `dir` 来源：按文件名正则重排进 9 个逻辑小节（`sections`），注入 `section` 中文标题，图片/附件本地化，跨章 `.md` 链接（相对路径与 GitHub URL 两种形式）自动改写为站内路由 |
+| [JaiPrimer](https://github.com/BSVino/JaiPrimer) 14 章大文件 | `split` 来源：按 setext 标题切章后**只保留 4 个两书不重叠的独有章节**（数据导向结构 / 反射与 RTTI / 代码重构 / 其他亮点），落 `09-primer/` |
+| JaiPrimer 的 Planned / Not planned / Proposed 三章 | `split-merge` 来源：三章合一篇《Jai 语言路线图》，落 `10-roadmap/` |
+| 本站撰写的《Jai 语言现状（2026-12）》 | `file` 来源：`scripts/imports/assets/` 下的手写文档 |
+
+**去重判据**：两书主题重叠的 7 章（简介、类型系统、编译期执行、构建流程、
+多态过程、内存管理、导语）保留 The Way to Jai 的教程版（更完整、带练习），
+剔除 Primer 的概述版；Primer 独有的 4 章全部保留。改 `jai.json` 重跑
+`node scripts/import-book.mjs --only jai` 即可调整取舍。
+
+之后接入与 Jai 平级的新语言学习文档：`scripts/imports/` 加一个配置 +
+`site.json` 加一本书（或合集），导入器与两个投影自动生效。
+
+## 排版与分组规则
+
+每本书两个旋钮（写在 site.json 的书条目上）：
+
+| 字段 | 取值 | 行为 |
+|---|---|---|
+| `grouping` | `tree`（默认） | 子目录 = 章节，根目录散篇进「开始」章节并排最前 |
+| | `date` | 按月分组（「YYYY 年 M 月」），适合归档/新闻流 |
+| `sort` | `filename`（默认） | 章节内按文件名 |
+| | `date-desc` | 章节内按日期倒序 |
+
+每篇文章的 frontmatter（全部可选，缺失走兜底）：
+
+| 字段 | 缺失时的兜底 |
+|---|---|
+| `title` | 首个 H1 → 文件名 |
+| `date` | 路径中的 YYYY-MM-DD → 文件 mtime |
+| `excerpt` | 正文首个非空段落（自动剥 markdown 语法、跳过标题行） |
+| `tags` | `[]` |
+| `order` | 不参与排序；给了则数值小的排前面（优先于 sort） |
+| `section` | 覆盖所在章节的显示标题（仅 tree 分组） |
+| `draft: true` | 从目录中剔除 |
+
+规则引擎只有一个实现（`scripts/lib/content-scan.mjs`），SPA 与 mdbook
+两个投影共用，目录结构永远一致。
+
+## 两个投影
+
+| 投影 | 命令 | 输入 | 输出 |
+|---|---|---|---|
+| SPA | `npm run index`（start/build 自动） | site.json + public/docs | `public/docs/<docsDir>/_meta.json`（运行时 fetch） |
+| mdbook | `npm run mdbook` | 同一份输入 | `mdbook/src/SUMMARY.md` + 剥离 frontmatter 的内容拷贝 |
+
+`mdbook/book.toml` 首次生成后是手写文件，脚本不会覆盖；`mdbook/src/`
+每次全量重建。
+
+## 待办占位（TODO(SantaChains)）
+
+- [ ] **内容中文化翻译**：上游两书为英文原文；翻译完成后再提交 `.github/workflows/pages.yml`（当前留本地未提交，push main 不会触发部署）触发 Pages 自动部署
+- [ ] 首次部署后在仓库 Settings → Pages 将 Source 设为 `gh-pages` 分支 (root)
+- [ ] `src/utils/siteConfig.js`：换成正式域名（当前指向 santachains.github.io/bookchain 占位）
+- [ ] giscus 评论配置（需在自己仓库安装 giscus App）
+- [ ] LICENSE：上游无许可证，公开发布前需取得授权（见 NOTICE）
+
+## 致谢与第三方内容
+
+本站收录的学习文档来自以下项目，感谢原作者：
+
+| 内容 | 来源 | 许可证 |
+|---|---|---|
+| [The Way to Jai](https://github.com/Ivo-Balbaert/The_Way_to_Jai) | Ivo Balbaert | Apache-2.0 |
+| [JaiPrimer](https://github.com/BSVino/JaiPrimer) | BSVino (VinoBS) | 未附带许可证（对接授权中，见 NOTICE） |
+| 站点框架 | [origin-brain/beat-ai](https://github.com/origin-brain/beat-ai)（beatai.org） | 未附带许可证（见 NOTICE） |
+| 静态站构建 | [mdbook](https://github.com/rust-lang/mdbook) + [catppuccin/mdBook](https://github.com/catppuccin/mdBook) | MPL-2.0 / MIT |
+
+完整归属与许可证状态见 [NOTICE](NOTICE)。内容导入均为格式转换，
+未修改正文；新增外部学习文档时在 `scripts/imports/` 加一个配置文件，
+`node scripts/import-book.mjs` 即可接入（规则引擎与两个投影自动生效）。
+
+## 架构地图
+
+```
+src/content/site.json            ← 唯一的手写注册表（书/合集/导航/首页路径）
+public/docs/<docsDir>/*.md       ← 唯一的内容输入（外部文档经 import-book 导入）
+scripts/imports/<slug>.json      ← 外部学习文档的导入配置（每仓库一份）
+scripts/import-book.mjs          ← 外部仓库 → public/docs（拷贝/切分/图片本地化）
+scripts/lib/content-scan.mjs     ← 规则引擎（扫描/frontmatter/分组/兜底）
+scripts/build-index.mjs          → SPA 的 _meta.json
+scripts/build-mdbook.mjs         → mdbook 的 SUMMARY.md + 内容拷贝
+src/components/docs/             ← 文章渲染引擎（布局/侧栏/TOC/分页），无需改动
+```
