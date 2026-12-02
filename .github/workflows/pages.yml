@@ -1,5 +1,5 @@
 # bookchain Pages 部署（SPA + mdbook 双产物）。
-# 推送 main 自动构建部署；Pages source 设为 gh-pages 分支 / (root)。
+# 推送 main 自动构建；Pages 已配置为「从 gh-pages 分支部署」(build_type=legacy)。
 name: Deploy bookchain to GitHub Pages
 
 on:
