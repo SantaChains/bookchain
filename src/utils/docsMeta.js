@@ -96,7 +96,7 @@ export async function loadDocsMeta(metaUrl) {
   }
 
   const dataPromise = metaUrl
-    ? fetchJson(metaUrl)
+    ? fetchJson(resolveMetaUrl(metaUrl))
     : buildRootMeta();
 
   const request = dataPromise
