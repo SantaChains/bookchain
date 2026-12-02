@@ -1,0 +1,581 @@
+<!DOCTYPE HTML>
+<html lang="zh-CN" class="latte sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>30A 集成构建系统 - Jai 语言学习手册 · Learn Jai 中文教程</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../.././theme/catppuccin.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "latte";
+            const default_dark_theme = "mocha";
+            window.path_to_searchindex_js = "../../searchindex-49d4c4ec.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-bf0cd519.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('latte')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Jai 语言学习手册 · Learn Jai 中文教程</h1>
+
+                    <div class="right-buttons">
+                        <a href="../../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="30-集成构建系统"><a class="header" href="#30-集成构建系统">30 集成构建系统</a></h1>
+<p><strong>内置的构建系统</strong></p>
+<h2 id="引言什么是元程序"><a class="header" href="#引言什么是元程序">引言：什么是元程序？</a></h2>
+<p>C/C++ 编译器没有指定如何构建程序的方法，依赖于语言之外的系统来构建项目，如 Makefile、Ninja 和 CMake。所有这些构建系统都很笨拙，需要为不同的操作系统使用不同的系统，构建大型程序可能会非常混乱。
+在 Jai 中，你只需要 Jai 语言和编译器本身就可以编译你的代码，没有任何外部依赖。</p>
+<blockquote>
+<p>Jai 提供了一个集成的构建流程。本质上，你的源代码就是项目文件，编译选项在代码中指定。你使用编写程序的同一种语言与编译器进行交流。</p>
+</blockquote>
+<p>我们在 §3 中学习了使用 <code>jai</code> 命令编译程序，而所有命令行选项在 §2B 中进行了回顾。</p>
+<p>本章讨论的是通过运行另一个 Jai 程序来构建（在设置选项的同时编译和链接）Jai 项目：<strong>元程序</strong>，通常称为 <code>build.jai</code>（有时也称为 <code>first.jai</code>）。
+我们大部分需要的程序都在模块 <em>Compiler</em> 中定义，因此我们在本章的程序中会导入这个模块。这些程序中的大多数也可以使用 #run 在编译时运行。
+按惯例，使用 <code>#run build()</code> 运行一个名为 <code>build()</code> 的程序，但你也可以直接运行代码块 <code>#run {...}</code>（参见 <em>30.11_using_notes.jai</em>）。</p>
+<p>你的元程序会获得关于目标程序的大量非常有用的信息，包括：</p>
+<ul>
+<li>表示每个过程的语法树</li>
+<li>所有变量和所有表达式的类型</li>
+<li>每个标识符绑定到哪个声明的信息
+你可以利用这些信息做很多事情，并执行在大多数编程语言中无法实现的分析。</li>
+</ul>
+<p>当你使用 <code>jai main.jai</code> 编译一个普通的 Jai 程序时，编译器在启动时内部运行另一个元程序来编译第一个工作区。这个 <strong>默认元程序</strong> 会执行诸如设置编译器的工作目录、根据命令行参数设置输出可执行文件的默认名称，以及根据命令行参数在调试和发布构建之间切换等操作。它只接受以 <code>-</code> 开头的参数。这个元程序的源代码位于 <em>modules/Default_Metaprogram.jai</em> 中。</p>
+<blockquote>
+<p>任何带有 <strong>#compiler</strong> 指令的程序都是与编译器作为库进行交互的程序；它与编译器内部进行操作。</p>
+</blockquote>
+<h2 id="301-工作区"><a class="header" href="#301-工作区">30.1 工作区</a></h2>
+<p>你可能已经注意到，每次成功的编译输出（比如说 <code>jai main.jai</code>）都会包含这句话：<br><code>Workspace 2 ("Target Program") 的统计信息：</code><br>这里的“Target Program”指的是 <code>main.jai</code>。对于每个由编译器构建的程序，都会使用不同的 <strong>工作区</strong>。<br>一个工作区代表一个完全独立的环境，在其中我们可以编译程序。当编译器启动时，它会为命令行中你指定的第一个文件创建一个工作区。</p>
+<blockquote>
+<p>构建流程概览：编译器先在 Workspace 1 跑默认元程序（或你指定的 <code>build.jai</code> 元程序）；元程序通过 <code>Compiler</code> 模块读取源码 AST、类型与声明信息，设置输出类型、目录、优化开关、链接库等，再创建目标程序所在的 Workspace 2（以及按需的更多工作区）进行编译与链接。元程序只在编译期运行，不进入最终二进制。</p>
+</blockquote>
+<p>查看 <em>30.1_workspaces.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+#import "Compiler";
+
+build :: () {
+  w2 := get_current_workspace();        // (1)
+  print("当前工作区是 %\n", w2); // =&gt; 当前工作区是 2
+ 
+  w3 := compiler_create_workspace();    // (2)
+  if !w3 {                              // (2B)
+    print("工作区创建失败。\n");
+    return;
+  }
+  assert(w3 != 0);                      // (2C)
+  print("工作区 w3 是 %\n", w3); // =&gt; 工作区 w3 是 3
+
+  ws4 := compiler_create_workspace("Workspace 4");
+  // 为工作区 4 进行构建...
+  ws5 := compiler_create_workspace("Workspace 5");
+  // 为工作区 5 进行构建...
+}
+
+main :: () { }
+
+#run build();
+</code></pre>
+<p>一个工作区在模块 <em>Preload</em> 中被定义为一个常量：<code>Workspace :: s64;</code><br>要了解编译器当前正在工作的哪个工作区，可以使用过程 <code>get_current_workspace :: ()</code>（见 (1) 行）。该过程在运行时返回 0。<br>你可以通过过程 <code>compiler_create_workspace();</code> 要求编译器创建一个或多个不同的新工作区，该过程返回一个类型为 Workspace 的变量（见 (2) 行）。它只能在编译期执行。查看 (2B-C) 行中检查工作区是否准备就绪的方法。<br>不同的工作区彼此完全独立，一个工作区不会影响另一个工作区。</p>
+<p><em>为什么命令行中目标程序的工作区被称为 ‘Workspace 2’？</em><br>当启动编译器时，默认的构建你的程序的 Metaprogram 在工作区 #1 中启动。</p>
+<h2 id="302-源文件位置指令"><a class="header" href="#302-源文件位置指令">30.2 源文件位置指令</a></h2>
+<p>查看 <em>30.2_location.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+add :: (x: int, y: int, loc := #caller_location) -&gt; int {
+    print("add was called from line %.\n", loc.line_number); // =&gt; add was called from line 18.
+    return x + y;
+}
+
+main :: () { 
+    print("In file % line %\n", #file, #line); // (1)
+    // =&gt; In file d:/Jai/The_Way_to_Jai/examples/30/30.2_location.jai line 4
+    print("Filepath is %\n", #filepath);       // (2)
+    // =&gt; Filepath is d:/Jai/The_Way_to_Jai/examples/30/
+    loc := #location(code);                    // (3)
+    print("The code is at location %:%\n", loc.fully_pathed_filename, loc.line_number);
+    // =&gt; The code is at location d:/Jai/The_Way_to_Jai/examples/30/30.2_location.jai:3
+    add(2, 4);
+}
+</code></pre>
+<p>在运行时以及编译期间提供文件位置信息时，有一些指令可能会很有用：<br><strong>#file</strong>         包含当前文件的完整路径，包括文件名<br><strong>#line</strong>         给出该指令使用的代码行号<br><strong>#filepath</strong>     包含当前文件的路径，不包括文件名；它可以是远程文件路径。<br><strong>#location</strong>     给定一段代码，可以提取该代码的完整路径以及其行号。<br><strong>#caller_location</strong>  它给出调用过程的行号。</p>
+<p>在 Jai 中使用或设置文件路径时，始终使用正斜杠 / 作为路径分隔符，即使是在 Windows 上！</p>
+<p><strong>练习</strong>
+在 § 17.1.2 练习 (5) 中，我们实现了一个简单的 assert 语句。<br>但现在我们可以使用 <code>#location</code> 在代码中显示断言失败的位置。<br>此外，使用 § 26 中的元编程工具（如 <code>compiler_get_nodes</code> 用于 <code>code_to_string</code>，见 § 26.15），我们可以在显示断言时区分显示过程调用与其值，如下所示：</p>
+<pre><code class="language-jai">assert_eq(42, factorial(3));
+  left: 42  expr: 42
+  right: 6  expr: factorial(3)
+  loc: {"d:/Jai/testing/assert_eq.jai", 30, 15}
+</code></pre>
+<p>(见 <em>assert_eq.jai</em>)</p>
+<h2 id="303-最小构建文件"><a class="header" href="#303-最小构建文件">30.3 最小构建文件</a></h2>
+<h3 id="3031-使用-add_build_file-编译"><a class="header" href="#3031-使用-add_build_file-编译">30.3.1 使用 add_build_file 编译</a></h3>
+<p>查看 <em>30.3_build.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+#import "Compiler";
+
+build :: () {
+    w := compiler_create_workspace();                     // (1)
+    if !w {
+        print("Workspace creation failed.\n");
+        return;
+    }
+    print("The workspace w is %\n", w);   // =&gt; The workspace is 3
+
+    target_options := get_build_options(w);               // (2)
+    target_options.output_executable_name = "program";    // (3)
+    set_build_options(target_options, w);                 // (4)
+    // add_build_file("main.jai", w);
+    add_build_file(tprint("%/main.jai", #filepath), w);   // (5)
+    set_build_options_dc(.{do_output=false});             // (6)
+    }
+
+    main :: () {}
+
+    #run build();
+</code></pre>
+<p>以 <code>jai build.jai</code> 开始的构建过程在执行 <code>#run build();</code> 时在编译期完成。</p>
+<p>构建过程的第一步始终是创建一个新的工作区 w（见行 (1)），它将是工作区 3。因此后续的工作区被创建：</p>
+<ul>
+<li>工作区 1：保留用于内部编译器操作；</li>
+<li>工作区 2：保留用于目标程序，此处为 <code>build.jai</code>；</li>
+<li>工作区 3：保留用于构建脚本（我们也可以称之为脚本，尽管它完全用 Jai 编写）；</li>
+</ul>
+<p>然后我们想要配置构建选项。我们首先通过过程 <code>get_build_options(w)</code> 从工作区获取当前的构建选项，该过程返回一个 <code>Build_Options</code> 结构体实例。该结构体定义在 <em>Compiler</em> 模块中，包含一些 45 个可以调整的选项，用于控制编译方式！</p>
+<p>在这个第一个示例中，我们只设置了字段 <code>output_executable_name</code>（行 (3)）。<br>在配置完所有必要的构建选项后，我们通过过程 <code>set_build_options</code> 将其写回工作区（见行 (4)）。</p>
+<p>然后我们添加一个需要编译的文件，通过过程 <code>add_build_file</code>（见行 (5)）。它接受一个包含完整源文件路径的字符串和工作区。你可以以任何你喜欢的形式传递完整路径，此处使用 tprint 构造文件路径，使用当前路径 <code>#filepath</code> 和文件名 <code>main.jai</code>。</p>
+<p>在这种简单情况下，<code>add_build_file("main.jai", w);</code> 也能正常工作。如果你有其他文件需要编译，可以依次使用 <code>add_build_file("file.jai", w);</code> 添加。编译器会自动构建任何通过 <code>#load</code> 指令包含的文件。</p>
+<p>如果没有行 (6)，构建程序 <code>30.3_build.jai</code> 的编译会生成指定的 <code>program.exe</code>，同时也会生成构建程序本身的可执行文件（在我们的情况下名为 <code>30.exe</code>）。通常你并不关心构建过程本身的可执行文件。要禁用其生成，使用行 (6)：
+<code>set_build_options_dc(.{do_output=false});</code>
+_dc 表示在编译期间，我们指定不需要任何输出。</p>
+<p>如果你也不希望在 .build 中看到生成的字符串，可以添加：<code>set_build_options_dc(.{write_added_strings=false});</code>
+这意味着不会生成构建程序本身的可执行文件，也不会显示其编译的统计信息（工作区 2）。</p>
+<h3 id="3032-使用-add_build_string-编译"><a class="header" href="#3032-使用-add_build_string-编译">30.3.2 使用 add_build_string 编译</a></h3>
+<p>在之前的示例中，我们使用了 <code>add_build_file()</code> 函数将源文件添加到编译过程中。另一种方法是将代码作为多行字符串使用 <code>add_build_string()</code>，如下所示的最小示例：</p>
+<p>查看 <em>30.3B_build_add_build_string.jai</em>：</p>
+<pre><code class="language-jai">#import "Basic";
+#import "Compiler";
+// (1)
+TARGET_PROGRAM_TEXT :: #string DONE                
+#import "Basic";
+
+main :: () {
+    print("This program was built with meta-program 30.3B_build_add_build_string.jai\n");
+}
+DONE
+
+build :: () {
+    w := compiler_create_workspace();                     
+    target_options := get_build_options(w);             
+    target_options.output_executable_name = "build_string";    
+    set_build_options(target_options, w);                 
+    add_build_string(TARGET_PROGRAM_TEXT, w);       // (2)
+    set_build_options_dc(.{do_output=false});        
+}
+
+main :: () {
+}
+
+#run build();
+</code></pre>
+<p>在这种情况下，我们在行 (1) 后将整个程序作为一大字符串传递，并在行 (2) 中将其添加到编译过程中。没有任何限制阻止你将程序文本分成几个（有意义的）部分字符串，并为每个字符串调用 <code>add_build_string</code>。<br>现在使用命令 <code>jai 30.3B_build_add_build_string.jai</code> 来构建它，并运行生成的二进制文件 <code>build_string.exe</code>，它会输出：<br><code>This program was built with meta-program 30.3B_build_add_build_string.jai</code></p>
+<p>为什么这有用？因为以这种方式工作，代码字符串可以通过元编程在编译期生成，而不是硬编码在源文件中！</p>
+<blockquote>
+<p>元程序 <code>build.jai</code> 具有一个空的 main 入口：main :: () {}，以避免出现 ‘No entry point’ 编译器错误。</p>
+</blockquote>
+<p>当你运行可执行文件 <code>program.exe</code> 时，会从 <code>main.jai</code> 得到输出：<br><code>This program was built with a meta-program build.jai</code></p>
+<p>一个构建文件可以实例化多个工作区，以构建各种不同类型的二进制文件（可执行文件、静态/动态库）。每个构建过程与其他构建过程完全独立。</p>
+<blockquote>
+<p>使用 <code>build()</code> 函数不是必须的：你的构建文件可以只是一个 <code>#run { ... }</code>，如 30.7_generate_llvm_bitcode 中所示。</p>
+</blockquote>
+<h3 id="3033-placeholder-指令"><a class="header" href="#3033-placeholder-指令">30.3.3 #placeholder 指令</a></h3>
+<p>参见 <em>30.12_placeholder.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+#placeholder TRUTH;                     // (1)
+
+#run {
+   #import "Compiler";
+   options := get_build_options();
+   add_build_string("TRUTH :: true;", -1);  // (2)
+}
+
+main :: () {
+   print("TRUTH is %, is it a constant? %\n", TRUTH, is_constant(TRUTH));
+   // =&gt; TRUTH is true, is a constant? true
+}
+</code></pre>
+<p><strong>#placeholder</strong> 指令告诉编译器某个符号将会由编译期元程序定义/生成。<br>在程序代码中，常量 TRUTH 在行 (1) 中被“宣布”，它只在行 (2) 的 #run 块中通过 <code>add_build_string</code> 过程声明。行 (2) 中的第二个参数是工作区，-1 是表示当前工作区的值。注意 <code>#import "Compiler";</code> 也可以在 #run 块中完成。<br><code>add_build_string</code> 将一个字符串作为代码片段添加到程序中。</p>
+<p>第一个参数是一个字符串，第二个参数是你要添加到的工作区（参见 §30.1）。你可以进行各种复杂的字符串操作来创建复杂的元编程代码，然后以字符串格式将其添加到构建中。</p>
+<h2 id="304-构建选项"><a class="header" href="#304-构建选项">30.4 构建选项</a></h2>
+<p>查看 <em>30.4_build_options.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+#import "Compiler";
+
+build :: () {
+    w := compiler_create_workspace();
+    if !w {
+        print("Workspace creation failed.\n");
+        return;
+    }
+    target_options := get_build_options(w);
+
+    target_options.backend = .LLVM;  
+    set_optimization(*target_options, Optimization_Type.DEBUG, true);   // (0A)
+    // set_optimization(*target_options, Optimization_Type.OPTIMIZED);  // (0B)
+
+    target_options.output_type = .EXECUTABLE;      
+    target_options.output_executable_name = "my_program";
+    target_options.output_path = "./.build";
+
+    import_path: [..] string;
+    array_add(*import_path, ..target_options.import_path);
+    array_add(*import_path, "d:\\jai\\my_modules");
+    target_options.import_path = import_path;
+    
+    target_options.stack_trace = false;
+    target_options.backtrace_on_crash = .OFF;
+
+    target_options.array_bounds_check = .ON; // 取值: .OFF / .ON / .ALWAYS
+    target_options.cast_bounds_check  = .FATAL; 
+    target_options.null_pointer_check = .ON;
+    target_options.relative_pointer_bounds_check = .ON
+    target_options.enable_bytecode_inliner = true; 
+    
+    target_options.runtime_storageless_type_info = true;
+    target_options.dead_code_elimination = .NONE;
+
+    format := *context.print_style.default_format_struct;  // (1)
+    format.use_newlines_if_long_form = true;
+    format.indentation_width = 4;  
+    print("Build_Options for Workspace % are: %\n", w, target_options);
+    set_build_options_dc(.{do_output=false});              
+
+    set_build_options(target_options, w);
+    add_build_file("main.jai", w);
+}
+
+main :: () {}
+
+#run build();
+</code></pre>
+<p>指定应用程序的构建选项比编写程序要容易得多。在 Jai 中，所有的构建脚本都是在语言本身中完成的，并且与其余代码处于相同的环境中。这避免了使用外部构建工具（如 make 或 Visual Studio 项目文件，它们会带来自身的复杂性），并使构建过程 <strong>跨平台</strong> 且 <strong>一致</strong>。</p>
+<p><code>set_build_file_path</code> 函数让你指定输出可执行文件的路径：
+<code>set_build_file_path("./");</code><br>此设置将输出可执行文件放在当前文件夹中；这是默认值。</p>
+<p>程序中展示了几个最重要的构建选项，并在下面进行了讨论。你可以像代码中第 (1) 行及之后那样简单地打印出 Building_Struct 选项以供检查，运行命令 <code>jai 30.4_build_options.jai</code> 时会产生如下输出（详见程序代码以获取完整输出）：</p>
+<pre><code class="language-text">Build_Options for Workspace 3 are: {
+    output_type = EXECUTABLE;
+    output_flags = 0;
+    Commonly_Propagated = {
+        write_added_strings = true;
+        runtime_storageless_type_info = true;
+        shorten_filenames_in_error_messages = false;
+        use_visual_studio_message_format = false;
+...
+</code></pre>
+<h3 id="3041-优化等级"><a class="header" href="#3041-优化等级">30.4.1 优化等级</a></h3>
+<p>通过调用 <code>set_optimization</code> 过程来设置，例如：<br><code>set_optimization(*target_options, Optimization_Type.DEBUG, true);</code><br>用于调试，或：<br><code>set_optimization(*target_options, Optimization_Type.OPTIMIZED);</code><br>用于发布版本。
+在模块 <code>Compiler</code> 中定义的 <code>Optimization_Type</code> 枚举值为：</p>
+<pre><code class="language-jai">    DEBUG                :: 0;
+    VERY_DEBUG           :: 1;
+    OPTIMIZED            :: 2;
+    VERY_OPTIMIZED       :: 3;
+    OPTIMIZED_SMALL      :: 4;
+    OPTIMIZED_VERY_SMALL :: 5; 
+</code></pre>
+<p>优化构建的编译时间比调试构建长得多（约 10 倍），但比未优化构建快约 2 倍。
+这会自动关闭所有运行时检查，并指定 LLVM 代码生成的若干优化选项。</p>
+<p><strong>备注</strong>
+<code>30.4_build_options.jai</code> 中包含的大多数（如果不是全部）优化设置，通过使用 <code>set_optimization</code> 并传入适当的 <code>Optimization_Type</code> 枚举值，会自动开启或关闭。它们在这里仅用于讨论。在正常程序中，<code>set_optimization</code> 即可，无需添加额外的优化设置。</p>
+<p>要启用字节码内联，使用：<code>target_options.enable_bytecode_inliner = true;</code><br>要停止生成 .pdb 文件，使用：<code>target_options.emit_debug_info=.NONE;</code></p>
+<h3 id="3042-输出类型"><a class="header" href="#3042-输出类型">30.4.2 输出类型</a></h3>
+<p>可能的值为：.NO_OUTPUT; .DYNAMIC_LIBRARY; .STATIC_LIBRARY; .OBJECT_FILE; 默认为 .EXECUTABLE;
+（使用示例请参见 how_to/400_workspaces.jai 和 Jai\examples\output_types）</p>
+<h3 id="3043-输出可执行文件名"><a class="header" href="#3043-输出可执行文件名">30.4.3 输出可执行文件名</a></h3>
+<p>这只是可执行文件的文件名，不包含扩展名。</p>
+<h3 id="3043b-输出路径"><a class="header" href="#3043b-输出路径">30.4.3B 输出路径</a></h3>
+<p>这是可执行文件（以及其他编译器生成的文件，如 .pdb）将被写入的路径。</p>
+<h3 id="3043c-导入路径"><a class="header" href="#3043c-导入路径">30.4.3C 导入路径</a></h3>
+<p>如果你需要从不同于标准 <em>jai\modules</em> 的文件夹导入模块，请使用 <code>options.import_path</code> 如此处所示。</p>
+<h3 id="3044-后端选项"><a class="header" href="#3044-后端选项">30.4.4 后端选项</a></h3>
+<p>当前选项为 <code>.LLVM</code> 和 <code>.X64</code>。<code>.X64</code> 直接生成机器码、编译最快但不做优化，适合开发迭代；<code>.LLVM</code> 走 LLVM 代码生成，带优化、可移植到更多架构，适合发布版本。</p>
+<h3 id="3045-运行时错误和崩溃信息"><a class="header" href="#3045-运行时错误和崩溃信息">30.4.5 运行时错误和崩溃信息</a></h3>
+<p><code>stack_trace</code> 选项默认为 true。对于发布版本，设置 <code>target_options.stack_trace = false;</code><br><code>backtrace_on_crash</code> 选项默认为 .ON</p>
+<h3 id="3046-运行时检查"><a class="header" href="#3046-运行时检查">30.4.6 运行时检查</a></h3>
+<p>数组边界操作、类型转换和空指针检查可以在运行时开启或设置为 FATAL/NONFATAL（针对类型转换检查），以提高程序的健壮性，默认情况下这些检查是开启的。如果你非常确定，可以关闭它们以提高性能。</p>
+<h3 id="3047-runtime_storageless_type_info"><a class="header" href="#3047-runtime_storageless_type_info">30.4.7 runtime_storageless_type_info</a></h3>
+<p>示例：<code>target_options.runtime_storageless_type_info = true;</code><br>通过此选项，您可以指定类型表信息在运行时是否可用（参见 § 26.1）。默认值为 <em>false</em>，但如果您将其设置为 <em>true</em>，则运行时将不可用类型表信息，这会减少可执行文件的大小。您基本上是在说“我不需要所有这些数据”，但您仍然可以使用 Type_Info 和 <code>type_info</code> 函数
+这在编写嵌入式系统代码时可能很有用。</p>
+<h3 id="3047b-死代码消除"><a class="header" href="#3047b-死代码消除">30.4.7B 死代码消除</a></h3>
+<p><code>target_options.dead_code_elimination = .ALL;</code>
+通常，未在运行时调用的代码（所谓的死代码）不会被编译：死代码会被消除。<br>例如，一个在调用时会引发编译错误的函数，如果未被调用则不会产生任何错误。<br>您可以通过在构建文件中添加以下行来停止此死代码消除：<br><code>target_options.dead_code_elimination = .NONE;</code><br>或者，可以使用编译器命令行选项 <code>-no_dce</code>（参见 § 2B）。</p>
+<h3 id="3048-优化-llvm-或-x64-构建"><a class="header" href="#3048-优化-llvm-或-x64-构建">30.4.8 优化 LLVM 或 X64 构建</a></h3>
+<p>为此目的存在 Llvm_options 或 X64_Options，但要使用这些选项，您必须对后端有更深入的了解。</p>
+<p>LLVM 后端选项包含许多用于优化代码、开启或关闭 LLVM 功能的编译器选项。以下是 LLVM 选项中的一些标志，给定 <code>target_options.llvm_options</code> 结构：</p>
+<pre><code class="language-text">.enable_tail_calls = false; 
+.enable_loop_unrolling = false;
+.enable_slp_vectorization = false; 
+.enable_loop_vectorization = false; 
+// .reroll_loop = false;  // 自 LLVM 15 起禁用 (??)
+.verify_input = false; 
+.verify_output = false;
+.merge_functions = false;
+// .disable_inlining = true;    // 自 LLVM 15 起禁用 (??)
+// .disable_mem2reg = false;    // 自 LLVM 15 起禁用 (??)
+</code></pre>
+<p>通过将 <code>code_gen_optimization_level</code> 字段设置为 3、2、1 分别对应 -O3、-O2、-O1 的优化级别，可以更改 LLVM 的 -O3、-O2、-O1 优化级别。例如：<br><code>target_options.llvm_options.code_gen_optimization_level = 2</code><br>将设置 LLVM 选项为 -O2。</p>
+<h3 id="3048b-设置机器级汇编选项"><a class="header" href="#3048b-设置机器级汇编选项">30.4.8B 设置机器级汇编选项</a></h3>
+<p>参见 28.6.1</p>
+<p>所有可能的选项都可以在模块 <em>Compiler</em> 中找到。
+您可以使用选项 <code>.import_path</code> 设置额外的模块导入路径，它是一个字符串数组。</p>
+<h3 id="3049-调试和发布构建"><a class="header" href="#3049-调试和发布构建">30.4.9 调试和发布构建</a></h3>
+<p>您可以创建一个包含调试和发布选项的构建文件，如下所示：</p>
+<p>参见 <em>build_debug_release.jai</em>：</p>
+<pre><code class="language-jai">#import "Basic";
+#import "Compiler";
+
+build_debug :: () {
+  // 在此处插入调试编译选项...
+}
+
+build_release :: () {
+  // 在此处插入发布编译选项...
+}
+
+main :: () {}
+
+#run build_debug();  
+// #run build_release();
+</code></pre>
+<p>有关合适的调试 / 发布选项，请参见 § 30.8
+要为生产（发布）构建，您只需执行 <code>#run build_release();</code>，或在执行<br><code>jai build_debug_release.jai</code> 时使用命令行选项 <code>-run build_release()</code></p>
+<h3 id="30410-防止编译器消息输出"><a class="header" href="#30410-防止编译器消息输出">30.4.10 防止编译器消息输出</a></h3>
+<p>如果你想让输出更干净，可以将以下代码行添加到构建中：</p>
+<pre><code class="language-jai">target_options.text_output_flags = 0; 
+</code></pre>
+<p>这一行会禁用编译器的大部分文本输出。</p>
+<h2 id="305-更改默认的元程序"><a class="header" href="#305-更改默认的元程序">30.5 更改默认的元程序</a></h2>
+<p>以下是替换默认元程序为自定义元程序的方法：<br>你的自定义元程序应该是一个模块（我们可以称之为 Build，但任何名称都可以）。这个 Build 模块必须位于一个名为 Build 的文件夹中（要么在默认的 <code>jai/modules</code> 文件夹中，要么在一个专用的 <code>modules_folder</code> 中），该文件夹包含一个名为 module.jai 的文件。该文件必须包含一个 <code>build()</code> 函数和一个 <code>#run build()</code>（它不应该包含一个 <code>main</code> 函数）。<br>你可以从 30.3_build.jai 或 <em>modules/Minimal_Metaprogram.jai</em> 开始创建你的 Build() 模块。然后你可以按照以下方式使用你的元程序：
+<code>jai main.jai -- meta Build</code><br>如果 Build 在默认的 jai/modules 文件夹中，或者<br><code>jai main.jai -- import_dir "d:/Jai/my_modules" meta Build</code><br>如果 Build 在一个专用的 <em>d:/Jai/my_modules</em> 中。</p>
+<p>如果你想使用其他插件，请查看 <em>Default_Metaprogram</em> 模块，其中调用了插件回调函数，并在你的自定义元程序中同时调用它们。</p>
+<p>（编译器接受 – 或 — 作为硬编码编译参数的分隔符。）</p>
+<blockquote>
+<p>总结：</p>
+</blockquote>
+<ol>
+<li>你可以使用 Default_Metaprogram：<br><code>jai main.jai -optional_flags</code><br>Default_Metaprogram 会将选项标志转换为构建选项（参见 § 30.4）</li>
+<li>或者你可以编写自己的构建程序 <code>build.jai</code>（这是一个元程序，它添加了需要编译的文件 <code>main.jai</code>），因此在这种情况下你不需要使用 Default_Metaprogram：<br><code>jai build.jai</code></li>
+<li>或者（如 § 30.5 所述），你也可以通过以下方式用自定义的 Build 模块替换 Default_Metaprogram：<br><code>jai main.jai -- meta Build</code></li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../jai/06-systems/29A_Interacting_with_C.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../jai/06-systems/30B_Manipulating_the_build_process.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../jai/06-systems/29A_Interacting_with_C.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../jai/06-systems/30B_Manipulating_the_build_process.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../.././theme/jai-highlight.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

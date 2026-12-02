@@ -1,0 +1,673 @@
+<!DOCTYPE HTML>
+<html lang="zh-CN" class="latte sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>19A 处理字符串 - Jai 语言学习手册 · Learn Jai 中文教程</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../.././theme/catppuccin.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "latte";
+            const default_dark_theme = "mocha";
+            window.path_to_searchindex_js = "../../searchindex-49d4c4ec.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-bf0cd519.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('latte')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Jai 语言学习手册 · Learn Jai 中文教程</h1>
+
+                    <div class="right-buttons">
+                        <a href="../../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="19-处理字符串"><a class="header" href="#19-处理字符串">19 处理字符串</a></h1>
+<p>我们首次在 § 5.1 中遇到字符串，并且从那时起一直在使用它们。在这里我们将深入了解：</p>
+<ul>
+<li>什么是字符串？</li>
+<li>如何使用字符串构建器以获得最佳性能</li>
+<li>字符串有哪些常见操作？<br>但你可以放心，Jai 中的字符串是简单且高性能的，不像 C++ 中那样复杂。</li>
+</ul>
+<h2 id="191-什么是字符串"><a class="header" href="#191-什么是字符串">19.1 什么是字符串？</a></h2>
+<p>(参见 <em>19.1_strings.jai</em>)</p>
+<pre><code class="language-jai">#import "Basic";
+
+main :: ()  {
+    str: string = "Hello."; // (0) 等同于: str := "Hello.";
+    a := "Happy";
+    print("a's length is %\n", a.count); // (1) =&gt; a's length is 5
+    print("a's data starts at % with value %\n", a.data, a.data.*); // (2)
+    // =&gt; a's data starts at 7ff7_d2ed_2007 with value 72
+    
+    ch := "世界"; // (3)
+    print("ch's length is %\n", ch.count); // =&gt; ch's length is 6
+    print("ch's data starts at % with value %\n", ch.data, ch.data.*); //
+    // (4) =&gt; ch's data starts at 7ff7_fceb_6409 with value 228
+
+    print(str); // =&gt; Hello.
+    print("The 5th character of str is: % \n", str[5]); // (5)
+    // =&gt; The 5th character of str is: 46
+    // str[5] = #char "!"; // (6) 程序运行时崩溃
+    /*
+     程序崩溃。打印堆栈跟踪：
+     handle_exception      c:\jai\modules\Runtime_Support_Crash_Handler.jai:211
+     ... (跳过操作系统内部过程)
+     main                  d:\Jai\The_Way_to_Jai\examples\19\19.1_strings.jai:18  
+    */
+    // str[5] = "!"; // 错误：类型不匹配。所需类型：u8；给出类型：string。
+    // str[5] = '!'; // 错误：无法解析此二元运算符右侧的表达式。
+
+    // 越界检查：
+    // print("The 99th character of str is: % \n", str[99]); // (7) =&gt; 
+    /*
+    异常。
+    程序崩溃。打印堆栈跟踪：
+    handle_exception                  c:\jai\modules\Runtime_Support_Crash_Handler.jai:211
+    ... (跳过操作系统内部过程)
+    debug_break                       c:\jai\modules\Runtime_Support.jai:8
+    my_panic                          c:\jai\modules\Runtime_Support.jai:136
+    __array_bounds_check_fail         c:\jai\modules\Runtime_Support.jai:185
+    main                              d:\Jai\The_Way_to_Jai\examples\19\19.1_strings.jai:23
+    */
+
+    // 字符串到布尔值的隐式转换：
+    if str {            // (8)
+        print("string is not empty!"); // =&gt; string is not empty!
+    } else {
+        print("string is empty!");
+    }
+
+    // (9)
+    multi_line_string := #string END
+    This
+        is
+      a
+            multi-line
+    string.
+    END;
+
+    print(multi_line_string);
+    /*
+    This
+        is
+      a
+            multi-line
+    string.
+    */
+
+    // 遍历字符串中的字符：
+    for i: 0..str.count-1 {             // (10)
+            print("% -", str[i]);
+    } // =&gt; 72 -101 -108 -108 -111 -46 -
+    print("\n");
+    for i: 0..ch.count-1 {
+            print("% -", ch[i]);
+    } // =&gt; 228 -184 -150 -231 -149 -140
+    print("\n");
+    for cast([] u8) str {             // (10B)
+        print("% -", it);
+    } // =&gt; 72 -101 -108 -108 -111 -46 -
+    
+    // sprint:
+    b := "Resounding ";
+    newstr := sprint("% %!\n", b, ch); // (11)
+    print("%\n", newstr); // =&gt; Resounding 世界!
+    free(newstr);  // (12)
+
+    // 修改字符串数据：
+    // 使用 sprint:
+    chg_str := sprint("%", str);      // (12B)
+    print("chg_str is %\n", chg_str); // =&gt; chg_str is Hello.
+    for i: 0..chg_str.count - 1 {
+       if chg_str[i] == #char "."  chg_str[i] = #char "?";
+    }
+    print("chg_str after for is %\n", chg_str); // =&gt; chg_str is Hello?
+    free(chg_str);
+    // 在栈内存中：
+    SIZE :: "Hello.".count;
+    mem : [SIZE]u8;
+    memcpy (mem.data, str.data, str.count);  // (12C)
+    chg_str2 := to_string (mem.data, mem.count);
+    print("chg_str2 is %\n", chg_str2); // =&gt; chg_str2 is Hello.
+    for i: 0..chg_str2.count - 1 {
+       if chg_str2[i] == #char "."  chg_str2[i] = #char "?";
+    }
+    print("chg_str2 after for is %\n", chg_str2); // =&gt; chg_str2 is Hello?
+    // 在堆内存中：
+    chg_str3 := copy_string (str);          // (12D)
+    defer(free(chg_str3));
+    print("chg_str3 is %\n", chg_str3); // =&gt; chg_str3 is Hello.
+    for i: 0..chg_str3.count - 1 {
+       if chg_str3[i] == #char "."  chg_str3[i] = #char "?";
+    }
+    print("chg_str3 after for is %\n", chg_str3); // =&gt; chg_str3 is Hello?
+
+    // 字符串是数组视图：
+    x := "Sailor";  // (13)
+    x.count = 4;
+    print("x is: '%'\n", x);    // =&gt; x is: 'Sail'
+    x.count -= 1;
+    x.data += 1; // &lt;-- 指针前进 1 字节，现在指向 'a'
+    print("x is: '%'\n", x);    // =&gt; x is: 'ail'
+
+    buffer := cast(*u8) alloc(length);     // (14)
+    // 以某种方式填充 buffer，
+    data2: string;           
+    data2.data = buffer;
+    data2.count = length;
+
+}
+</code></pre>
+<p>在第(1)行和第(2)行中，我们看到一个简单的字符串 a 具有字段 count 和 data，这与所有数组类型一样！</p>
+<p>确实，字符串在模块 <em>Preload</em> 中定义为：</p>
+<pre><code class="language-jai">Newstring    :: struct {
+    count     : s64;  
+    data      : *u8;
+}
+</code></pre>
+<p>count 表示字符串的长度（字节数），data 是一个指向 u8（字节）的指针，即指向字符串的第一个字节。当我们解引用这个指针（<code>a.data.*</code>）时，我们得到 72，这是 ASCII ‘H’ 的十进制值。一个类型为 string 的变量始终是 16 字节大小。实际的字符存储在别处，例如常量字符串和字符串字面量存储在二进制可执行文件的只读段中。<br>空字符串 <code>""</code> 是默认值，其 count 为 0，data 为 0x0。</p>
+<p>当我们声明一个 Unicode 字符串如第(3)行的 ch 时，我们看到字节数为 6，这与字符数（2）不一致。查阅第一个字符 <a href="https://www.compart.com/en/unicode/U+4E16#:~:text=Unicode%20Character%20%E2%80%9C,%E4%B8%96%20%E2%80%9D%20%28U%2B4E16%29">‘世’</a> 告诉我们，在 <strong>UTF-8 编码</strong> 中它由 3 个字节组成，顺序为：0xE4 0xB8 0x96。第一个字节 0xE4 是十六进制的 228，是第一个指针解引用后的数据（见第(4)行）。因此，Jai 字符串是 UTF-8 编码的。</p>
+<p>另外请注意，<code>Newstring</code> 的定义与 <code>Array_View_64</code> 完全相同。<br>一个类型为 string 的变量实际上是一个 <em>数组视图</em>，其中 data 是一个 u8 数组（写作 []u8），它不是以 ‘0’ 结尾的。字符串可以始终转换为 []u8（见(10B)）。</p>
+<p>当你有一个长度为 length 的缓冲区并想创建一个字符串 strdata 时，第(14)行及后续展示了另一种方法：</p>
+<pre><code class="language-jai">strdata: string;
+strdata.count = length;
+strdata.data = buffer;
+</code></pre>
+<p>字符串常量是零终止的，可以隐式转换为 *u8 或 *s8，但 <code>y := "Hello"</code> 不能隐式转换为 *u8。</p>
+<h2 id="192-字节的一些基本操作"><a class="header" href="#192-字节的一些基本操作">19.2 字节的一些基本操作</a></h2>
+<p>如我们所知，Jai 中没有 char 类型；字符串是 []u8。
+以下在 <em>Basic</em> 中定义的字节操作有时可能会有用：</p>
+<p>查看 <em>19.2_bytes.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+#import "String"; // 用于 is_any
+
+main :: () {
+    print("%\n", to_upper(#char "a")); // =&gt; 65 - 'A' 的 ASCII 值
+    print("%\n", to_lower(#char "A")); // =&gt; 97 - 'a' 的 ASCII 值
+    print("%\n", is_digit(#char "7")); // =&gt; true
+    print("%\n", is_digit(#char "X")); // =&gt; false
+    print("%\n", is_alpha(#char "i")); // =&gt; true
+    print("%\n", is_alnum(#char "9")); // =&gt; true
+    print("%\n", is_space(#char " ")); // =&gt; true
+    print("%\n", is_space(#char "\t")); // =&gt; true
+    print("%\n", is_any(#char "l", "Hello!")); // =&gt; true
+}
+</code></pre>
+<p><code>is_any :: (c: u8, chars: string) -&gt; bool</code> 可以检查字符串 chars 是否包含字节 c。</p>
+<h2 id="193-反斜杠代码转义字符和-unicode-字符"><a class="header" href="#193-反斜杠代码转义字符和-unicode-字符">19.3 反斜杠代码，转义字符和 Unicode 字符</a></h2>
+<p>反斜杠字符（也称为转义序列）使用反斜杠来表示特殊字符：</p>
+<pre><code class="language-jai">    \e    转义
+    \n     换行    
+    \r     回车
+    \t     制表符
+
+    \"     字符 "
+    \\     字符 \
+    \0     值为 0 的字节。
+
+    \xAB   值由十六进制数字 AB 指定的字节（这些可以是 0-9 或 A-F 的任意数字，大小写均可。）
+
+    \d123  值为十进制数字 123 的字节（这些可以是 0-9 的任意数字）。       （由于是字节，最大有效值为 255。）
+
+    \uABCD 16 位 Unicode 字符 U+ABCD（其中 ABCD 是任意十六进制数），以 UTF-8 编码。
+			示例：print("\u03C0");  // =&gt; π  （参见 5.9_printing_unicode.jai）
+
+    \UABCDEF12 32 位 Unicode 字符 U+ABCDEF12，以 UTF-8 编码。
+</code></pre>
+<p>要写一个反斜杠，使用 “\”
+使用反斜杠会使代码变得难以阅读。</p>
+<h2 id="194-一些字符串特性"><a class="header" href="#194-一些字符串特性">19.4 一些字符串特性</a></h2>
+<p>（参见 <em>19.1_strings.jai</em>）</p>
+<h3 id="1941-字符串字面量是不可变的并进行边界检查"><a class="header" href="#1941-字符串字面量是不可变的并进行边界检查">19.4.1 字符串字面量是不可变的并进行边界检查</a></h3>
+<p>字符串字面量如 str, a 或 ch 可以（因为它们是数组视图）通过索引访问，如第(5)行所示：<code>str[5]</code>（46 是 ‘.’ 的 ASCII 值）
+但是字符串字面量是<strong>不可变的</strong>（它们存储在只读内存中）：你可以通过索引[]访问字符串字节，但不能更改它。例如第(6)行会使程序崩溃，请参见代码片段中的输出。
+（也尝试 str[5] = “!” 或 str[5] = ‘!’ 并解释编译器错误信息）
+<strong>更改字符串字面量数据的方法</strong>
+要能够修改字符串，你必须将其数据复制到堆栈或堆上的分配内存中。
+你可以使用 sprint 来实现这一更改，如第(12B)行所示：从原始字符串创建一个 <code>sprint</code> 字符串。因为该字符串位于内存中，你可以像此处所示的循环一样对其进行更改。
+(12C) 展示了如何将字符串复制到堆栈内存数组中，使用 to_string 创建一个新的字符串。
+(12D) 展示了如何使用 copy_string 在堆上创建一个副本，之后你可以对其进行更改。</p>
+<p>字符串字面量在运行时也进行<strong>边界检查</strong>，请参见第(7)行和代码片段中的输出。我们通过 <em>array_bounds_check_fail</em> 得到了明确的错误原因。</p>
+<h3 id="1942-字符串作为布尔值"><a class="header" href="#1942-字符串作为布尔值">19.4.2 字符串作为布尔值</a></h3>
+<p>所有非空字符串在条件语句中使用时都会被隐式转换为 true（请参见第(8)行）；空字符串转换为 false。</p>
+<h3 id="1943-多行字符串"><a class="header" href="#1943-多行字符串">19.4.3 多行字符串</a></h3>
+<p>多行字符串（也称为此处或文档字符串）如第(9)行所示，通过 <strong>#string</strong> 指令前缀界定字符串的标记（开始-结束）。在我们的例子中，这个标记是 <code>END</code>，这是一个自由选择的标记。开始标记 END 和字符串本身之间不能有字符，除了换行符。请注意所有空格字符（制表符、换行符等）也会被保留。
+第(9B)行之后的行展示了多行字符串可以包含 % 标记，这些标记可以使用 sprint 或字符串构建器后来进行替换。</p>
+<h3 id="1944-使用-for-循环遍历字符串-str-中的字符"><a class="header" href="#1944-使用-for-循环遍历字符串-str-中的字符">19.4.4 使用 for 循环遍历字符串 str 中的字符</a></h3>
+<p>第(10)行展示了如何操作：<code> for i: 0..str.count-1</code><br>你可以打印或处理每个字节，但不能更改字符串本身中的字节。
+( <code>for str   print("% -", str[it]);</code> 是不工作的。 )
+另一种遍历字符串的方法如第(10B)行所示：<code>for cast([] u8) str  { }</code>
+只需将字符串转换为字节数组，然后就可以在循环中使用 <code>it</code>。</p>
+<h3 id="1945-sprint-过程"><a class="header" href="#1945-sprint-过程">19.4.5 sprint 过程</a></h3>
+<p><code>sprint</code> 与 <code>print</code> 类似，但会分配并返回结果为字符串，而不是直接打印出来。它的签名如下：
+<code>sprint :: (format_string: string, args: .. Any) -&gt; string;</code>
+它可以用于动态构建字符串，如第(11)行所示。</p>
+<h3 id="1946-释放字符串的内存"><a class="header" href="#1946-释放字符串的内存">19.4.6 释放字符串的内存</a></h3>
+<p>动态构建的字符串需要被释放。这可以通过 <code>free()</code> 来实现，如第(12)行所示。一种更优雅的方法是使用 <code>sprint</code> 的双胞胎函数 <code>tprint</code>（参见 § 21.4.1）。</p>
+<h3 id="1947-在字符串中存储代码"><a class="header" href="#1947-在字符串中存储代码">19.4.7 在字符串中存储代码</a></h3>
+<p>在 § 26.4.5 中我们将看到 <em>Code</em> 是一个独立的类型。Jai 的一个优势是元编程，即：在编译期操作代码。<br>代码可以存储在字符串中，但由于代码中可能包含大量反斜杠和引号，这会使阅读变得非常困难。<br>更好的解决方案是将代码存储为常量字符串 (::) 或对于多行代码存储为多行字符串（参见 § 19.4.3）。</p>
+<h3 id="1948-字符串作为数组视图"><a class="header" href="#1948-字符串作为数组视图">19.4.8 字符串作为数组视图</a></h3>
+<p>由于字符串本质上是数组视图，你可以像操作数组视图一样操作 .count 和 .data，如第(13)行及后续所示。</p>
+<h2 id="195-字符串构建器"><a class="header" href="#195-字符串构建器">19.5 字符串构建器</a></h2>
+<p>见 <em>19.3_string_builder.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+main :: () {
+  builder: String_Builder;       // (1)
+  defer free_buffers(*builder);  // (2) 
+  init_string_builder(*builder); // (3)
+
+  append(*builder, "One!");      // (4)
+  append(*builder, "Two!");
+  append(*builder, "Three!");
+
+  n := 69105;
+  exclamation := "For sure!!";
+  print_to_builder(*builder, " ... number %, exclamation %.", n, exclamation); // (5)
+
+  print("The length of the builder buffer is %\n", builder_string_length(*builder)); // (6)
+  // =&gt; The length of the builder buffer is 56
+
+  s := builder_to_string(*builder); // (7)
+  print("The result string that came out of the builder is % bytes long.\n", s.count);
+  // =&gt; The result string that came out of the builder is 56 bytes long.
+  print("It is: '%'.\n", s);
+  // =&gt; It is: 'One!Two!Three! ... number 69105, exclamation For sure!!.'.
+}
+</code></pre>
+<p>构建较大字符串最有效的方式是使用一个 <strong>String_Builder</strong>（定义在模块 <em>Basic</em> 中）。字符串构建器以增量、缓冲的方式工作。</p>
+<p>在第(1)行声明一个类型为 builder 的变量后，调用第(3)行的 <code>init_string_builder(*builder)</code>。
+然后使用 <code>append(*builder, str)</code> 每次想要向构建器的缓冲区添加字符串 str 时，如第(4)行及之后所示。此外，<code>print_to_builder</code> 可用于向字符串构建器添加格式化的字符串（见第(5)行）。
+其签名如下：</p>
+<p><code>print_to_builder :: (builder : *String_Builder, format_string : string, args: .. Any) -&gt; bool;</code></p>
+<p>其他可用的 <code>append</code> 过程有：</p>
+<pre><code class="language-jai">append(*builder, s: *u8, length: s64)
+append(*builder, byte: u8)
+</code></pre>
+<p>你可以随时使用 <code>builder_string_length(*builder)</code> 检查构建器的长度（见第(6)行）。</p>
+<p>当构建器完成时，使用 <code>builder_to_string(*builder)</code>（如第(7)行所示）将其缓冲区转换为普通字符串。该过程的签名如下：</p>
+<p><code>builder_to_string :: (builder: *String_Builder, allocator := context.allocator, allocator_data := context.allocator_data, extra_bytes_to_prepend := 0) -&gt; string;</code></p>
+<p>要释放字符串构建器使用的内存，请使用 <code>free_buffers(*builder);</code>，通常在字符串构建器声明后使用 <code>defer</code>，如下面所示（见第(2)行）：<code>defer free_buffers(*builder);</code></p>
+<h2 id="196-字符串操作"><a class="header" href="#196-字符串操作">19.6 字符串操作</a></h2>
+<p>这些操作在 <em>Basic</em> 和 <em>String</em> 模块中定义。这里我们给出一些最常用过程的例子。</p>
+<p>见 <em>19.4_string_operations.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+#import "String";
+
+main :: ()  {
+    str1 := "London";
+    str2 := "Antwerp";
+
+    copy := copy_string(str1);
+    print("copy is: %\n", copy); // =&gt; copy is: London
+
+    // 转换为和从数字：
+    // 字符串到数字
+    i, ok := string_to_int("42");     // (1)
+    if ok print("the integer is %\n", i); // =&gt; the integer is 42
+    j, ok2 := string_to_int("abc");
+    if ok2 print("the integer is %\n", j); 
+    else print("this is not an integer!\n"); // =&gt; this is not an integer!
+    f, ok3 := string_to_float("3.1415"); // (2)
+    if ok3 print("the float is %\n", f); // =&gt; the float is 3.1415
+
+    str3 := "108";
+    i, ok = parse_int(*str3);
+    print("i is % and ok is %\n", i, ok); // =&gt; i is 108 and ok is true
+
+    str3 = "108";  // parse_int 清空 str3
+    i, ok = to_integer(str3);             // (2B)  
+    print("i is % and ok is %\n", i, ok); // =&gt; i is 108 and ok is true
+    if !ok {
+        print("Expected to read an integer, but got '%'!\n", i);
+        // 对于 str3 == "abc"
+        // =&gt; Expected to read an integer, but got '0'!
+        exit(-1);
+    }
+
+    a := 4;
+    str := sprint("%", a);                  // (2C)
+    print("a is %, str is -%-\n", a, str);  // =&gt; a is 4, str is -4-
+    print("str is type %\n", type_of(str)); // =&gt; str is type string
+    
+    // 比较函数：
+    n := compare(str1, str2); // (3) 
+    print("n is %\n", n);       // =&gt; 1
+    if n &gt; 0  print("str1 comes after str2\n"); // =&gt; str1 comes after str2
+    who := "Ant";
+    if contains(str2, who)  print("%s are living in %\n", who, str2); // =&gt; Ants are living in Antwerp
+    if begins_with(str2, who) {
+        print("Antwerp is a city of ants!\n"); // =&gt; Antwerp is a city of ants!
+    }
+
+    // (4) 连接字符串和拆分字符串：
+    print(join("a","b","c","d")); // =&gt; abcd
+    print("\n");
+    print(join(.. .["One", "Two", "Three"], separator = "::")); // =&gt; One::Two::Three
+    print("\n");
+    print(join(.. .["One", "Two", "Three"], separator = "::", before_first = true, after_last = false)); 
+    // =&gt; ::One::Two::Three
+    print("\n");
+    print(join(.. .["One", "Two", "Three"], separator = "::", before_first = true, after_last = true)); 
+    // =&gt; ::One::Two::Three::
+    print("\n");
+    s := join(.. .["foo", "bar", "puf"], ", ");
+    print("s is '%'\n", s); // =&gt; s is 'foo, bar, puf'
+    s2 := "Hello, Sailor! How are you?";
+    print("s2 splitted: %\n", split(s2, " ")); // =&gt; s2 splitted: ["Hello,", "Sailor!", "How", "are", "you?"]
+
+    // 搜索：
+    print("'on' is found at position % in %\n",find_index_from_left(str1, "on"), str1); // (5)
+    // =&gt; 'on' is found at position 1 in London
+    print("'on' is found at position % in %\n",find_index_from_right(str1, "on"), str1);
+    // =&gt; 'on' is found at position 4 in London
+
+    // (6) 修改：
+    print("+"); print(trim("\t   Hello, Sailor!          \t")); print("+"); // =&gt; +Hello, Sailor!+
+    print("\n");
+    print(replace("Antwerpen", "n", "m")); // =&gt; Amtwerpem
+    print("\n");
+    print(slice("London", 2, 3)); // =&gt; ndo
+    print("\n");
+}
+</code></pre>
+<h3 id="1961-数字之间的转换"><a class="header" href="#1961-数字之间的转换">19.6.1 数字之间的转换</a></h3>
+<h4 id="19611-字符串到数字"><a class="header" href="#19611-字符串到数字">19.6.1.1 字符串到数字</a></h4>
+<p><code>string_to_int :: (str: string) -&gt; int, bool;</code></p>
+<blockquote>
+<p>这是一个多返回值的函数，当 str 可以转换为 int 时，返回该值和 true；如果不能转换，则返回 0 和 false（见行 (1)）。
+<code>string_to_float :: (str: string) -&gt; float, bool;</code>（见行 (2)）。</p>
+</blockquote>
+<p>具有签名的 <code>to_integer</code> 函数<br><code>to_integer :: (s: string) -&gt; result: int, success: bool, remainder: string</code>
+在行 (2B) 中展示；它还展示了对 <code>success</code> 值的检查。<br>使用 <code>string_to_int</code> 进行转换。</p>
+<p><code>parse_int</code> 和 <code>parse_float</code> 函数使用 <code>parse_token</code>，比字符串转换版本更健壮。</p>
+<h4 id="19612-数字到字符串"><a class="header" href="#19612-数字到字符串">19.6.1.2 数字到字符串</a></h4>
+<p>要实现这一点，可以使用 <code>sprint</code> 或 <code>tprint</code>（见行 2C），或在更复杂的情况下使用字符串构建器。</p>
+<h3 id="1962-字符串比较"><a class="header" href="#1962-字符串比较">19.6.2 字符串比较</a></h3>
+<p>以下是最重要的几个函数的签名：</p>
+<pre><code class="language-jai">equal :: (a: string, b: string) -&gt; bool #must; // 比较是区分大小写的
+equal_nocase :: (a: string, b: string) -&gt; bool #must;
+compare :: (a: string, b: string) -&gt; int #must;   // 与 C 中的 strcmp 类似
+compare_nocase :: (a: string, b: string) -&gt; int #must;
+contains :: (str: string, substring: string) -&gt; bool #must;
+contains :: (s: string, char: u8) -&gt; bool;
+begins_with :: (str: string, prefix: string) -&gt; bool #must;
+ends_with :: (str: string, suffix: string) -&gt; bool #must;
+</code></pre>
+<p>在行 (3) 及其后的内容中可以看到这些函数的使用示例。</p>
+<h3 id="1963-连接和拆分"><a class="header" href="#1963-连接和拆分">19.6.3 连接和拆分</a></h3>
+<p>以下是最重要的几个函数的签名：</p>
+<pre><code class="language-jai">join :: (inputs: .. string, separator := "", before_first := false, after_last := false) -&gt; string;
+split :: (str: string, separator: string) -&gt; [] string;
+split_from_left  :: (s: string, byte: u8) -&gt; (found: bool, left: string, right: string);
+</code></pre>
+<p><code>join</code> 接受任意数量的字符串，并将它们连接成一个字符串，如果需要的话用分隔符隔开。
+<code>split</code> 则相反：它接受一个字符串和一个分隔符，并将字符串拆分成字符串数组。
+在行 (4) 及其后的内容中可以看到这些函数的使用示例。</p>
+<h4 id="19631-遍历拆分结果"><a class="header" href="#19631-遍历拆分结果">19.6.3.1 遍历拆分结果</a></h4>
+<p>因为 split 总是返回一个 [] string，所以可以使用 for 循环遍历它，并处理每个拆分结果，如行 (4B) 所示。仅仅拆分/遍历/打印就可以用一行代码完成！</p>
+<p>还存在一些路径函数（如 path_decomp、path_filename、path_extension 等），在处理文件名时非常有用。</p>
+<h3 id="1964-搜索"><a class="header" href="#1964-搜索">19.6.4 搜索</a></h3>
+<p>以下是几个重要的函数签名：</p>
+<pre><code class="language-jai">find_index_from_left  :: (s: string, byte: u8) -&gt; s64;
+find_index_from_left  :: (s: string, substring: string) -&gt; s64;
++ _from_right 版本
+</code></pre>
+<h3 id="1965-修改"><a class="header" href="#1965-修改">19.6.5 修改</a></h3>
+<p>一些重要的函数包括：</p>
+<pre><code class="language-jai">trim_left, trim_right, trim
+replace_chars :: (s: string, chars: string, replacement: u8);
+replace :: (s: string, old: string, new: string) -&gt; (result: string, occurrences: int);
+to_lower_in_place :: (s: string);
+to_upper_in_place :: (s: string);
+slice :: inline (s: string, index: s64, count: s64) -&gt; string;
+</code></pre>
+<h2 id="197-c-字符串"><a class="header" href="#197-c-字符串">19.7 C 字符串</a></h2>
+<p>Jai 字符串不以零字节 \0 结尾。这与以 ‘0’ 结尾的 C 字符串不同，C 字符串在 Jai 中的类型是 *u8。
+Jai 字符串比 C 字符串更安全，因为它们存储了字符串的长度（count），因此可以对字符串进行边界检查（参见 § 19.4.1）。</p>
+<p>另一方面，Jai 程序需要与 C 程序/库协同工作，因此 Jai 必须能够良好地与 C 字符串交互。
+为了更方便地与 C 通信，像 <code>greeting :: "Hello"</code> 这样的常量 Jai 字符串由编译器构造为以 ‘0’ 结尾。</p>
+<p>以下是最重要的 C 字符串操作函数：</p>
+<pre><code class="language-jai">to_c_string :: (str: string) -&gt; *u8; // 注意：此函数在堆上分配内存
+to_string :: 接受一个 *u8（一个 C 字符串）或一个 []u8 并返回一个 Jai 字符串
+c_style_strlen :: (ptr: *u8) -&gt; int; 
+</code></pre>
+<p>以下是一些使用示例：</p>
+<p>参见 <em>19.5_cstrings.jai</em>：</p>
+<pre><code class="language-jai">#import "Basic";
+#import "String";
+
+main :: ()  {
+    str1 := "London";
+    c_string := to_c_string(str1); // c_string 是以 0 结尾的
+    defer free(c_string); // (1)
+    print("the C string is %\n", c_string); // =&gt; the C string is 1ad_d867_56f0
+    print("the C string is %\n", c_string.*); // =&gt; the C string is 76 // 'L' 的 ASCII 值
+    print("Its length is %\n", c_style_strlen(c_string)); // =&gt; Its length is 6
+    // 另一种方式：
+    len := 0;
+    while c_string.* {
+        len += 1;
+        c_string += 1; // (2) 指针运算
+    }
+    print("The length of c_string is %\n", len); // =&gt; The length of c_string is 6
+    print("the original string is %\n", to_string(c_string)); 
+    // =&gt; the original string is London
+}
+</code></pre>
+<p>C 字符串的内存需要被释放，如 (1) 行所示使用 <code>free</code>。
+围绕 (2) 行的 while 循环展示了如何通过解引用和递增指针来获取 C 字符串的长度。当 c_string 指向结尾的 0 值时，其值会被评估为 false，while 循环终止。</p>
+<p><a href="/jai/03-data/19B_Get_command-line_arguments">19B - 获取命令行参数</a><br><a href="/jai/03-data/19C_Get_console_input">19C - 获取控制台输入</a><br><a href="/jai/03-data/19D_Comparing_field_names_of_structs">19D - 比较结构体的字段名</a></p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../jai/03-data/18C_Copying_a_struct_with_memcpy.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../jai/03-data/19B_Get_command-line_arguments.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../jai/03-data/18C_Copying_a_struct_with_memcpy.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../jai/03-data/19B_Get_command-line_arguments.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../.././theme/jai-highlight.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

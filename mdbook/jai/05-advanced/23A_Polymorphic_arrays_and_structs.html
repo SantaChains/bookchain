@@ -1,0 +1,643 @@
+<!DOCTYPE HTML>
+<html lang="zh-CN" class="latte sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>23A 多态数组和结构体 - Jai 语言学习手册 · Learn Jai 中文教程</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../.././theme/catppuccin.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "latte";
+            const default_dark_theme = "mocha";
+            window.path_to_searchindex_js = "../../searchindex-49d4c4ec.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-bf0cd519.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('latte')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Jai 语言学习手册 · Learn Jai 中文教程</h1>
+
+                    <div class="right-buttons">
+                        <a href="../../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="23-多态数组和结构体"><a class="header" href="#23-多态数组和结构体">23 多态数组和结构体</a></h1>
+<p>和我们在 § 22 中为函数参数和返回值类型做泛型处理类似，我们也可以对数组和结构体做类似的操作。</p>
+<h2 id="231-多态数组"><a class="header" href="#231-多态数组">23.1 多态数组</a></h2>
+<p>在 § 22 中我们已经使用了泛型数组类型 [] $T 的参数。
+以下示例展示了也可以用类似 [$N] 的方式表示数组的大小：<br><code>x: [$N] $T</code></p>
+<p>参见 <em>23.1_array_polymorph.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+describe_array :: (x: [$N] $T) {                // (1)
+    print("An array of % items of type %\n", N, T);
+}
+
+main :: () {
+    x := int.[1,2,3,4];
+    describe_array(x); // =&gt; An array of 4 items of type s64
+}
+</code></pre>
+<p>N 和 T 必须在编译期已知。
+当然，$T 可以被替换为像 int 这样的类型，这样参数仅用于表示大小。</p>
+<blockquote>
+<p>数组大小变量 <code>$N</code> 与类型变量 <code>$T</code> 同属编译期参数：<code>$N</code> 推断自静态数组字面量或声明长度，<code>$T</code> 推断自元素类型；二者都不进运行时栈，参与烘焙后的类型布局。</p>
+</blockquote>
+<h2 id="232-更通用的-map-过程"><a class="header" href="#232-更通用的-map-过程">23.2 更通用的 map 过程</a></h2>
+<p>我们可以利用这一点来泛化我们之前的 map 示例 22.7_map.jai：<br><code>map :: (array_a: [$N] $T, f: (T)-&gt; T ) -&gt; [N] T</code></p>
+<p>参见 <em>23.2_map2.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+map :: (array_a: [$N] $T, f: (T)-&gt; T ) -&gt; [N] T {
+  array_b: [N]T;
+  for i: 0..N-1 {
+    array_b[i] = f(array_a[i]);
+  }
+  return array_b;
+}
+
+main :: () {
+  array_a := int.[1, 2, 3, 4, 5, 6, 7, 8];
+  array_b := map(array_a, (x) =&gt; x + 100); 
+  print("array_b is %\n", array_b);
+  // =&gt; array_b is [101, 102, 103, 104, 105, 106, 107, 108]
+}
+</code></pre>
+<p>这样我们就可以将大小作为泛型参数传递。如果应用的 lambda 不改变项目类型 T，我们也可以将 R 替换为 T。</p>
+<h2 id="233-多态结构体"><a class="header" href="#233-多态结构体">23.3 多态结构体</a></h2>
+<p>我们也可以使用泛型参数传递给一个结构体。以下是一个例子，我们使用多态来定义一个数组作为结构体字段，传递项类型 T 和项数量 N：</p>
+<p>见 <em>23.10_poly_structs1.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+Vec :: struct($T: Type, $N: s64) {   // (1)
+  values : [N]T;
+}
+
+main :: () {
+    // 一个简单的包含 3 个浮点数的向量
+    Vec3 :: Vec(float, 3);          // (2)
+    v1 := Vec3.{.[1,2,3]};
+
+    // 一个包含 1024 个整数的大向量 
+    BigVec :: Vec(int, 1024);       // (3)
+}
+</code></pre>
+<p>结构体在第 (1) 行定义。在第 (2) 行创建多态结构体类型 Vec3 时，T 变为 float，N 为 3。在第 (3) 行创建类型 BigVec 时，T 变为 int，N 为 1024。</p>
+<p>在以下例子中，我们使用多态来定义一个二维数组作为结构体字段：</p>
+<p>见 <em>23.3_poly_structs2.jai</em>:</p>
+<pre><code class="language-jai">import "Basic";
+
+TwoD :: struct (M: int, N: int) {           // (1)
+  array: [M][N] int;
+}
+
+TwoDb :: #bake_arguments TwoD(M = 5);       // (2)
+
+main :: () {
+  twod: TwoDb(N = 2);                        // (3)
+  print("twod is %\n", twod);                // (4) 
+  // =&gt; twod is {[[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]]}
+  print("its dimensions are (%, %)\n", twod.M, twod.N);  // (5) 
+  // =&gt; its dimensions are (5, 2)
+}
+</code></pre>
+<p>结构体在第 (1) 行定义。在第 (2) 行我们使用 #bake_arguments 来固定其中一个维度。在第 (3) 行声明结构体 twod 时传递另一个维度。
+第 (4) 行展示了初始结构体。第 (5) 行展示了我们可以访问结构体变量名称上的传递参数。
+多态参数 M 和 N 必须是编译期常量。它们可以有默认值：<code>TwoD :: struct (M: int = 3, N: int = 3)</code></p>
+<p>下面是如何更一般地编写第 § 12.6.2 节中的双链表：</p>
+<pre><code class="language-jai">LinkedList :: struct (T: Type) {  
+    first: *Node(T); 
+    last:  *Node(T);
+}
+
+Node :: struct (T: Type) {        
+    value: T;
+    prev: *Node(T);
+    next: *Node(T);
+}
+</code></pre>
+<p>T 是一个泛型类型，它可以在创建结构体实例时传入任何类型，例如：<code>lst := New(LinkedList(s64));</code> 或 <code>lst := New(LinkedList(string));</code></p>
+<h2 id="234-限制多态过程参数的类型"><a class="header" href="#234-限制多态过程参数的类型">23.4 限制多态过程参数的类型</a></h2>
+<p>在以下结构体定义（见第(1)行）中：</p>
+<p>查看 <em>23.4_restrict_type.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+PolyStruct :: struct(T: Type) {     // (1)
+    data : T;
+}
+
+main :: () {
+    ps: PolyStruct(int);            // (2)
+    ps.data = 42;
+    print("ps type = %\n", ps.T); // =&gt; ps type = s64
+    print("ps is %\n", ps); // =&gt; ps is {42}
+
+    // 比较类型:              // (3)
+    assert(type_of(ps) == PolyStruct(int));
+    assert(ps.T == int);
+    print("%\n", type_of(ps)); // =&gt; PolyStruct(T=s64)
+    // assert(type_of(ps) == PolyStruct); // 断言失败!
+}
+</code></pre>
+<p>类型 T 在创建结构体实例时必须声明（在第(2)行中，此处 T 变为 int）。
+T 可通过 <code>ps.T</code> 访问（见第(3)行）。
+在第(3)行及之后的类型比较中，必须指定完整的类型（结构体类型 + 具体泛型类型）。</p>
+<p>如果 <code>PolyStruct</code> 是具有泛型类型 T 的结构体类型，你可以通过声明为：<br><code>proc1(x : PolyStruct($T))</code> 告诉编译器 <code>proc1</code> 只能接受 PolyStruct 实例。</p>
+<h2 id="235-tbase-语法"><a class="header" href="#235-tbase-语法">23.5 $T/Base 语法</a></h2>
+<p>然而，这通常过于严格。我们也可以表示 x 必须是 PolyStruct 的“子类”。这可以通过 <strong>/</strong> 符号实现：
+<code>proc1(x : $T/PolyStruct)</code><br>匹配 $T 将不会起作用，除非目标类型与 PolyStruct 匹配，涉及强类型类型检查。
+重要的是 x 不必是 PolyStruct 类型！
+它可以通过例如 <code>using ps: PolyStruct;</code> 简单地包含一个 PolyStruct。这使得基于组件的系统也得以实现，其中每个结构体通过 <code>using _c: SomeComponent;</code> 进行链接。</p>
+<p>示例:<br>给定以下多态结构体：</p>
+<pre><code class="language-jai">Hash_Table :: struct (K: Type, V: Type, N: int) {
+  keys: [N] K;
+  values: [N] V;
+}
+</code></pre>
+<p>以下所有过程声明都是正确的：</p>
+<pre><code class="language-jai">proc1 :: (table: Hash_Table($K, $V, $N), key: K, value: V) { } 
+proc2 :: (table: $T/Hash_Table, key: T.K, value: T.V) { }
+proc3 :: (table: $T, key: T.K, value: T.V) { }
+proc4 :: (table: Hash_Table, key: table.K, value: table.V) { }
+</code></pre>
+<p>proc4 被称为 <code>隐式多态</code></p>
+<h2 id="236-tinterface-对象语法"><a class="header" href="#236-tinterface-对象语法">23.6 $T/interface 对象语法</a></h2>
+<p><code>$T/interface Object</code> 表示 $T 必须具有 struct Object 的字段。这类似于其他语言中的 <strong>traits</strong>、<strong>interfaces</strong> 或 <strong>concepts</strong>。
+这允许你进行鸭子类型编程。</p>
+<p>参见 <em>23.6_interface.jai</em>:
+（示例来自 how_to/160_type_restrictions）</p>
+<pre><code class="language-jai">#import "Basic";
+
+Color :: enum u8 { RED; YELLOW; GREEN; ORANGE; MAUVE; };  
+      
+Matchable :: struct {
+    name:   string;
+    color:  Color;
+}
+
+Thing :: struct {
+    duration: float64;
+    tag:      string;
+    name:     string;
+    type:     Type;
+    color:    Color;
+}
+
+discuss :: (x: $T/interface Matchable) {
+    print("type_of(x) is %\n", type_of(x));
+    print("x has a name '%' and has color %.\n", x.name, x.color);
+    print("The entirety of x is %\n", x);
+}
+    
+main :: () {
+    match := Matchable.{"Nice", .ORANGE};
+    discuss(match);
+    // =&gt; type_of(x) is Matchable
+    // =&gt; x has a name 'Nice' and has color ORANGE.
+
+    thing: Thing;
+    thing.name  = "Kurt Russell";
+    thing.tag   = "Hello";
+    thing.type  = void;
+    thing.color = .RED;
+    discuss(thing);
+    // =&gt; type_of(x) is Thing
+    // =&gt; x has a name 'Kurt Russell' and is the color RED.
+    // =&gt; The entirety of x is {0, "Hello", "Kurt Russell", void, RED}
+}
+</code></pre>
+<p>在上面的例子中，我们看到过程 <code>discuss</code> 可以匹配 Match 结构体，也可以匹配 Thing 结构体，总的来说，任何具有 name 和 type 字段的结构体都可以。</p>
+<p>参见模块 <em>Math/module.jai</em> 和 <em>Math/matrix.jai</em> 中的应用。
+另参见 § 26.10.2 中使用多态结构体构建 SOA 数据设计的用法。</p>
+<h2 id="237-bake_constants-指令"><a class="header" href="#237-bake_constants-指令">23.7 #bake_constants 指令</a></h2>
+<p>我们已经在 § 17.9 中讨论过 #this。在 § 22.5 中我们谈到了 #bake_arguments，你可以在编译期将参数的值烘焙进去。还有一种 <strong>#bake_constants</strong> 指令，你可以用它将多态类型烘焙成具体类型。换句话说：一个多态过程会被预编译为特定类型。</p>
+<p>参见 <em>23.7_bake_constants.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+#import "Math";
+
+// 示例 1:
+display_xy :: (v: $T) {                             // (1)
+   print("x coordinate is %\n", v.x); 
+   print("y coordinate is %\n", v.y); 
+}
+
+baked1 :: #bake_constants display_xy(T = Vector2);  // (2)
+
+// 示例 2:
+random :: () -&gt; $T { 
+    value := 0xcafe;  
+    return cast(T) value;
+}
+
+random_s32 :: #bake_constants random(T = s32);   // (5)
+random_u8  :: #bake_constants random(T = u8);    // (6)
+
+// 示例 3:
+named_bake_test :: (a1: $A, a2: A, b1: $B, b2: B) -&gt; A, B { // (9)
+    a_sum := a1 + a2;
+    b_product := b1 * b2;
+    return a_sum, b_product;
+}
+
+nbt :: #bake_constants named_bake_test(A = float, B = int);  // (10)
+
+main :: () {
+    v2 := Vector2.{1, 2};
+    baked1(v2); // (3)
+    // =&gt; x coordinate is 1
+    // =&gt; y coordinate is 2
+    v3 := Vector3.{1, 2, 3};
+    // baked1(v3); // 错误：类型不匹配：不兼容的结构（期望 'Vector2'，给出 'Vector3'）。
+
+    // random();  // (4) 错误：需要编译期变量 'T' 但未指定。
+    print("%\n", random_s32() ); // (7) =&gt; 51966
+    // print("%\n", random_u8() ); // (8) 转换边界检查失败。数值必须在 [0, 255] 范围内；它为 51966。
+
+    sum, product := nbt(1, 2, 3, 4);  // (11)
+    print("Sum is %, product is %\n", sum, product);
+    // =&gt; Sum is 3, product is 12
+}
+</code></pre>
+<p>在上面的示例 1 中，我们有一个多态过程 <code>display_xy</code> 在行 (1) 中。假设我们决定限制对 <code>display_xy</code> 的调用仅限于参数类型 Vector2。我们可以通过使用 #bake_constants 指令如行 (2) 中所示来实现这一点。<br><code>baked1</code> 被称为 <strong>烘焙方法</strong>：我们实际上创建了一个具有类似签名（使用 T: Vector2）的过程。现在调用 baked1(v2) 可以正常工作（见 (3)），但 baked1(v3) 将无法编译，因为 v3 是类型不同的 Vector3。<br>在示例 2 中，我们有一个过程 <code>random</code>，它指定了多态返回类型 $T。像行 (4) 中那样调用它而不指定 T 会报错。但像 (5-6) 中那样烘焙类型则可以正常工作，如行 (7) 所示；(8) 会崩溃，因为值无法放入 u8 中。<br>在示例 3 的行 (9-10) 中，我们以命名参数的形式烘焙了多个类型，并在行 (11) 中调用了这个烘焙过程。</p>
+<p>#bake_constants 在编译期固定了参数类型，换句话说：它将通用类型烘焙进一个预编译的过程，消除分支并优化代码路径。它将多态函数转换为非多态函数。</p>
+<h2 id="238-使用-this-和-bake_constants-的多态结构体"><a class="header" href="#238-使用-this-和-bake_constants-的多态结构体">23.8 使用 #this 和 #bake_constants 的多态结构体</a></h2>
+<p>（示例取自 how_to_/050_this）</p>
+<p>查看 <em>23.5_bake_constants_struct.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+printer :: (x: $T) {                // (1)
+    print("PRINTING!!! %\n", x);
+}
+
+Polymorphic_Struct :: struct (T: Type, N: int) { // (2)
+    values:   [N] T;
+    pointer: *#this;
+
+    proc :: #bake_constants printer(T=#this);  // (3)
+}
+
+main :: () {
+    p0: Polymorphic_Struct(float, 3);    //   (4)
+    p1: Polymorphic_Struct(string, 2);   //   (5)
+
+    print("p0 is %\n", p0); // (6) =&gt; p0 is {[0, 0, 0], null} 
+    print("p1 is %\n", p1); // =&gt; p1 is {["", ""], null}
+
+    p0.proc(p0);  // =&gt; PRINTING!!! {[0, 0, 0], null}  // (7)
+    p1.proc(p1);  // =&gt; PRINTING!!! {["", ""], null}   // (8)
+
+    assert(type_of(p0.pointer) == *type_of(p0));
+    assert(type_of(p1.pointer) == *type_of(p1));
+}
+</code></pre>
+<p>第 (1) 行展示了一个非常简单的多态函数 <code>printer</code>。第 (2) 行定义了一个带有泛型 T 和 N 的多态结构体。字段 <code>pointer</code> 使用 #this 指向自身。新的是，这个结构体包含一个 proc，它将 #this（即 Polymorphic_Struct）烘焙到 printer 中。<br>在第 (4) 行，我们声明了一个 Polymorphic_Struct 实例，其中 T == float 且 N == 3；我们在 (5) 行对 T == string 和 N == 2 做同样的事情。我们在第 (6) 行打印这些实例。<br>在第 (7) 行，我们使用 p0.proc 并传入 p0 作为参数调用 proc；这意味着 T 变为 #this 的类型，这里是 p0。这个对 printer 的调用会打印出 p0。<code>p1.proc(p1);</code> 的情况也是一样的。</p>
+<h2 id="239-实现一个简单的接口"><a class="header" href="#239-实现一个简单的接口">23.9 实现一个简单的接口</a></h2>
+<p>（来自 Jai 社区维基片段：接口/特征）</p>
+<p>大多数高级语言都有一个接口（也称为特征）的概念，类可以实现该接口。这意味着类提供了接口函数的实现，然后我们可以将类的对象当作接口对象来使用。
+我们可以通过目前已学习的多态概念在 Jai 中实现类似的功能：</p>
+<p>参见 <em>23.8_impl_interface.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+SomeTrait :: struct(                                   // (1)
+    type: Type,
+    get: (a: type, int) -&gt; int,
+    set: (a: *type, int, int) -&gt; ()
+){}
+
+get :: inline (a: $A/SomeTrait, i: int) -&gt; int {       // (2)
+    return a.get(a, i);
+}
+
+set :: inline (a: *$A/SomeTrait, i: int, val: int) {    // (3)
+    a.set(a, i, val);
+}
+
+ExSomeTrait :: struct {                                         // (4)
+    using #as _t: SomeTrait(#this, ex_get, ex_set);
+    data: [4]int;
+}
+
+ex_get :: (f: ExSomeTrait, i: int) -&gt; int {
+    return f.data[i];
+}
+
+ex_set :: (f: *ExSomeTrait, i: int, val: int) {
+    f.data[i] = val;
+}
+
+do_sth :: (x: *$X/SomeTrait) {
+    set(x, 0, 12345);
+}
+
+main :: () {
+    f : ExSomeTrait;
+    f.set(*f, 1, 42);
+    print("%\n", f);
+    print("%\n", f.get(f, 1));
+    print("%\n", get(f, 3));
+
+    set(*f, 3, 2021);
+    print("%\n", f);
+    do_sth(*f);                     // (5)
+    print("%\n", f);
+}
+/*
+{[0, 42, 0, 0]}
+42
+0
+{[0, 42, 0, 2021]}
+{[12345, 42, 0, 2021]}
+*/
+</code></pre>
+<p>上述代码在第 (1) 行定义了一个名为 <code>SomeTrait</code> 的特征，作为结构体，包含 <code>get</code> 和 <code>set</code> 函数，在第 (2) 和 (3) 行提供了初始实现。
+现在可以通过 <code> using #as _t: SomeTrait(#this, ex_get, ex_set);</code> 如第 (4) 行所示，使具体结构体 <code>ExSomeTrait</code> 实现该特征。它必须实现自己的 <code>get</code> 和 <code>set</code> 版本，即 <code>ex_get</code> 和 <code>ex_set</code>。
+现在我们可以像调用特征的函数一样调用 <code>ExSomeTrait</code> 实例 <code>f</code> 的 <code>f.get()</code> 或 <code>get(f, )</code>，<code>set</code> 也是如此。第 (5) 行显示我们可以将 <code>ExSomeTrait</code> 实例作为参数传递给仅指定 <code>SomeTrait</code> 的函数。</p>
+<p>Jai 中已经实现了更完整的特征，但这需要完整的元编程（参见 § 26）。</p>
+<h2 id="2310-广播器设计模式"><a class="header" href="#2310-广播器设计模式">23.10 广播器设计模式</a></h2>
+<p><code>Broadcaster</code> 是一种典型的模式，允许通过调用其订阅者的回调函数来发送 <code>Events</code>。</p>
+<p>参见 <em>23.9_broadcaster.jai</em>:</p>
+<pre><code class="language-jai">// Broadcaster 是一种典型的模式，允许通过调用其订阅者的回调函数来发送 Events
+#import "Basic";
+
+Event :: struct {
+    msg: string;
+}
+
+event :: (msg: string) -&gt; *Event {
+    res := New(Event);
+    res.msg = msg;
+    return res;
+}
+
+Broadcaster :: struct {
+    subscriptions: [..]Subscription;
+    
+    Subscription :: struct {
+        subscriber: *void;
+        callback: (*void, *Event) -&gt; ();
+    }
+}
+
+subscribe :: (bus: Broadcaster, sub: *$T, callback: (*T, *Event)) {
+    subscription := array_add(*bus.subscriptions);
+    subscription.subscriber = sub;
+    subscription.callback   = cast((*void, *Event)-&gt;())callback;
+}
+
+unsubscribe :: (bus: Broadcaster, sub: *$T) {
+    for bus.subscriptions {
+        if it.subscriber == sub {
+            remove it;
+        }
+    }
+}
+
+broadcast :: (bus: Broadcaster, event: *Event, consume_event: bool = true) {
+    for bus.subscriptions {
+        it.callback(it.subscriber, event);
+    }
+    if consume_event then free(event);
+}
+
+Subscriber :: struct {}
+
+subscr_hello :: (f: *Subscriber, e: *Event) {
+    print("Hello from a Subscriber: \"%\"\n", e.msg);
+}
+
+main :: () {
+    bus : Broadcaster;
+
+    f := New(Subscriber);
+    g := New(Subscriber);
+
+    subscribe(bus, f, subscr_hello);
+    subscribe(bus, g, subscr_hello);
+
+    broadcast(bus, event("what's up?"));
+    unsubscribe(bus, f);
+    broadcast(bus, event("nothing"));
+}
+
+/*
+Hello from a Subscriber: "what's up?"
+Hello from a Subscriber: "what's up?"
+Hello from a Subscriber: "nothing"
+*/
+</code></pre>
+<p><strong>Jonathan Blow 关于多态的一些智慧话语</strong>
+“ 如果你的程序中有很多多态过程，你将在编译期为此付出代价，也可能在程序的理解性上付出代价。多态是强大的，但历史上，当人们开始编写过于通用的代码时，它会变得难以理解和修改。一般来说，不要为了不需要多态而过度使用多态。“</p>
+<p><a href="/jai/05-advanced/23B_A_showcase_of_inheritance_using_structs_as_and_polymorphism">23B - 继承的展示</a></p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../jai/05-advanced/22A_Polymorphic_procedures.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../jai/05-advanced/23B_A_showcase_of_inheritance_using_structs_as_and_polymorphism.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../jai/05-advanced/22A_Polymorphic_procedures.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../jai/05-advanced/23B_A_showcase_of_inheritance_using_structs_as_and_polymorphism.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../.././theme/jai-highlight.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

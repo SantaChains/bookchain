@@ -1,0 +1,845 @@
+<!DOCTYPE HTML>
+<html lang="zh-CN" class="latte sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>26A 元编程 - Jai 语言学习手册 · Learn Jai 中文教程</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../.././theme/catppuccin.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "latte";
+            const default_dark_theme = "mocha";
+            window.path_to_searchindex_js = "../../searchindex-49d4c4ec.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-bf0cd519.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('latte')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Jai 语言学习手册 · Learn Jai 中文教程</h1>
+
+                    <div class="right-buttons">
+                        <a href="../../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="26-元编程"><a class="header" href="#26-元编程">26 元编程</a></h1>
+<p>一个“元程序”是一段可以修改（或“编程”）现有程序（另一段代码）的代码。
+在 Jai 中，这仅在编译期发生。编译器会将源代码以 AST 格式（抽象语法树）提供给你进行修改。</p>
+<blockquote>
+<p>Jai 提供了任意的编译期执行能力，拥有强大的元编程特性，可以按你想要的方式修改代码，但所有的元编程都严格限定在编译期执行。这种能力是该语言的主要支柱之一。
+有人甚至可以认为 Jai 引入了另一种编程范式：“以元编程为导向的编程”或“以编译器为导向的编程”。
+简而言之，它就是通过一个良好的工具集在编译期最大化代码生成：宏、类型作为一等值、多态过程和数据结构、内置构建系统、对 AST 的理解等等。</p>
+</blockquote>
+<p>这种功能从语言一开始就被构建在内。元程序可以轻松地以任意复杂的方式修改程序。</p>
+<p>为了进行元编程，需要完整的类型信息。Jai 在编译期提供了这种信息（参见 § 5.1.4、§ 9、§ 16），同时也保留了在运行时所有结构的静态类型信息（参见 § 26.1）。
+在 § 13.6 和 § 15.4 中我们讨论了一些用于枚举的有用反射方法。在 § 15.5 中我们强调了用于结构体的有用反射方法，这对序列化很有帮助（参见 § 15.6）。</p>
+<p>使用类型信息进行元编程在其它语言中也被称为 <em>反射</em> 或 <em>内省</em>。</p>
+<p>我们早在 § 3.2.4 就已经讨论过在编译期运行代码。Jai 提供了完整的编译期代码执行能力，意味着所有的 Jai 代码也可以在编译时执行。</p>
+<blockquote>
+<p>因为所有这些处理都在编译期进行，因此本章与 § 30 有自然的重叠。</p>
+</blockquote>
+<h2 id="261-类型表"><a class="header" href="#261-类型表">26.1 类型表</a></h2>
+<p>见 <em>26.1_type_table.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+#import "Compiler";
+
+main :: () {
+    x1 := 3.14;
+
+    table := get_type_table();         // (1) 
+
+    print("类型表有 % 个条目: \n", table.count); 
+    // =&gt; 类型表有 355 个条目:
+    for table {
+        print("%: ", it_index);
+        print("  类型: % ", it.type); 
+        print("  大小: %\n", it.runtime_size); 
+    }
+}
+
+/*
+类型表有 355 个条目: 
+0:   类型: INTEGER   大小: 8
+1:   类型: INTEGER   大小: 2
+2:   类型: VARIANT   大小: 2
+3:   类型: INTEGER   大小: 1
+...
+381:   类型: STRUCT   大小: 16
+382:   类型: PROCEDURE   大小: 8
+383:   类型: PROCEDURE   大小: 8
+384:   类型: POINTER   大小: 8
+385:   类型: ARRAY   大小: 16
+*/
+</code></pre>
+<p>所有结构体、函数和枚举在运行时都可获取完整的内省数据。一个名为 <strong>_type_table</strong> 的结构体包含所有变量及其类型；该结构体在编译期被填充。然后这个数据结构被存储在可执行文件的数据段中，使其在运行时可用。<br>请求类型信息会返回指向类型表中一个条目的指针，该条目是一个 <code>Type_Info</code> 结构体。<br>这个结构体不能直接访问，你必须使用来自模块 <em>Compiler</em> 的过程 <code>get_type_table</code>，如我们在 (1) 行所做的那样。<br><code>table</code> 的类型是 [] *Type_Info。</p>
+<p>（另请参见构建选项：<code>runtime_storageless_type_info</code> 在 § 30.4.7）</p>
+<h2 id="262-使用-run-在编译期执行代码"><a class="header" href="#262-使用-run-在编译期执行代码">26.2 使用 #run 在编译期执行代码</a></h2>
+<p>我们首先在 §3.2.4 中发现了这一点。我们在 §4.2 中讨论了字节码解释器，在 §5.2.2 中看到了如何在编译期计算常量，并在 §20 中了解到如何用于调试目的。<br>我们已经知道，我们需要使用 <code>#run main()</code> 来在编译期运行整个程序。<br>事实上，任何代码（一行代码、一段代码或一个过程）都可以使用 <strong>#run</strong> 在编译期运行。#run 会生成一个常量作为结果。</p>
+<p>查看 <em>26.2_run.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+#import "Math";
+
+proc1 :: () { print("This is proc1 :: ()\n"); }
+proc2 :: () -&gt; int { 
+    print("This is proc2 :: ()\n");
+    return 42;
+}
+
+#run proc1();             // (1) =&gt; This is proc1 :: ()
+result := #run proc2();   // (2) =&gt; This is proc2 :: ()
+PIA :: #run compute_pi();  // (3)
+
+compute_pi :: () -&gt; float {
+  // 使用莱布尼茨公式计算 pi。
+  n := 1.0;
+  s := 1.0;
+  pi := 0.0;
+
+  for 0..10000 {
+    pi +=  1.0 / (s*n);
+    n += 2.0;
+    s = -s;
+  }
+  return pi*4.0;
+}
+
+globvar := 0;
+#run { globvar = 108; } // (7A)
+
+main :: () {
+    proc1();        // =&gt; This is proc1 :: () - proc1 在运行时被调用
+
+    print("result is %\n", result); // =&gt; result is 42   
+    print("PIA is %\n", PIA); // =&gt; PIA is 3.141699
+
+    // PIA2 :: compute_pi(); // (3B) 错误：声明声称是常量，但使用了非常量表达式。
+    PIA2 := compute_pi();
+
+    print("globvar at runtime is: %\n", globvar); 
+    // (7B) =&gt; globvar at runtime is: 0
+
+    f1 :: ()  =&gt; 1000;
+    f2 :: (c) =&gt; c + 1;
+
+    a :: #run f1();     // (4)
+    b :: #run f2(a);    // (5)
+    print("a=%, b=%\n", a, b); // =&gt; a=1000, b=1001
+
+    #run {              // (6)
+        print("I am running this block only at compile-time!");
+        n := 108;
+    }
+
+    R22 :: 0.7071068; 
+    v: Vector3;
+    v = .{cast(float) #run sin(R22 * .5), 1, 0};
+    TAU :: 6.0;
+    // v2 = .{sin(TAU * .5), 1, 0}; // 错误：结构字面量中提供的所有值必须是常量，但参数 1 不是。
+}
+</code></pre>
+<p>/* 编译时输出：
+This is proc1 :: ()
+This is proc2 :: ()
+I am running this block only at compile-time!
+*/</p>
+<p>/* 运行时输出：
+This is proc1 :: ()
+result is 42
+PIA is 3.141699
+a=1000, b=1001
+*/</p>
+<p>在行 (1) 中我们看到如何运行一个过程：<code>#run proc1();</code><br>行 (2) 运行一个过程并将它的返回值赋给变量 <code>result</code>，这样当程序真正开始运行时，<code>result</code> 会带有这个赋值。<br>这样我们可以在编译期运行一个耗时的过程，使其结果可以在运行时使用。</p>
+<p>一个更具体的例子是在行 (3)，其中计算常量 PI 的值在编译期进行。注意行 (3B) 的错误：一个常量不能由一个过程计算，但当然 <code>PIA2 := compute_pi();</code> 是可以的。<br>在行 (4)-(5) 中，两个 lambda 在编译期被调用。行 (6) 展示了相同的情况，一个简单的代码块。确保你理解两种输出之间的区别。
+#run 可以访问和修改全局变量，默认情况下，当输出可执行文件时，全局变量会重置为原始默认值（见第7A-B行）。如果你不想这样，使用 <code>#no_reset</code>（见 § 26.2.2）。</p>
+<blockquote>
+<p>总结：编译期执行与运行时执行的区别：</p>
+</blockquote>
+<pre><code class="language-jai">proc1 :: () { ... }
+
+#run proc1();   // (1) 在编译期运行字节码
+
+main :: () {
+    proc1();    // (2) 在运行时运行本地代码
+}
+</code></pre>
+<p><strong>它是如何工作的？</strong><br>应该在编译期运行的代码片段首先被转换为字节码，然后在编译器内置的字节码解释器中运行；编译器还会动态加载所需模块（dll/so）并在其中查找符号。这就是为什么编译期执行比原生运行时执行稍慢，但它生成的结果会作为常量或代码烘焙进最终二进制，运行期不再重复计算。</p>
+<blockquote>
+<p>编译期执行能做什么、不能做什么：</p>
+<ul>
+<li>能：纯计算、读取类型/反射信息、生成或修改代码、填充常量数据表、跑编译期断言与测试。</li>
+<li>不能：调用 FFI/C 互操作（见 § 29）；依赖运行时进程状态、线程或外部环境；#run 中产生的全局变量默认在进入运行期前被重置（需要保留时用 <code>#no_reset</code>）。</li>
+</ul>
+</blockquote>
+<p><strong>这些是有用的应用：</strong></p>
+<ul>
+<li>在编译前测试条件：<br><code>#run assert(condition)</code> 如果 condition 为 false 将不会编译。</li>
+<li>插入构建时数据，例如可以在编译期而不是运行时计算的结果：		<code>srgb_table: [] float = #run generate_linear_srgb();</code>
+有时也称为：<em>“将数据烘焙进程序二进制文件中”</em></li>
+<li>运行测试用例；</li>
+<li>进行代码风格检查，运行自动化代码审查（house style）；</li>
+<li>动态生成代码并插入以编译：这就是元编程的核心；</li>
+<li>联系构建服务器并获取/发送构建数据</li>
+<li>下载 OpenGL 规范并构建最新的 gl.h 头文件
+但：你不能在 #run 中运行 FFI（见 § 29）。
+…</li>
+</ul>
+<p>下面的程序将使编译期和运行时的区别更加清晰。
+参见 <em>26.15_comprun.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+comprun :: (x: $T) {  
+    #run print("Compiling 'comprun' for T == %.\n", T);  // (1) 
+    print("The value of x is %, of type %.\n", x, T);    // (2) 
+}
+ 
+main :: () {
+    a: u8 = 5;
+    b: u8 = 11;    
+    comprun(a);   // (3)
+    comprun(b);
+    comprun(a * 3 + b);
+
+    comprun(1.1);  // (4)
+    comprun(3.33); // (5)
+    comprun("Hello, Sailor!"); // (6)
+
+    comprun(b - a);  // (7) 
+}
+
+/*
+Compiling 'comprun' for T == u8.
+Compiling 'comprun' for T == string.
+Compiling 'comprun' for T == float32.
+Linker ...
+After compilation...
+The value of x is 5, of type u8.
+The value of x is 11, of type u8.
+The value of x is 26, of type u8.
+The value of x is 1.1, of type float32.
+The value of x is 3.33, of type float32.
+The value of x is Hello, Sailor!, of type string.
+The value of x is 6, of type u8.
+*/
+</code></pre>
+<p>在这里我们有一个 proc <code>comprun</code>，其中第 (1) 行会在编译期运行（因为有 #run），而第 (2) 行会在运行时运行。<br>接下来的三行 (3) 只激活 #run 一次，因为所有调用它的表达式都是相同类型 u8。它只需要构建一次。但在运行时，该过程被调用并打印三次。在第 (4) 行，comprun 以新类型 ‘float’ 被调用，因此再次编译，我们可以通过 #run 执行第二次来看到这一点。<br>第 (5) 行不会触发重新编译，因为参数类型也是 float。但第 (6) 行会重新编译，因为现在传递的是字符串。第 (7) 行不会重新编译，因为已经存在 T == u8 的 comprun 编译形式。
+注意 #run 的顺序可能会有所不同，因为编译过程是多线程进行的。</p>
+<p>#run 也可以返回基本结构体值或多维数组。由于结构体内部的指针以及编译期和运行期之间值不保留的情况，可能会出现复杂情况。为了使用 #run 修改更复杂的数据结构，#no_reset 指令可能会很有用（参见 § 26.2.2）。</p>
+<h3 id="2621-compile_time-指令"><a class="header" href="#2621-compile_time-指令">26.2.1 #compile_time 指令</a></h3>
+<p>有了这些元编程功能，了解自己是在编译期还是在真正运行时就变得很重要了。幸运的是，有一个 <strong>#compile_time</strong> 指令，在编译期为 true，运行时为 false。但它不能作为常量使用。</p>
+<p>见 <em>26.3_ct.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+main :: () {
+    print("#compile_time 是 %\n", #compile_time); // =&gt; #compile_time 是 false
+
+    if #compile_time {
+        #run print("编译期。\n");
+    } else {
+        print("不是编译期。\n"); // =&gt; 不是编译期
+    }
+}
+
+#run main(); // =&gt; #compile_time 是 true
+</code></pre>
+<p>#compile_time 在执行 #run 时为 true，注释掉此行以看到它变为 false。
+例如，当你希望一个过程在编译期和运行时执行不同的操作时，可以使用此指令。</p>
+<h3 id="2622-no_reset-指令"><a class="header" href="#2622-no_reset-指令">26.2.2 #no_reset 指令</a></h3>
+<p>当变量在编译期获得值时，这些值在程序运行前会被重置（初始化为零）。
+<code>#no_reset</code> 指令告诉编译器变量的值可以从编译期保留到运行期。
+以下程序展示了这一点：</p>
+<p>见 <em>26.4_no_reset.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+#no_reset globvar := 0;
+#run { globvar = 108; } // (1A)
+
+array: [4] int;
+#no_reset arraynr: [4] int;  // (2)
+
+#run {                       // (3)
+  array[0] = 1;
+  array[1] = 2;
+  array[2] = 3;
+  array[3] = 4;
+  arraynr[0] = 1;
+  arraynr[1] = 2;
+  arraynr[2] = 3;
+  arraynr[3] = 4;
+}
+
+main :: () {
+    print("globvar 在运行时是: %\n", globvar); // (1B) =&gt; globvar 在运行时是: 108
+
+    print("%\n", array);   // (4) =&gt; [0, 0, 0, 0] 
+    print("%\n", arraynr); // (5) =&gt; [1, 2, 3, 4]
+}
+</code></pre>
+<p>与程序 26.2_run.jai 中的情况不同，因为 <code>globvar</code> 前有 #no_reset，它在运行时保留了其值（见行 1A-B）。
+作为第二个例子，虽然数组 <code>array</code> 和 <code>arraynr</code> 在行 (3) 中都获得了编译期的值，但 <code>array</code> 在运行时的值为 0（见行 (4)）。为了抵消这种行为（见行 (5)），在定义数组时前缀 <strong>#no_reset</strong> 指令，如我们在行 (2) 中对 <code>arraynr</code> 所做的那样。</p>
+<h3 id="2623-在编译期计算结构体并在运行时获取"><a class="header" href="#2623-在编译期计算结构体并在运行时获取">26.2.3 在编译期计算结构体并在运行时获取</a></h3>
+<p>以下代码展示了如何在编译期计算一个结构体，然后将其内存表示（存储为[]u8），并在运行时获取它：
+（示例来自 Jai 社区 - Wiki）</p>
+<p>参见 <em>26.30_stash_struct.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+ 
+Stock :: struct {
+    x : int;
+}
+ 
+st : Stock;
+st_data :: #run store_as_u8(make_struct());   // (1) 
+ 
+make_struct :: () -&gt; Stock {
+    // 计算一个结构体
+    return Stock.{12};
+}
+
+store_as_u8 :: (value : $T) -&gt; [] u8 {
+    array : [size_of(T)] u8;
+    memcpy(*array, *value, size_of(T));
+    return array;
+}
+ 
+restore_from_u8 :: (dest: *$T, data: [] u8) {
+    value : T;
+    memcpy(dest, data.data, size_of(T));
+}
+ 
+init :: () {
+    restore_from_u8(*st, st_data);
+}
+ 
+main :: () {
+    print("% % % - % % \n", st, st.x, type_of(st), st_data, type_of(st_data)); 
+    // (2) =&gt; {0} 0 Stock - [12, 0, 0, 0, 0, 0, 0, 0] [8] u8
+    init();  // (3) 
+    print("% % %\n", st, st.x, type_of(st)); // =&gt; {12} 12 Stock
+}
+</code></pre>
+<p>在行 (1) 中，结构体的数据在编译期被计算并以 []u8 的形式存储，使用 #run。在运行时，我们在行 (2) 中看到结构体被初始化为零值。但我们可以从 []u8 st_data 中恢复其数据，如行 (3) 所示。这个过程有时被称为“烘焙结构体”。</p>
+<h2 id="263-使用-if-条件编译"><a class="header" href="#263-使用-if-条件编译">26.3 使用 #if 条件编译</a></h2>
+<p>if 以及其所有运行时变体在 § 14 中讨论过。if 后面的代码总是被编译进可执行文件中，这是我们想要的：在大多数情况下，条件依赖于一个或多个变量，因此有时为真，有时为假。
+但有时我们希望仅在某个条件为真时编译一段代码。这与 #assert（见 20.2.1）有点相似。
+例如：</p>
+<ul>
+<li>当我们在开发或测试环境中运行时，某些代码可能与生产环境不同；</li>
+<li>根据我们运行的操作系统，可能需要其他代码；</li>
+</ul>
+<p>这正是 <strong>#if</strong> 的作用：</p>
+<p>参见 <em>26.5_if.jai</em>：</p>
+<pre><code class="language-jai">#import "Basic";
+#import "Math";
+
+CONSTANT :: 3;
+
+ENABLE_EXTRA_MODES :: true;
+
+Log_Mode :: enum {
+    NONE;           
+    MINIMAL;        
+    EVERYDAY;       
+    VERBOSE;
+
+    #if ENABLE_EXTRA_MODES {           // (5)
+            VERY_VERBOSE;
+            SECRET;
+            TOP_SECRET;
+    }       
+}
+
+IS_PATIENT :: true;
+
+Person :: struct {
+    name            : string;
+    age             : int;
+    location        : Vector2;
+
+    #if IS_PATIENT  disease := "common cold"; // (6)
+}
+
+main :: () {
+    print("The operating system is %\n", OS); // (1) =&gt; The operating system is WINDOWS
+    #if OS == .WINDOWS {                      // (2)
+        print("I'm on Windows!\n");           // (3) =&gt; I'm on Windows!
+    }   
+
+    #if OS == .LINUX {
+        print("I'm on Linux!\n");
+    }
+
+    #if CONSTANT == 0 {                       // (4)
+    }   else #if CONSTANT == 1 {
+    }   else #if CONSTANT == 2 {
+    }   else {  
+        print("CONSTANT is %\n", CONSTANT); // =&gt; CONSTANT is 3
+    }
+
+    name := #ifx OS == .WINDOWS then "Microsoft Windows"; else "Linux"; // (7)
+    print("name is %\n", name); // =&gt; name is Microsoft Windows
+
+}
+</code></pre>
+<p>在程序编译开始时，操作系统信息被存储在全局编译常量 OS 中（见第 (1) 行）。我们在第 (2) 行检查该值是否为 “.WINDOWS”。只有在该条件成立时，第 (3) 行才会被编译进可执行文件。换句话说：当我们在其他操作系统上编译时，第二个 #if 构造用于 .LINUX 的代码不会被编译进可执行文件！
+在第 (4) 行及之后，我们使用它来测试我们程序自身定义的常量。
+第 (5) 行显示 #if 也可以在枚举中使用，以有条件地定义新的枚举值。
+结构体字段也是如此，见第 (6) 行。</p>
+<p>请注意，#if 后的条件必须是一个编译期常量（可以用 <code>is_constant</code> 检查，见 § 5.2.2）。这包括任何通过 #run 计算得到的内容。此外，所有 #if / else 分支之后的代码必须语法正确，且 #if / else 后的代码块不构成自己的作用域（与 if / else 块不同）。
+#if 也可以嵌套。</p>
+<blockquote>
+<p>#if 在编译期进行测试。当其条件返回 true 时，该代码块会被编译，否则不会被编译。</p>
+</blockquote>
+<p>总结：</p>
+<blockquote>
+<p>如果后续的条件为假：
+if 不会执行该代码块
+#if 不会编译该代码块</p>
+</blockquote>
+<p>注意：没有 #else，只需使用 else。<br>对于单行语句，有 #ifx（见第7行）。</p>
+<p>使用此功能，代码可以根据目标环境（开发、测试、发布）或目标平台（不同的操作系统）进行条件编译，并包含在最终的可执行文件中。</p>
+<p>以下是在调试时打印你想要检查的信息的一种方式；在生产环境中，这段代码不会被编译，只会执行 else 分支：</p>
+<pre><code class="language-jai">// 定义一个常量 DEBUG :: true; // 生产环境改为 false
+#if DEBUG {
+    print(debug_info);
+} else {
+    // 执行正常处理
+}
+</code></pre>
+<p>这种技术在 <em>Basic</em> 模块中用于根据操作系统加载特定代码：</p>
+<pre><code class="language-jai">#if OS == .WINDOWS {
+    #load "windows.jai";
+}
+
+#if OS == .LINUX {
+    #load "linux.jai";
+}
+
+#if OS == .MACOS {
+    #load "osx.jai";
+}
+</code></pre>
+<p>在示例 § 29.8 中有对此的详细说明。</p>
+<p>同样的思路也适用于导入模块，例如：</p>
+<pre><code class="language-jai">#import "Basic";
+#import "Compiler";
+#import "String";
+#import "Process";
+#import "File_Utilities";
+#import "File";
+
+#if OS == .WINDOWS {
+    Windows_Resources :: #import "Windows_Resources";
+    Ico_File :: #import "Ico_File";
+}
+
+#if OS == .MACOS {
+    Bundler :: #import "MacOS_Bundler";
+}
+</code></pre>
+<p>另请参见 jai\examples\system_info，了解如何显示你所运行的操作系统及其硬件信息。</p>
+<h2 id="264-使用-insert-插入代码"><a class="header" href="#264-使用-insert-插入代码">26.4 使用 #insert 插入代码</a></h2>
+<p><strong>#insert</strong> 指令允许你插入代码。它将一段编译期生成的代码（以字符串形式表示，或以其他方式表示为数据）插入到一个过程或结构体中。</p>
+<h3 id="2641-使用-insert-插入代码字符串"><a class="header" href="#2641-使用-insert-插入代码字符串">26.4.1 使用 #insert 插入代码字符串</a></h3>
+<p>参见 <em>26.6_insert.jai</em>：</p>
+<pre><code class="language-jai">#import "Basic";
+
+my_code :: #string END_STRING
+  a += 100;
+  b += 100;
+  c += 1000;
+END_STRING;
+
+main :: () {
+    add :: (n: int, m: int) -&gt; int { return n + m; };
+
+    a := 1;
+    b := 2;
+    #insert "c := a + b;";   // (1)
+    print("c is %\n", c);    // =&gt; c is 3
+
+    d :: "add(42, 8);";      // (2)
+    x := 1 - #insert d;
+    print("x = %\n", x);     // =&gt; x = -49
+
+    #insert my_code;         // (3) 
+    print("a, b, c are % % % \n", a, b, c);    // =&gt; a, b, c are 101 102 1003
+}
+</code></pre>
+<p>这在第(1)行中有所体现：此时 <code>#insert</code> 接收一个包含一行代码的字符串，并在源代码的该位置插入该代码。第(2)行展示了它也可以在表达式层面使用。第(3)行展示了如何将一个多行字符串作为代码插入。<br>当然，你通过 <code>#insert</code> 插入的字符串在编译时会被检查是否为有效的 Jai 代码。</p>
+<h3 id="2642-使用-insert-插入编译期生成的字符串"><a class="header" href="#2642-使用-insert-插入编译期生成的字符串">26.4.2 使用 #insert 插入编译期生成的字符串</a></h3>
+<p>现在我们将 <code>#insert</code> 与 <code>#run</code> 结合使用：</p>
+<p>参见 <em>26.35_insert_string_from_proc.jai</em>：</p>
+<pre><code class="language-jai">#import "Basic";
+
+// 帮助过程生成表示代码的字符串
+gen_code :: (v: int) -&gt; string {
+  // 编译期字符串分配和格式化!
+  return tprint("x *= %;", v);
+}
+
+factorial :: (x: int) -&gt; int {
+  if x &lt;= 1 return 1;
+  return x * factorial(x-1);
+}
+
+main :: () {
+    x := 3;
+    #insert "x *= 3;";          // (1)
+    print("%\n", x); // =&gt; 9
+
+    // 生成并插入 x *= 3;
+    #insert #run gen_code(3);   // (2)
+    print("%\n", x); // 输出 27
+
+    // 在编译期运行 factorial(3) 以生成 6
+    // 插入代码 x *= 6
+    #insert #run gen_code(factorial(3));
+    print("%\n", x); // 输出 54
+}
+</code></pre>
+<p>在第(1)行中，我们直接插入语句 <code>x *= 3;</code>。
+在第(2)行中，我们同样进行插入，但此时 <code>#insert</code> 使用的字符串由帮助过程 <code>gen_code</code> 生成。
+然后我们让对 <code>factorial(3)</code> 的调用为 <code>gen_code</code> 提供参数。
+因此，在编译期我们可以执行任意的 Jai 代码，以生成并插入字符串!</p>
+<h3 id="2643-使用-insert-与多行字符串"><a class="header" href="#2643-使用-insert-与多行字符串">26.4.3 使用 #insert 与多行字符串</a></h3>
+<p>下面是一个更有用的例子，其中使用 #insert 与多行字符串：<br>参见 <em>26.24_insert_multi.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+report :: ($header: string, $body: string, $footer: string, n: int) {
+    #insert header;
+    for 1..n {
+        #insert body;
+    }
+    #insert footer;
+}
+
+header :: #string DONE
+    count := 0;
+    print("Start of the report:\n");
+DONE
+
+body :: #string DONE
+    print("    ... one iteration! Incrementing!\n");
+    count += 1;
+DONE
+
+footer :: #string DONE
+    print("End of the report - count is: %.\n", count);
+DONE
+
+main :: () {
+    report(header, body, footer, 5);
+}
+
+/*
+Start of the report:
+    ... one iteration! Incrementing!
+    ... one iteration! Incrementing!
+    ... one iteration! Incrementing!
+    ... one iteration! Incrementing!
+    ... one iteration! Incrementing!
+End of the report - count is: 5.
+*/
+</code></pre>
+<p>你可以看到这是真实代码，因为变量 <code>count</code> 被递增了。由于使用了 $ 符号，header、body 和 footer 在编译期已知，因此可以 #insert 它们。这为你构造代码提供了一些灵活性。</p>
+<h3 id="2644-使用-insert---string"><a class="header" href="#2644-使用-insert---string">26.4.4 使用 #insert -&gt; string</a></h3>
+<p>甚至结构体的全部内容也可以通过 <code>#insert -&gt; string</code> 构造来实现。其形式为：</p>
+<pre><code class="language-jai">A_Type :: struct( ... ) {
+    #insert -&gt; string { ... }
+}
+</code></pre>
+<p>实际上 <code>#insert -&gt; string</code> 是一种简写（lambda）形式，等价于：
+<code>#insert #run () -&gt; string {  ...  }();</code>
+<code>() -&gt; string</code> 是 lambda 的声明，{ … } 是其代码，最后的 () 对是这样调用的：<code>{  ...  }()</code>
+除了匿名过程，这种形式也可以使用命名过程，例如：<code>#insert #run set_diagonals_to_1(N)</code>。<br>以下是一个使用该方式生成单位矩阵的例子（例子取自 how_to/600）：</p>
+<p>参见 <em>26.25_insert_ident_matrix.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+Matrix :: struct (N: int) {
+    items: [N*N] float;                  // (1)
+    #insert #run set_diagonals_to_1(N);  // (2) 
+}
+
+set_diagonals_to_1 :: (N: int) -&gt; string {
+    builder: String_Builder;
+    for 0..N-1 {
+        print_to_builder(*builder, "items[%] = 1;\n", it*N + it);
+    }
+    return builder_to_string(*builder);
+}
+
+main :: () {
+    m: Matrix(5);
+    print("The matrix contains:\n");
+    for j: 0..4 {
+        for i: 0..4 {
+            print("%  ", m.items[j*5 + i]);
+        }
+        print("\n");
+    }
+}
+
+/*
+The matrix contains:
+1  0  0  0  0
+0  1  0  0  0
+0  0  1  0  0  
+0  0  0  1  0
+0  0  0  0  1
+*/
+</code></pre>
+<p><code>Matrix</code> 是一个带有参数 N 的结构体，它定义了 <code>items</code> 数组的大小，该数组在第 (1) 行初始化为全零（0）。在第 (2) 行，使用 <code>#insert #run proc()</code> 将矩阵转换为单位矩阵，其中具体的过程返回一个字符串。请记住，你可以查看生成的字符串内容，路径为 .build/.added_strings_w2.jai 文件。</p>
+<p>（此机制也应用于 § 26.5.2 中的展开循环，以及 § 26.10.2 中的 SOA 结构体构造。）</p>
+<p>我们在字符串中编写的代码可能无效</p>
+<h3 id="2645-类型代码和-code"><a class="header" href="#2645-类型代码和-code">26.4.5 类型代码和 #code</a></h3>
+<p>而不是使用 #insert 与字符串，我们也可以让它直接与 Code 工作，这在类型安全方面更好。<br>一个类型为 Code 的变量可以通过使用 <strong>#code</strong> 指令来构造：<br><code>#code { // 一个代码块 }</code>，例如 <code>#code { x += 7 }</code><br>这也可以是一行，如下所示：<br><code>code :: #code a := Vector3.{1,2,3};</code><br>或：<br><code>#code (a &lt; b)</code><br>所有这些表达式都有类型 Code。
+参见 § 26.5.2 中的使用示例</p>
+<p>你可以在编译期执行期间将 #code 转换为 Compiler 中定义的语法树结构（AST），也可以将 Code 转换为树，对树进行操作，然后重新提交修改后的树。</p>
+<p>以下是一些使用场景：
+参见 <em>26.26_insert_code.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+what_type :: ($c: Code) {                   // (2)
+    T :: c.type;
+    print("T 是 %\n", T);
+}
+
+main :: () {
+    x := 3;
+
+    x *= x; 
+    x *= x; 
+    x *= x; 
+    #insert -&gt; Code {                       // (1)
+        return #code x = (x * 10) + 3495;
+    }
+    print("x 是 %\n", x); // =&gt; x 是 69105
+    assert(x == 69105);
+
+    what_type(2 + 3 + 4);           // (3A) =&gt; T 是 s64
+    what_type("Hello, Sailor!");    // (3B) =&gt; T 是 string
+}
+</code></pre>
+<p>在行 (0) 我们创建了一个类型为 Code 的变量 c，其代码相同。<br>与你可以在 #insert -&gt; string（参见前一节）中做的方式相同，你也可以创建一个 <code>#insert -&gt; Code {  return #code  ...   }</code>（参见行 (1)）。<br><code>#insert</code> 也可以接受一个类型为 Code 的变量 c，例如：<code>#insert(c: Code);</code>。</p>
+<p>它也经常用于宏的主体中，如下所示：</p>
+<pre><code class="language-jai">some_macro :: (body: Code) #expand {
+    ...
+    #insert body;
+    ...
+}
+</code></pre>
+<p>在行 (3A-B) 中，我们调用一个名为 <code>what_type</code> 的过程（在行 (1) 中定义），并传入一个常量 Code 参数。$c 确保其为常量（参见 § 22.6）<br>将 <code>what_type</code> 定义为宏也可以确保 c 是常量。<br>对于非常量的代码参数，你可以使用 <em>Compiler</em> 模块中的 <code>get_root_type</code> 过程（参见 examples/code_type.jai）。</p>
+<p>（参见 § 26.5 宏，特别是第一个示例中的 <code>macroi</code>）</p>
+<p><strong>一些明智的话</strong>
+过多的编译期代码更加复杂且难以理解。权责相配。</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../jai/05-advanced/25A_Context.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../jai/05-advanced/26B_Macros.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../jai/05-advanced/25A_Context.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../jai/05-advanced/26B_Macros.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../.././theme/jai-highlight.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

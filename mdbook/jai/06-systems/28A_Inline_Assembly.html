@@ -1,0 +1,765 @@
+<!DOCTYPE HTML>
+<html lang="zh-CN" class="latte sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>28A 内联汇编 - Jai 语言学习手册 · Learn Jai 中文教程</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../.././theme/catppuccin.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "latte";
+            const default_dark_theme = "mocha";
+            window.path_to_searchindex_js = "../../searchindex-49d4c4ec.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-bf0cd519.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('latte')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Jai 语言学习手册 · Learn Jai 中文教程</h1>
+
+                    <div class="right-buttons">
+                        <a href="../../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="28-内联汇编"><a class="header" href="#28-内联汇编">28 内联汇编</a></h1>
+<h2 id="281-内联汇编是什么以及为什么"><a class="header" href="#281-内联汇编是什么以及为什么">28.1 内联汇编：是什么以及为什么</a></h2>
+<p>此特性允许通过 <strong>#asm</strong> 指令在 Jai 代码中包含汇编代码。此指令接受一个包含汇编指令的代码块，这些指令在代码的最后编译阶段被编译为机器指令。<br>你只会在此代码部分需要极致性能时使用此功能。<br>其巨大的优势也是与 Jai 语言的集成，而不是使用未集成的外部汇编器。</p>
+<p>汇编语言主要用于生成自定义 CPU 指令，支持 SIMD（单指令，多数据，详见：<a href="https://en.wikipedia.org/wiki/Single_instruction,_multiple_datainstructions">Wikipedia SIMD</a>）用于并行化数据转换，或者显式控制代码生成以获得最优化的代码。<br>目前仅支持 x86-64 平台。未来将添加其他指令集。<br>内联汇编不支持跳转、分支、NOP（无操作指令）或调用函数；请使用 Jai 来实现这些功能。</p>
+<p><strong>#bytes</strong> 指令将单个字节作为机器代码放入你的程序中。这可以用于编写自己的汇编器。</p>
+<p>内联汇编被用于一些关键性能标准模块中，例如：</p>
+<ul>
+<li><em>Basic</em> 中 Apollo Time 的内部实现使用内联汇编。</li>
+<li>其他内联汇编示例可以在：<em>modules/Atomics</em>（例如 <code>lock_xchg</code> 用于 atomic_swap），<em>modules/Bit_Operations</em>，<em>modules/Runtime_Support</em> 中找到。</li>
+<li>模块 <em>Machine_X64.jai</em> 包含用于 64 位 Intel x86 机器的有用例程。</li>
+</ul>
+<p><em>当前汇编限制</em><br>当前汇编中没有 goto 语句，也没有跳转指令。没有调用指令，你不能在汇编块中间调用函数。</p>
+<h2 id="282-jai-与内联汇编如何交互--声明变量"><a class="header" href="#282-jai-与内联汇编如何交互--声明变量">28.2 Jai 与内联汇编如何交互？- 声明变量</a></h2>
+<p>在 Jai 代码中，我们可以这样开始一个内联汇编块：</p>
+<pre><code class="language-jai">#asm {
+    ...
+}
+</code></pre>
+<p>此块中的所有语句形式为：<br><code>mnemonic operand, operand, operand, ...</code><br>其中 mnemonic 是一个操作的名称，如 add 或 move。<br>操作数可以是变量名或字面值；这些值存储在 <em>通用寄存器</em> 中，简称 <strong>gpr</strong>。任何现代 CPU 都有 8 到 32 个 gpr。</p>
+<p>多个 #asm 块可以出现在 Jai 代码中。<br>这样的块并不会定义一个新的作用域。在 #asm 块定义的作用域中定义的 Jai 变量在其中是可见的，也可以被修改，如下面的例子所示：</p>
+<p>参见 <em>28.1_jai_asm1.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+main :: () {
+    count := 10;          // (1)
+
+    #asm {
+        add count, 17;    // (2)
+    }
+
+    print("count is %\n", count); // =&gt; count is 27
+}
+</code></pre>
+<p>在 Jai 中，第 (1) 行定义的变量 <code>count</code> 存储在栈上，可以在 #asm 块中访问，其中它被存储在 gpr 中。<br>在第 (2) 行，17 被加到它上面。在汇编中，<code>add a,b</code> 等同于 a += b（或 a = a + b）。<br>Jai 会看到这一点并打印出修改后的值 27。在 #asm 块中，count 是一个命名的 gpr。</p>
+<p>我们也可以在汇编块中定义变量，并让它们与 Jai 变量交互，如下所示：</p>
+<p>参见 <em>28.2_jai_asm2.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+main :: () {
+    count := 10;
+
+    #asm {
+        var1: gpr;          // (1) 
+        mov.q var1, 17;     // (2) - 将 17 赋值给 var1
+
+        // mov var2: gpr, 10;   // (3A) 
+        mov var2:, 10;          // (3B)
+    
+        add count, var1;    // (4) (10 + 17)
+
+    }
+    // print("var1 is now %\n", var1); // (5)
+    // =&gt; Invalid % index 1 in the format string "var1 is now %
+    // " at character 13. (There are only 0 insertable arguments.)  
+    // var1 is now
+
+    print("count is now %\n", count);
+    // =&gt; count is now 27
+}
+</code></pre>
+<p>在第 (1) 行，显式声明了一个寄存器变量 var1 作为 gpr，第 (2) 行将值 17 存储在其中。该行使用了一个显式的操作数大小 <em>.q</em>，这意味着一个 64 位的操作数大小。<br>因为我们处于 64 位模式下，使用 #asm 时，默认隐式使用的操作数大小是 64 位。</p>
+<blockquote>
+<p>#asm 使用自动寄存器映射，因此你可以像在 Jai 编程中一样使用熟悉的高级名称。</p>
+</blockquote>
+<p>了解这一点后，这两条语句可以像第 (3A-B) 行那样组合使用，其中声明了一个 gpr 变量 var2 并将值 10 存储在其中。在第 (3B) 行，我们隐式声明了 var2，而无需指定类型。因此从 (1-2) 到 (3A) 到 (3B) 得到最简形式。<br>在第 (4) 行，var1 被加到 <code>count</code> 上，Jai 打印出其新的值 27。</p>
+<blockquote>
+<p>Jai 无法看到 #asm 块中声明的值，正如第 (5) 行的错误所示。此外，在 #asm 块中声明的变量不能在 Jai 中重新声明。</p>
+</blockquote>
+<p><strong>跨块 #asm 引用</strong>
+#asm 块也可以被命名，以便变量可以跨块引用：</p>
+<pre><code class="language-jai">block_1 :: #asm { pxor x:, x; }
+block_2 :: #asm { movdqu y:, block_1.x; }
+</code></pre>
+<p>跨块 #asm 引用可使您的寄存器在过程中保持存活。LLVM 优化可能会在需要时将它们溢出。</p>
+<p><strong>练习</strong>
+声明一个类型为 int 的 <code>result</code> 变量。编写一个 #asm 块，将 42 和 13 相加，并将结果存储在 <code>result</code> 中。通过打印 <code>result</code> 来验证。
+(参见 <em>asm1.jai</em>)</p>
+<h2 id="283-一些背景信息"><a class="header" href="#283-一些背景信息">28.3 一些背景信息</a></h2>
+<h3 id="2831-内联汇编指令概述"><a class="header" href="#2831-内联汇编指令概述">28.3.1 内联汇编指令概述</a></h3>
+<p>#asm 中使用的助记符与 Intel 和 AMD 提供的官方助记符相同。<br>在这里可以找到 <a href="https://www.felixcloutier.com/x86/index.html">指令列表</a>。</p>
+<h3 id="2832-大小缩写列表"><a class="header" href="#2832-大小缩写列表">28.3.2 大小缩写列表</a></h3>
+<p>这些指定赋值大小：</p>
+<ul>
+<li>.b 是一个字节（8 位整数）。</li>
+<li>.w 是一个常规字（16 位整数）。</li>
+<li>.d 是双字（32 位整数）。</li>
+<li>.q 是四字（64 位整数）。</li>
+<li>.x 表示 SSE 在特性集中，xmmword（128 位）</li>
+<li>.y 表示 AVX 在特性集中，ymmword（256 位）</li>
+<li>.z 表示 AVX512F 在特性集中，zmmword（512 位）</li>
+</ul>
+<p>在传统的汇编中，你通过寄存器名称指定操作数大小（如 ax/eax/rax）。在这里这些名称未被使用，大小是附加在助记符上的。</p>
+<p>由于我们处于 64 位模式，64 位操作数大小是默认的隐式大小，用于标量操作。
+在处理向量操作时，根据计算机的特性集使用 .x、.y 或 .z。</p>
+<h3 id="2833-汇编语言数据类型"><a class="header" href="#2833-汇编语言数据类型">28.3.3 汇编语言数据类型</a></h3>
+<p>类型包括：<code>gpr</code>、<code>imm</code>、<code>mem</code>、<code>str</code>、<code>vec</code> 和 <code>omr</code>。</p>
+<ul>
+<li>gpr 表示通用寄存器。
+gpr.a 表示 gpr 必须固定到寄存器 a（例如 EAX: gpr === a），
+pool: 32 位模式下为 8，64 位模式下为 16</li>
+<li>imm8 是一个 8 位立即数</li>
+<li>mem 表示操作必须是内存操作数（例如 lea.q [EAX], rax）</li>
+<li>str 表示栈寄存器，pool: 8（主要用于传统指令，由 FPU 和 MMX 指令使用）。</li>
+<li>vec 表示向量类型。用于处理 SIMD 指令，pool: 32 位模式下为 8，64 位模式下在 AVX512 之前为 16，AVX512 之后为 32</li>
+<li>omr 表示操作掩码寄存器，仅在 AVX512 中可用</li>
+</ul>
+<h3 id="2834-汇编特性标志"><a class="header" href="#2834-汇编特性标志">28.3.4 汇编特性标志</a></h3>
+<p>有时一个 #asm 块会被声明如下：
+<code>#asm AVX, AVX2 { }</code><br>AVX 和 AVX2 被称为汇编特性标志。这些是什么？<br>x86 并没有一组单一的指令集。相反，存在特性标志，用于指示 CPU 是否支持特定的指令集。</p>
+<p>一些指令集包括：</p>
+<ul>
+<li>AVX（高级向量扩展）</li>
+<li>AVX2（Haswell 新指令）</li>
+<li>AVX-512（扩展到 512 位）</li>
+<li>MMX（MMX 指令）</li>
+<li>SSE3（SSE3 指令）</li>
+</ul>
+<h3 id="2835-寄存器列表"><a class="header" href="#2835-寄存器列表">28.3.5 寄存器列表</a></h3>
+<p>允许的寄存器包括：<br><em>a, b, c, d, sp, bp, si, di</em>
+或一个 0 到 15 之间的整数（表示从 xmm0 到 xmm15 的 SIMD 寄存器）。</p>
+<p><code>===</code> 运算符用于将值放入寄存器，例如：
+<code>result === a</code>  // result 表示为寄存器 a</p>
+<h3 id="2836-machine_x64-模块"><a class="header" href="#2836-machine_x64-模块">28.3.6 Machine_X64 模块</a></h3>
+<p>该模块包含用于 64 位 Intel/AMD x86 计算机架构机器的有用例程，例如：</p>
+<ul>
+<li><code>prefetch</code> : 一种通过在内存需要之前开始获取操作来加快速度的方法；例如：<code>prefetch(array.data, Prefetch_Hint.T0);</code></li>
+<li><code>mfence</code> : 内存屏障 - 对在 mfence 指令之前发出的所有内存加载和存储指令执行串行化操作</li>
+<li><code>pause</code></li>
+<li><code>get_cpu_info</code> : 获取 CPU 信息并检查特定汇编指令是否可用，例如：</li>
+</ul>
+<p>该模块还包含一个功能标志列表（参见 § 28.6），可用于例如 <code>x86_Feature_Flag</code> 枚举中。</p>
+<p>（了解更多详情：请参阅 <a href="https://jai.community/docs?topic=178">Community Wiki</a>）</p>
+<h2 id="284-立即操作数"><a class="header" href="#284-立即操作数">28.4 立即操作数</a></h2>
+<p>使用 § 28.3.2 中的大小，我们可以执行以下 <code>mov</code> 指令。我们只需确保值的位数适合所指示的位大小。<br>如果不合适，就会出现错误，如（1）所示。</p>
+<p>参见 <em>28.3_immediates.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+main :: () {
+    #asm {
+        mov.b b1:,  255;
+        mov.b b2:, -127;
+        // mov.b b3:, 256; // (1) =&gt; 错误：未找到匹配的指令形式...
+
+        mov.w w1:,  65535;
+        mov.w w2:, -32768;
+        mov.d d1:,  4294967295;
+        mov.d d2:, -2147483648;
+        mov.q q3:,  18446744073709551615;
+        mov.q q4:, -9223372036854775808;
+
+        mov.q q1:,  2147483647;
+        mov.q q2:, -2147483648;
+
+        mov.d f1:, 133.247;
+        mov.q f2:, 133.247;
+    }
+}
+</code></pre>
+<p>这些指令中使用的类型根据大小为 imm8 到 imm64。</p>
+<h2 id="285-分配与固定"><a class="header" href="#285-分配与固定">28.5 分配与固定</a></h2>
+<p>编译器实现寄存器分配以将变量替换为寄存器，允许你使用变量名来传达数据流，与高级代码中的方式相同。寄存器分配器会考虑变量的生命周期。<br>你也可以直接使用寄存器的名称（参见 § 28.3.5）来在其中分配值：</p>
+<p>查看 <em>28.4_allocation_pinning.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+main :: () {
+    // 使用 gpr:
+    #asm {
+        mov a:, 32; // (1) 
+        mov c:, 16; // (2) 
+        add a,  c;  // (3) 
+    }
+
+    #asm {
+        t: gpr === a; // (4) 
+        u: gpr === c; // (5)
+        v: vec === 9; // (6)
+        mov w: gpr === 15, 10; // (7)
+    }
+
+    x: u64 = 197589578578;
+    y: u64 = 895173299817;
+    z: u64 = ---;
+
+    #asm {
+        x === a; // (8) 
+        z === d; // (9) 
+        mul z, x, y;
+    }
+
+    print("x * y = % : %\n", z, x);  (10)
+    // =&gt; x * y = 9588 : 9532886391493626018
+}
+</code></pre>
+<p>在行 (1-2) 中，寄存器 a 和 c 被分配，它们在行 (3) 中被释放。<br>在第二块中的行 (4)，我们看到如何使用运算符 <code>===</code>：变量 <code>t</code> 被固定到 gpr ‘a’（0/al/ax/eax/rax）。<br>同样地，在 (5) 中，<code>u</code> 被固定到 gpr ‘c’（1/cl/cx/ecx/rcx），在 (6) 中，‘v’ 被固定到 vec ‘9’（xmm9/ymm9/zmm9）。<br>运算符 <code>===</code> 用于将变量固定到通用寄存器。在这个简化的字节交换示例中，结果被分配到一个寄存器。运算符 <code>===</code> 可以用于映射到寄存器 a、b、c、d、sp、bp、si、di 或一个介于 0 到 15 之间的整数。<br>在行 (7) 中，这是内联写法。这是我们之前看到的推断操作数的冗长版本，如果你想明确指定整个声明，可以显式地写出。</p>
+<p>在第三块中，我们在 asm 中将 x 和 y 相乘，并将结果存入 z。相乘操作需要 d 寄存器和 a 寄存器。行 (8) 将高级变量 <code>x</code> 固定到 gpr ‘a’，以满足 <code>mul</code> 的要求。行 (9) 对变量 <code>z</code> 同样固定到 gpr ‘d’。<br>在行 (10) 中，z 未初始化，因此包含其之前的值。</p>
+<h2 id="286-特性标志"><a class="header" href="#286-特性标志">28.6 特性标志</a></h2>
+<p>这些特性标志是在 § 28.3.4 中引入的。特性标志可以在全局构建级别或每个 asm 块级别上指定，也可以两者都指定。在两个级别上指定的标志会相加。</p>
+<h3 id="2861-全局构建级别"><a class="header" href="#2861-全局构建级别">28.6.1 全局构建级别</a></h3>
+<p>要在全局构建级别指定标志，你需要设置所需的标志，并在构建步骤中通过构建选项传递它们。这些标志与 CPUID 指定的特性位二进制兼容。</p>
+<p>通过 <em>Machine_X64.jai</em> 中的 <code>enable_feature</code> 函数在 <code>build_options.machine_options.x86_features.leaves</code> 上设置特性位。</p>
+<h3 id="2862-asm-block-层级"><a class="header" href="#2862-asm-block-层级">28.6.2 Asm-block 层级</a></h3>
+<p>除了全局构建标志外，你还可以为特定的 #asm 块指定额外的功能以启用。这些名称与 <em>Machine_X64.jai</em> 中的 <code>x86_Feature_Flag</code> 枚举匹配。<br>通过以下方式列出功能标志：</p>
+<pre><code class="language-jai">    #asm AVX, AVX2 {
+        ...
+    }
+</code></pre>
+<p>现在你可以在该块中使用 AVX 和 AVX2 指令，即使我们的全局构建功能集未包含它们。</p>
+<h3 id="2863-检查功能标志"><a class="header" href="#2863-检查功能标志">28.6.3 检查功能标志</a></h3>
+<p>要使用功能标志，你必须进行运行时检查并根据标志分支。在我们上面的例子中，我们必须检查当前硬件是否支持 AVX 和 AVX2，如果不支持，则分支到一个较旧的功能集。</p>
+<p>你可以使用 <em>Machine_X64</em> 模块中的 <code>get_cpu_info</code> 过程来测试哪些指令集可用：</p>
+<p>参见 <em>28.5_get_cpu_info_feature_flags.jai</em></p>
+<pre><code class="language-jai">#import "Basic";
+#import "Machine_X64";
+
+main :: () {
+    cpu_info := get_cpu_info();         // (1)
+    print("cpu_info: %", cpu_info);
+    // =&gt; cpu_info: {INTEL, [3219913727, 4294636431, 0, 739248128, 289, 0, 10250153, 0, 3154117632, 0, 15]}
+    if check_feature(cpu_info.feature_leaves, x86_Feature_Flag.AVX2) {  // (2)
+        print("Yes, we have AVX2!"); // =&gt; Yes, we have AVX2!
+        #asm AVX2 {
+            pxor v1:, v1, v1;
+        }
+    } else {
+         print("AVX2 is not available on this processor, we have to run our fallback path...");
+    }   
+}
+</code></pre>
+<p>我们在第 (1) 行调用该过程，并在第 (2) 行测试它是否具备 AVX2 功能。如果具备，我们将在 #asm 块中添加该标志。<br>其中，我们有一个 <code>pxor</code> 指令，这是 256 位 .y 版本，因为这是 AVX 的默认操作数大小。在 AVX512 块中，默认操作数大小将是 512 位 .z。</p>
+<p>#asm AVX, AVX2 允许进行 SIMD 操作（参见 <a href="https://en.wikipedia.org/wiki/Advanced_Vector_Extensions">Advanced Vector Extensions</a>。）</p>
+<h2 id="287-使用-avx-和-avx2-simd-操作"><a class="header" href="#287-使用-avx-和-avx2-simd-操作">28.7 使用 AVX 和 AVX2 SIMD 操作</a></h2>
+<p>由于 SIMD 涉及数组，我们首先必须了解如何将数组加载到 asm 内存中。</p>
+<h2 id="2871-汇编内存操作数将内存加载到寄存器"><a class="header" href="#2871-汇编内存操作数将内存加载到寄存器">28.7.1 汇编内存操作数：将内存加载到寄存器</a></h2>
+<p>在 x86 中，存在几种具有格式 <code>base + index * scale + displacement</code> 的内存操作数。就像在传统的汇编语言中一样，你可以通过将它用方括号 [] 包裹来表示一个内存操作数。表达式的顺序是固定的，必须按照 base + index * scale + displacement 的顺序排列。你不能将 displacement 放在最前面，或者将 base 放在第二位等。这减少了当字段可能被误认为标识符时的歧义和混淆。scale 仅限于数字字面量 8、4 和 2。
+以下是其他规则：</p>
+<ul>
+<li>base - 必须存在，必须是 gpr</li>
+<li>index - 可选，通常为 gpr，但在某些指令中也可以是 vec</li>
+<li>scale - 仅在存在 index 时有效，可以是 1、2、4 或 8，省略时默认为 1</li>
+<li>disp - 可选，是一个带符号的 8 位或 32 位整数字节偏移量</li>
+</ul>
+<p>参见 <em>28.9_loading_memory</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+main :: () {
+    array: [32] u8;
+    pointer := array.data;
+    #asm {
+        mov a:, [pointer];       // (1) 
+        mov i:, 10;              // 
+        mov a,  [pointer + 8];   // (2)
+        mov a,  [pointer + i*1]; // (3)
+    }
+}
+</code></pre>
+<p>第 (1) 行的指令实际上声明寄存器 a 为 array.data 指针。我们在第 (2) 行将指针移动到下一个字节。第 (3) 行展示了如何访问单个位。</p>
+<h2 id="2872-simd-操作"><a class="header" href="#2872-simd-操作">28.7.2 SIMD 操作</a></h2>
+<p>以下是一些基本的 SIMD 向量代码，用于并行处理几个 32 位浮点数（同时进行）。</p>
+<p>查看 <em>28.6_simd.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+main :: () {
+  array := float32.[1, 2, 3, 4];
+  ptr := array.data;
+  print("array before: %\n", array); // =&gt; 1, 2, 3, 4
+  #asm {                         // (1)
+    v: vec;
+    movups.x v, [ptr];
+    addps.x v, v;
+    movups.x [ptr], v;
+  }
+  print("array after: %\n", array); // =&gt; 2, 4, 6, 8
+
+  array2 := float32.[1, 2, 3, 4, 5, 6, 7, 8];
+  ptr2 := array2.data;
+  print("array2 before: %\n",array2); // =&gt; 1, 2, 3, 4, 5, 6, 7, 8
+  #asm AVX {                    // (2)
+      v2a: vec;
+      movups.y v2a, [ptr2];
+      addps.y v2a, v2a, v2a;
+      movups.y [ptr2], v2a;
+  }
+  print("array2 after: %\n", array2); // =&gt; 2, 4, 6, 8, 10, 12, 14, 16
+
+  // SIMD:
+  a: [16] u8;
+  b: [16] u8;
+  c: [16] u8;
+
+  // 初始化 
+  for i: 0..15 {
+    a[i] = xx i;
+    b[i] = xx (i+1);
+  }
+
+  ptr1 := a.data;
+  ptr2b := b.data;
+  ptr3 := c.data;
+
+  #asm AVX, AVX2 {            // (3)
+    movdqu.x v1:, [ptr1];     // v1 = [a]
+    movdqu.x v2:, [ptr2b];    // v2 = [b]
+    paddb.x  v3:, v1, v2;     // v3 = v1 + v2
+    movdqu.x [ptr3],  v3;     // [c] = v3
+  }
+
+  print("a=%\n", a);
+  print("b=%\n", b);
+  print("c=%\n", c);
+}
+
+
+/*
+array before: [1, 2, 3, 4]
+array after: [2, 4, 6, 8]
+array2 before: [1, 2, 3, 4, 5, 6, 7, 8]
+array2 after: [2, 4, 6, 8, 10, 12, 14, 16]
+a=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+b=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+c=[1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31]
+*/
+</code></pre>
+<p>在行 (1) 中，.x 表示 4 个 32 位浮点数同时进行加法（并行）。
+在行 (2) 中，.y 表示 8 个 32 位浮点数同时进行加法。
+行 (3) 使用基本的 SIMD 向量代码，用于同时加法 8 位整数：.x 表示一个 128 位向量通道，由于 128/8 是 16，这段代码一次处理 16 个 8 位整数。我们使用 <code>paddb</code>，或加法打包整数的汇编指令，通过 SIMD 来对所有整数进行加法。</p>
+<h2 id="288-宏和asm"><a class="header" href="#288-宏和asm">28.8 宏和asm</a></h2>
+<p>#asm 也可以在宏内部使用，允许将内联汇编与宏的功能结合起来。<br>寄存器不能传递给其他过程，但你可以将内联汇编的寄存器传递给宏参数。<br>由于这个原因不会生成额外的 mov 指令或其他指令。编译器只是将名称绑定在一起，使用相同的底层寄存器分配。</p>
+<p>这在下面的例子中使用：<br>参见 <em>28.7_asm_and_macros.jai</em>:</p>
+<pre><code class="language-jai">add_regs :: (c: __reg, d: __reg) #expand {  // (1)
+  #asm {
+     add c, d;
+  }
+}
+
+main :: () {
+    #asm {            // (2)
+        mov a:, 10;
+        mov b:, 7;
+    }
+
+    add_regs(a, b);   // (3)
+
+    c: u64 = ---;
+    #asm {
+        mov c, b;
+    }
+    print("c: %\n", c); // (4) =&gt; c: 17
+}
+</code></pre>
+<p>在行 (1) 中我们定义了一个名为 <code>add_regs</code> 的宏，在行 (3) 中调用它。它接受两个参数 a 和 b，将它们压入两个类型为 <code>__reg</code> 的寄存器 c 和 d 中并相加。结果在行 (4) 中被打印出来。<br><code>add_regs</code> 或任何 #asm 块都不会返回任何值</p>
+<h2 id="289-编译期执行"><a class="header" href="#289-编译期执行">28.9 编译期执行</a></h2>
+<p>#asm 块也可以在编译期运行，就像任何其他代码一样。代码被编译为机器码一次，并以原生速度运行，因此你可以期望它同样快速。</p>
+<p>参见 <em>28.8_compile_time_exec.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+do_some_work :: (a: int, b: int) -&gt; int {
+    #asm {
+        add a, b;
+    }
+    return a;
+}
+
+A :: #run do_some_work(10, 13);
+
+main :: () {
+    print("A: %\n", A); // =&gt; A: 23 
+}
+</code></pre>
+<h2 id="2810-其他有用的示例"><a class="header" href="#2810-其他有用的示例">28.10 其他有用的示例</a></h2>
+<h2 id="28101-通过指针操作数组"><a class="header" href="#28101-通过指针操作数组">28.10.1 通过指针操作数组</a></h2>
+<p>这个操作使用向量索引对内存操作数进行处理，称为 VSIB，在汇编文档中有所描述。
+在以下示例中，我们有一个浮点数数组 <code>orig_arr</code>，一个索引掩码 <code>gather_indices</code>，以及目标数组 <code>dest_arr</code>。
+为了更清楚地看到发生了什么，我们稍微打乱了索引。在 #asm 块中，我们按照 <code>gather_indices</code> 的顺序从 <code>orig_arr</code> 中取出元素，并放入 <code>dest_arr</code> 中。</p>
+<p>见 <em>28.10_vsib1.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+main :: () {
+    orig_arr := float.[ 1, 2, 3, 4, 5, 6, 7, 8 ];
+    gather_indices := u32.[ 0, 6, 5, 2, 3, 4, 1, 7 ];
+    dest_arr: [8] float;
+
+    orig_arr_ptr := orig_arr.data;
+    gather_indices_ptr := gather_indices.data;
+    dest_arr_ptr := dest_arr.data;
+
+    #asm AVX, AVX2 {
+        movdqu vindex:, [gather_indices_ptr];       // (1) 
+        pcmpeqd gather_mask:, gather_mask, gather_mask; // (2)
+        gatherdps gather_dest:, [orig_arr_ptr + vindex*4], gather_mask;
+        movdqu [dest_arr_ptr], gather_dest;         // (3)
+    }
+
+    print("gather result: %\n", dest_arr);          // (4)
+    // =&gt; gather result: [1, 7, 6, 3, 4, 5, 2, 8] 
+}
+</code></pre>
+<p>在第 (1) 行，我们从 <code>gather_indices</code> 数组中加载用于索引的寄存器。在第 (2) 行，我们获取所有 1 的 gather 掩码，我们希望让所有通道都通过。
+请注意，我们对索引进行了 4 倍缩放。这是因为这些是字节偏移量，我们需要以元素大小（32 位）的倍数进行步进，就像其他内存操作数一样。另外请注意，我们没有使用位移，但它被支持，并且行为与普通内存操作数相同。
+在第 (3) 行，目标数组被填充，在 (4) 行，Jai 打印出结果。</p>
+<h2 id="28102-加载有效地址lea和加载与读取指令"><a class="header" href="#28102-加载有效地址lea和加载与读取指令">28.10.2 加载有效地址（LEA）和加载与读取指令</a></h2>
+<p>以下是一个基本的加载有效地址示例。请注意，在 rax*4 中，常量必须放在寄存器之后。LEA 的解释 <a href="https://www.felixcloutier.com/x86/lea">这里</a>。</p>
+<p>见 <em>28.11_load_effective_address.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+main :: () {
+    rax := 5;
+    rdx := 7;
+    #asm {lea.q rax, [rdx];}
+    #asm {lea.q rax, [rdx + rax*4];}
+    print("rax is % and rdx is %", rax, rdx);
+    // =&gt; rax is 35 and rdx is 7
+}
+</code></pre>
+<h2 id="28103-获取并增加宏以增加变量"><a class="header" href="#28103-获取并增加宏以增加变量">28.10.3 获取并增加宏以增加变量</a></h2>
+<p>获取并增加指令通过指定的值增加内存位置的内容。这是从 <code>Godbolt</code> 转换的 C++ 获取并增加操作。此操作通常用于并发。更多信息请参见：<a href="https://en.wikipedia.org/wiki/Fetch-and-add">获取并增加</a></p>
+<p>查看 <em>28.12_fetch_and_add.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+global_variable := 108;
+
+main :: () {
+    fetch_and_add :: (val: *int) #expand {
+        #asm {
+            mov incr: gpr, 1;
+            xadd.q [val], incr;     // (1)
+        }
+    }
+    fetch_and_add(*global_variable);
+    print("global_variable is %\n", global_variable);
+    // =&gt; global_variable is 109
+}
+</code></pre>
+<p><code>global_variable</code> 通过第 (1) 行的 xadd.q 指令进行增加。</p>
+<h2 id="28104-二进制交换"><a class="header" href="#28104-二进制交换">28.10.4 二进制交换</a></h2>
+<p>以下是如何在内联汇编中执行交换操作：</p>
+<p>查看 <em>28.13_binary_swap.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+main :: () {
+    foo : u16 = 0xff00;
+    print("%\n", formatInt(foo, base=16)); // =&gt; ff00
+    #asm {
+        mov a: gpr === a, foo;
+        bswap.w a;
+        mov foo, a;
+    }
+    print("%\n", formatInt(foo, base=16)); // =&gt; ff
+    #asm {
+        mov a, foo;
+        bswap.w a;
+        mov foo, a;
+    }
+    print("%\n", formatInt(foo, base=16)); // =&gt; ff00
+}
+</code></pre>
+<h2 id="28105-重置最低设置位-blsr"><a class="header" href="#28105-重置最低设置位-blsr">28.10.5 重置最低设置位 (BLSR)</a></h2>
+<p>BLSR，或重置最低设置位，是一个将源的所有位复制到目标，并将最低有效位设置为零的指令。这等同于 a &amp;= a-1。您可以在 <a href="https://www.felixcloutier.com/x86/blsr">这里</a> 查找更多关于 BLSR 的信息。</p>
+<p>查看 <em>28.14_blsr.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+popbit :: (a: u64) -&gt; u64 #expand {
+  #asm { blsr.q a, a; }
+  return a;
+}
+
+main :: () {
+    a: u64 = 0xFF;
+    print("%\n", formatInt(a, 2));
+    a = popbit(a);
+    print("%\n", formatInt(a, 2));
+    a = popbit(a);
+    print("%\n", formatInt(a, 2));
+    a = popbit(a);
+    print("%\n", formatInt(a, 2));
+}
+
+/*
+11111111
+11111110
+11111100
+11111000
+*/
+</code></pre>
+<h2 id="28106-反转-64-位整数"><a class="header" href="#28106-反转-64-位整数">28.10.6 反转 64 位整数</a></h2>
+<p>这是从 Jai 社区维基中获取的代码，用于反转一个 64 位整数，源自 clang 内在函数的 objdump。movabs 可以被 mov.q 替代。</p>
+<p>参见 <em>28.15_bit_reverse.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+bit_reverse64  :: (x: u64) -&gt; u64 #expand {
+  // 修改自 clang objdump
+  rdi: u64 = x;
+  rax, rcx, rdx: u64;
+  #asm {
+    bswap.q   rdi;
+    mov.q     rax, 1085102592571150095;
+    and.q     rax, rdi;
+    shl.q     rax, 4;
+    mov.q     rcx, -1085102592571150096;
+    and.q     rcx, rdi;
+    shr.q     rcx, 4;
+    or.q      rcx, rax;
+    mov.q     rax, 3689348814741910323;
+    and.q     rax, rcx;
+    mov.q     rdx, -3689348814741910324;
+    and.q     rdx, rcx;
+    shr.q     rdx, 2;
+    lea.q     rax, [rdx + rax*4];
+    mov.q     rcx, 6148914691236517205;
+    and.q     rcx, rax;
+    mov.q     rdx, -6148914691236517206;
+    and.q     rdx, rax;
+    shr.q     rdx;
+    lea.q     rax, [rdx + rcx*2];
+  }
+  return rax;
+}
+
+main :: () {
+    x := cast(u64) 0xA;
+    y := bit_reverse64(x);
+    print("%\n", y); // =&gt; 5764607523034234880
+    // 二进制转换这个数字:
+    // 01010000000000000000000000000000000000000000000000000000000
+}
+</code></pre>
+<p>0xA == 10 == 1010 二进制，因此反转后变为: 0101000…</p>
+<h2 id="28107-使用-evex-进行广播舍入和掩码操作"><a class="header" href="#28107-使用-evex-进行广播舍入和掩码操作">28.10.7 使用 EVEX 进行广播、舍入和掩码操作</a></h2>
+<p>参见 how_to/900_inline_assembly.jai 中的 <code>advanced_features :: ()</code> 过程，最后三个示例。
+要执行此代码，您的计算机必须支持 AVX512F 指令集。</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../jai/06-systems/27A_Working_with_Files.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../jai/06-systems/29A_Interacting_with_C.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../jai/06-systems/27A_Working_with_Files.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../jai/06-systems/29A_Interacting_with_C.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../.././theme/jai-highlight.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

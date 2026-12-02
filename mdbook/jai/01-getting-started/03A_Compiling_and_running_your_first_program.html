@@ -1,0 +1,427 @@
+<!DOCTYPE HTML>
+<html lang="zh-CN" class="latte sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>03A 第三章 – 编译和运行你的第一个程序 - Jai 语言学习手册 · Learn Jai 中文教程</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../.././theme/catppuccin.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "latte";
+            const default_dark_theme = "mocha";
+            window.path_to_searchindex_js = "../../searchindex-49d4c4ec.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-bf0cd519.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('latte')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Jai 语言学习手册 · Learn Jai 中文教程</h1>
+
+                    <div class="right-buttons">
+                        <a href="../../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="第三章--编译和运行你的第一个程序"><a class="header" href="#第三章--编译和运行你的第一个程序">第三章 – 编译和运行你的第一个程序</a></h1>
+<h2 id="31-一些初步说明"><a class="header" href="#31-一些初步说明">3.1 一些初步说明</a></h2>
+<ul>
+<li>
+<p>Jai 源代码文件具有扩展名 <strong>.jai</strong>。但这只是一个约定，编译器不会强制你使用这个扩展名。</p>
+</li>
+<li>
+<p>在代码文件中，如同所有 C 类语言一样，每一行代码都以分号 <strong>;</strong> 结尾<br>你可以在一行中放置多行代码，只要用 ; 分隔即可，但这可读性不高。</p>
+</li>
+<li>
+<p>为维护代码，注释非常重要。在 Jai 中可以通过 <em>注释</em> 来实现：<br>// 用于单行注释，在行首或行中<br>/*<br>…<br>*/<br>用于多行注释<br>这些注释可以包含嵌套注释：/* 块 /* 嵌套 */ */<br>注释不会被编译。通常应尽量少用注释，一般变量名应表明其内容，过程名应说明其功能。</p>
+</li>
+<li>
+<p>就像你很快就会看到的那样，程序员使用空格和缩进使程序文本对人类更易读（编译器并不关心）。通常遵循以下规则：在 <em>每个缩进层级</em>，代码向右移动 <em>4 个空格</em>。</p>
+</li>
+</ul>
+<h2 id="32-主入口"><a class="header" href="#32-主入口">3.2 主入口</a></h2>
+<p>首先，创建一个名为 <em>jai_projects</em> 的文件夹。
+通过选择文件，打开文件夹来在 VSCode 中打开该文件夹。
+现在创建一个新的（空）文本文件，并将其保存为
+<em>3.1_hello_sailor.jai</em>。</p>
+<p>现在尝试编译这个空文件：<code>jai 3.1_hello_sailor.jai</code></p>
+<p>编译器会报错：<br><em>In Workspace 2 (“Target Program”):
+Error: 没有找到程序入口点。(指定的入口点名称是 ‘main’.)</em></p>
+<p>不必担心 Workspace 的问题，我们稍后会解释（参见 § 30.1）。
+这表示什么？
+这个错误告诉我们以下内容：<br>每个 Jai 程序都需要一个名为 <strong>main</strong> 的所谓 <em>入口点</em>。 这是代码执行的起点，如同所有 C 类语言一样。<br>毕竟，计算机需要知道从哪里开始执行你的程序！</p>
+<p>在 Jai 语法中，这看起来像：</p>
+<pre><code class="language-jai">main :: () {
+}
+</code></pre>
+<dl>
+<dt id="这只是一个名为-main-的-过程-jai-将-过程-称为大多数其他语言称为-函数-的东西-main-过程不仅是起点它还封装了整个程序执行从开始到结束"><a class="header" href="#这只是一个名为-main-的-过程-jai-将-过程-称为大多数其他语言称为-函数-的东西-main-过程不仅是起点它还封装了整个程序执行从开始到结束">这只是一个名为 <code>main</code> 的 <em>过程</em>。
+(Jai 将 <strong>过程</strong> 称为大多数其他语言称为 <strong>函数</strong> 的东西。)
+main 过程不仅是起点，它还封装了整个程序执行从开始到结束。</a></dt>
+<dd>: 表示 <code>main</code> 实际上是一个常量，我们稍后会解释（参见 § 5.2.2）。<br>() 是参数列表，对于 main 来说它是空的。我们也不看到 ) 后面有 -&gt;。这意味着 main 没有返回值，与 C 不同。<br>然后是花括号 { }，其中包含按行执行的代码。</dd>
+</dl>
+<blockquote>
+<p>你可能会在初期遇到的错误是写成 main () :: {}。你会得到一个错误：… 这没有意义！ ;-)
+Jai 不需要像 proc、function 或 func 或甚至 fn 这样的特殊关键字来表示函数。</p>
+</blockquote>
+<p>由于没有代码，它不会做任何事情。但这是第一个可以编译的程序！<br><code>jai 3.1_hello_sailor.jai</code> 现在输出：</p>
+<pre><code class="language-text">运行链接器: "C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\VC\Tools\MSVC\14.29.30133\bin\Hostx64\x64\link.exe" /nologo d:/Jai/jai*projects/.build/hello_sailor_0_w2.obj d:/Jai/jai*projects/.build/hello_sailor_1_w2.obj d:/Jai/jai*projects/.build/hello_sailor_2_w2.obj d:/Jai/jai*projects/.build/hello_sailor_3_w2.obj /OUT:hello_sailor.exe /MACHINE:AMD64 /INCREMENTAL:NO /DEBUG /IMPLIB:d:/Jai/jai*projects/.build/hello_sailor.lib /libpath:"C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\VC\Tools\MSVC\14.29.30133\lib\x64" /libpath:"C:\Program Files (x86)\Windows Kits\10\Lib\10.0.18362.0\um\x64" /libpath:"C:\Program Files (x86)\Windows Kits\10\Lib\10.0.18362.0\ucrt\x64" -nodefaultlib libcmt.lib vcruntime.lib ucrt.lib kernel32.lib msvcrt.lib kernel32.lib
+   创建库 d:/Jai/jai*projects/.build/hello_sailor.lib 和对象 d:/Jai/jai*projects/.build/hello_sailor.exp
+
+Workspace 2 ("Target Program") 的统计信息：
+Lexer 处理的行数：663 (包括空行和注释的 983 行。)
+前端时间：0.043859 秒。  
+llvm      时间：0.012493 秒。  
+
+编译器  时间：0.056352 秒。  
+链接器  时间：0.273129 秒。  
+总计     时间：0.329482 秒。  
+</code></pre>
+<p>这显示了一些有用的编译器和链接器信息。你每次编译 Jai 代码时都会看到这些信息。
+在 Linux 上，您将看到如下输出：</p>
+<pre><code class="language-text">运行链接器: /home/ivo/jai//bin/lld-linux -flavor Gnu --eh-frame-hdr -export-dynamic -o hello_sailor /home/ivo/jai*projects/.build/hello_sailor_0_w2.obj /home/ivo/jai*projects/.build/hello_sailor_1_w2.obj /home/ivo/jai*projects/.build/hello_sailor_2_w2.obj /home/ivo/jai*projects/.build/hello_sailor_3_w2.obj /lib/x86_64-linux-gnu/crt1.o /lib/x86_64-linux-gnu/crti.o /lib/x86_64-linux-gnu/crtn.o -L /home/ivo/jai*projects --dynamic-linker /lib64/ld-linux-x86-64.so.2 -rpath='$ORIGIN' -L /lib -L /lib64 -L /usr/lib -L /usr/lib64 -L /usr/local/lib/x86_64-linux-gnu -L /lib/x86_64-linux-gnu -L /usr/lib/x86_64-linux-gnu -L /usr/local/lib -L /usr/lib/x86_64-linux-gnu/libfakeroot -L /usr/lib/wsl/lib -L /home/ivo/jai/modules/ --start-group /lib/x86_64-linux-gnu/libpthread.so /lib/x86_64-linux-gnu/libm.so /lib/x86_64-linux-gnu/libc.so /lib/x86_64-linux-gnu/libdl.so /lib/x86_64-linux-gnu/librt.so /home/ivo/jai/modules/stb_sprintf/linux/stb_sprintf.a --end-group
+
+Workspace 2 ("目标程序") 的统计信息：
+词法分析处理行数: 7582 (包含空行和注释的总计为 11448 行。)
+前端时间: 0.096169 秒。  
+llvm      时间: 0.080191 秒。  
+
+编译器  时间: 0.176359 秒。  
+链接      时间: 0.000830 秒。  
+总计     时间: 0.177189 秒。  
+</code></pre>
+<p>我们不会再次显示此输出，除非它包含有趣的内容。</p>
+<h2 id="33-编译我们的第一个程序"><a class="header" href="#33-编译我们的第一个程序">3.3 编译我们的第一个程序</a></h2>
+<h3 id="331-编译期"><a class="header" href="#331-编译期">3.3.1 编译期</a></h3>
+<p>你看到在编译阶段，只用了不到一秒的时间，这被称为<strong>编译期执行</strong>，很多事情都会发生。正如我们后面将要看到的（§ 3.3.4 和章节 § 26 和 30），Jai 在编译期间可以执行非常复杂的事情，甚至可以运行整个程序！<br>但正如我们很快会看到的，当有实际程序执行某些操作时，Jai 总是编译得非常快。</p>
+<p>让我们分析编译输出：
+首先它显示完整的 <em>链接器命令</em>（这在出现问题时可能很有用）。在这里（在 Windows 上）我们看到 Microsoft 的 <code>link.exe</code> 在工作；在 Linux 上使用 <code>lld-linux</code> 命令。<br>调用编译器会创建一个隐藏的 <em>.build</em> 文件夹，在其中会生成如 <em>hello_sailor_1_w2.obj</em> 这样的 <code>.obj</code> 文件，以及一个 <code>.lib</code> 和 <code>.exp</code> 文件。</p>
+<p>链接器随后将所有这些文件和辅助库合并成一个可执行文件，Windows 上名为 <em>hello_sailor.exe</em>，Linux 和 macOS 上名为 <em>hello_sailor</em>。你还会看到一个扩展名为 <code>.pdb</code> 的文件，用于调试。</p>
+<p>编译/链接产生一个单一的可执行文件作为输出：Jai 遵循 <em>单个编译单元模型</em>。<br>你可以通过输入：<code>hello_sailor</code>（或者当源文件名为 <code>3.1_hello_sailor.jai</code> 时输入 <code>3</code>）来执行它。在 Linux 上则是 <code>./hello_sailor</code>
+但正如预期的那样，仅有一个空的 <code>main</code> 过程，没有显示任何内容。</p>
+<h3 id="332-输出打印"><a class="header" href="#332-输出打印">3.3.2 输出打印</a></h3>
+<p>现在我们想要显示一个问候语给水手，比如说：<em>Hello, Sailor from Jai!</em><br>这是一个字符串，必须用双引号 “” 包围，如：<em>“Hello, Sailor from Jai!”</em>。<br>在 Jai 中产生输出，我们使用 <code>print</code> 过程，它可以将这个字符串作为参数，如下所示：</p>
+<pre><code class="language-jai">print("Hello, Sailor from Jai!");
+</code></pre>
+<p>这是一个完整的代码语句，因此必须以分号 <strong>;</strong> 结尾<br>我们现在有以下代码：</p>
+<pre><code class="language-jai">main :: () {
+   print("Hello, Sailor from Jai!");
+}
+</code></pre>
+<p>让我们再次编译它：<code>jai 3.1_hello_sailor.jai</code><br>但有一个问题，我们得到了以下输出：</p>
+<pre><code class="language-jai">在工作区 2 ("目标程序")：
+d:/Jai/The Way to Jai/3-Compiling_and_running_your_first_program/code/hello_sailor.jai:2,4:  
+错误：未声明的标识符 'print'。
+
+    main :: () {
+       print("Hello, Sailor from Jai!");
+...
+</code></pre>
+<p>错误<br><strong>错误：未声明的标识符 ‘print’。</strong><br>意味着编译器找不到 <code>print</code> 过程。这是因为这个过程在其他地方定义，位于一个名为 <em>Basic</em> 的 <strong>模块</strong> 中。</p>
+<p>为了让编译器清楚这一点，我们必须 <strong>导入</strong> 该模块，使用以下语句：<code>#import "Basic";</code>
+在代码开头添加这个语句，使我们的代码文件看起来像这样：</p>
+<pre><code class="language-jai">#import "Basic";
+
+main :: () {
+   print("Hello, Sailor from Jai!");
+}
+</code></pre>
+<p>现在编译成功，并生成了一个可执行文件！</p>
+<h3 id="333-运行时"><a class="header" href="#333-运行时">3.3.3 运行时</a></h3>
+<p>当我们现在如上所示运行 <em>hello_sailor</em> 可执行文件时，我们看到了预期的输出：<br><em>Hello, Sailor from Jai!</em></p>
+<p>恭喜：你已经编写出了第一个可以正常运行的 Jai 程序！</p>
+<p>以下是一张截图，展示了在 VSCode 中编辑、编译和运行程序的过程：</p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="../images/program_vscode.png" alt="程序在 VSCode 中"><span class="img-wrapper"><img src="../images/program_vscode.png" alt="程序在 VSCode 中"></span></label></p>
+<p>Jai 程序二进制文件执行的阶段称为 <strong>运行时</strong>。<br>编译期和运行时是非常不同的：</p>
+<ol>
+<li>首先你使用命令 <code>jai program.jai</code>（省略可能的选项）在 <strong>编译期</strong> 或 <strong>构建期</strong> 编译程序。</li>
+<li>然后你执行或运行可执行文件 <code>./program</code>，这发生在 <strong>运行时</strong>。
+注意：<code>jai</code> 命令只负责编译程序，不会执行它。</li>
+</ol>
+<p>在编译期，你的代码会被仔细检查，如果需要会显示一个 <em>编译错误</em> 并停止编译，不会生成可执行文件。如果你得到一个 <em>警告</em>（这种情况很少见），编译不会停止。只有当编译器和链接器能够顺利完成且没有错误时，才会生成可执行的二进制文件。</p>
+<p>在运行时，程序仍可能因为遇到某些异常情况而停止执行（例如崩溃或恐慌），产生一个 <em>运行时错误</em>，例如在数组或字符串的边界检查过程中（当使用超出数组或字符串大小的索引时）或除以零的情况。</p>
+<p>由于其强大的元编程能力，Jai 还可以<br>在 <strong>编译期</strong> 运行程序！让我们看看实际效果。</p>
+<h3 id="334-编译期执行代码"><a class="header" href="#334-编译期执行代码">3.3.4 编译期执行代码</a></h3>
+<p>创建一个名为例如 <em>3.2_hello_sailor_comptime.jai</em> 的新源文件，并在 main 之后（或之前）添加以下行：<code>#run main();</code>，这样我们就能得到：</p>
+<pre><code class="language-jai">#import "Basic";
+
+main :: () {
+   print("Hello, Sailor from Jai!");
+}
+
+#run main();
+</code></pre>
+<p>现在像以前一样编译程序，并仔细查看输出：</p>
+<pre><code class="language-jai">   Hello, Sailor from Jai!
+   
+   运行链接器: ...
+
+   Hello, Sailor from Jai!
+</code></pre>
+<p>你看到以 <em>Running linker</em> 开始的相同详细输出，如前所述。
+但 <strong>在</strong> 链接开始之前（运行链接器，这属于 <strong><em>编译期</em></strong> !），你看到了我们的打印输出。
+这表示 <code>main()</code> 已经在编译期执行了！
+这是因为 <strong>#run</strong> 命令。这个所谓的 <strong>指令</strong> 告诉编译器在编译期执行 <code>#run</code> 后面的程序。所有指令都以 <code>#</code> 开头。
+现在你意识到 <code>#import</code> 也是一个指令。</p>
+<p>在 <code>#run main()</code> 的情况下，你可以在编译期运行整个程序（有关 <code>#run</code> 的更多信息，请参见 § 26.2）。
+备注：当在 VSCode 中使用 §2.3.3 中定义的预定义设置运行程序时，你会看到相同的输出打印第二次。这是因为在这个命令 (<code>jai $fileName -exe a; ./a</code>) 中，程序也在运行时被执行 <code>./a</code>。</p>
+<p>在 <em>Linux</em> 上，我们可以使用 <strong>#!</strong> 机制，以便在编译期将 Jai 源文件作为脚本运行。在 <em>3.2_hello_sailor_comptime.jai</em> 的开头添加以下行：<br><code>#! /path/to/jai/bin/jai</code><br>这必须是你机器上 <code>jai</code> 可执行文件的完整路径，例如 /home/username/jai/bin/jai（默认可执行文件名为 jai-linux，我们在 § 2.2 中将其重命名为 jai）。
+现在使用以下命令使脚本可执行：<br><code>chmod u+x ./3.2_hello_sailor_comptime.jai</code>
+现在你可以通过输入以下命令执行你的 jai 脚本（在编译期运行）：<br><code>./3.2_hello_sailor_comptime.jai</code></p>
+<p>这会显示：<br><strong>Hello, sailor from Jai!</strong>
+运行链接器: /home/ivo/jai//bin/lld-linux …<br>…<br>这只是个漂亮的小技巧，并不是常用的做法。</p>
+<blockquote>
+<p>Jai 使用了很多指令，我们将在接下来的几章中讨论它们。你可以将它们视为对编译器的特殊指令。它们都以 <strong>#</strong> 字符开头。</p>
+</blockquote>
+<h3 id="335-一些备注"><a class="header" href="#335-一些备注">3.3.5 一些备注</a></h3>
+<ol>
+<li>源代码文件名通常使用小写字母书写，如果需要的话用下划线分隔，例如 <em>hello_sailor.jai</em> 或 <em>struct_literals.jai</em>。绝不要在 Jai 文件名中使用空格字符！</li>
+</ol>
+<blockquote>
+<p>注意：
+如果你确实需要处理包含空格的源文件（例如 <em>space invaders.jai</em>），可以在 Windows 上使用 “” 来编译源文件，如下所示：<code>jai "space invaders.jai"</code><br>在包含多个代码文件的章节中，我们会将它们编号为 <em>3.1_hello_sailor.jai</em>。</p>
+</blockquote>
+<ol start="2">
+<li>你可能已经注意到显示的字符串后面紧接着操作系统（OS）提示符。你可以通过在字符串中添加一个换行符 <em>\n</em> 来用空行分隔它们，如下所示：<code>print("Hello, Sailor from Jai!\n");</code><br>编译并检查它。</li>
+</ol>
+<h3 id="336-错误"><a class="header" href="#336-错误">3.3.6 错误</a></h3>
+<p>让我们看看一些其他的编译期错误。<br>移除 print 语句末尾的 ; 并再次编译。编译器会给出以下错误信息：</p>
+<pre><code class="language-text">d:/Jai/The Way to Jai/3-Compiling_and_running_your_first_program/code/hello_sailor.jai:4,37:  
+错误：表达式后预期分号。
+
+    main :: () {
+       print("Hello, Sailor from Jai!\n")
+</code></pre>
+<p>这非常清晰：它会告诉你错误发生的行号（4）以及精确的列号（37）！<br>你会发现 Jai 具有强大的编译检查和有用的错误信息，遵循着“在编译期解决错误比在运行时处理错误更好”的座右铭。<br>此外，Jai 编译器会在遇到第一个错误时停止，并仅报告该错误，不会生成可执行文件。这意味着在修正错误后，下一次编译可能会提示新的错误！你必须继续修正这些错误，直到编译成功。</p>
+<p>有时编译器会发出一个 <em>警告</em> 而不是 <em>错误</em>；警告表示在代码中检测到了一些异常情况，但仍然会生成可执行文件。</p>
+<h3 id="337-退出程序"><a class="header" href="#337-退出程序">3.3.7 退出程序</a></h3>
+<p>通常情况下，一个 Jai 程序会在执行完 <code>main()</code> 中的最后一个语句后停止。
+在特殊情况下，程序可能会遇到运行时错误并崩溃，这意味着操作系统已经终止了程序。
+Jai 还提供了 <code>exit</code> 过程来停止程序。这可以始终使用，但更具体地说，当遇到异常情况时使用，例如以下程序（参见 3.3_exit.jai）：</p>
+<pre><code class="language-jai">#import "Basic";
+
+main :: () {
+  print("Before exiting\n"); // =&gt; Before exiting
+  exit(0); // 退出程序
+  print("After exiting\n"); // &lt;= 这行永远不会打印!
+}
+</code></pre>
+<p><code>exit</code> 之后编写的代码将永远不会被执行。
+<code>exit</code> 必须向操作系统传递一个整数，以便调用我们 Jai 程序的脚本能够根据返回值采取相应操作。
+典型情况是：<br>0: 所有内容都正常<br>&lt; 0: 程序遇到了错误条件。</p>
+<p><em>练习：</em><br>尝试理解错误信息。
+1- 删除 <code>main</code> 的闭合 }<br>2- 删除 <code>main</code> 中的 () 参数列表<br>3- 尝试改变 #import、main 过程和 #run 语句的顺序。</p>
+<p>你将会注意到，在 Jai 源文件中定义和过程出现的顺序并不重要：<code>#import</code> 可以放在最后，<code>main :: () { }</code> 可以放在最前、最后或中间，等等。这是因为编译器会进行多次遍历（参见 § 4.1）。
+<em>提示：</em> 通常来说，找到 <code>main</code> 是有用的，因此按照惯例，<code>main</code> 通常放在源文件的末尾（底部）。</p>
+<p>4- 编写一个 Jai 程序，依次打印 “One” 和 “Two!”，然后在同一行打印 “Three!”（参见 <em>mini.jai</em>）。<br>5- 调查编译器是否真的需要源文件具有 .jai 扩展名（参见 *mini.txt_）。</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../jai/01-getting-started/02B_Compiler_command_line_options.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../jai/01-getting-started/04A_More_info_about_the_compiler.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../jai/01-getting-started/02B_Compiler_command_line_options.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../jai/01-getting-started/04A_More_info_about_the_compiler.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../.././theme/jai-highlight.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

@@ -1,0 +1,536 @@
+{
+  "id": "jai",
+  "title": "Jai 语言学习手册",
+  "description": "Jai 编程语言完整学习文档：环境搭建、语言基础、内存管理、元编程到实战项目。合并 The Way to Jai（Apache-2.0）与 JaiPrimer 独有章节。",
+  "entryPath": "/jai",
+  "sections": [
+    {
+      "title": "序与概览",
+      "path": "/jai/00-preface/00A_Preface",
+      "items": [
+        {
+          "title": "00A 前言 - 本 Jai 教程的目标",
+          "path": "/jai/00-preface/00A_Preface",
+          "file": "/docs/jai/00-preface/00A_Preface.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "本教程旨在帮助人们在 Jai 语言发布时快速上手。本文基于 2014 年 9 月开始观看 Jonathan Blow 视频时所做的笔记，以及随后几年中出现的入门指南和教程。"
+        },
+        {
+          "title": "01A 第一章 – 什么是 Jai？",
+          "path": "/jai/00-preface/01A_What_is_Jai",
+          "file": "/docs/jai/00-preface/01A_What_is_Jai.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "Jai 是由 Jonathan Blow 开发的一种编程语言，他是一位知名的游戏玩家和开发者，同时也是 Thekla Inc. 公司的首席执行官。他的代表作包括 2008 年的《Braid》和 201…"
+        },
+        {
+          "title": "01B 第一章B – Jai 是什么语言？",
+          "path": "/jai/00-preface/01B_What_is_Jai_-_more_in_depth",
+          "file": "/docs/jai/00-preface/01B_What_is_Jai_-_more_in_depth.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "Blow 将他的新语言描述为一种 更好的现代 C ，同时也被描述为 正确实现的 C++ ，因此它位于 C 和 C++ 之间： Jai 是 C+ 它的主要关注点是 高性能游戏编程 ，但它也适用于 通用用…"
+        }
+      ]
+    },
+    {
+      "title": "上手环境",
+      "path": "/jai/01-getting-started/02A_Setting_up_a_Jai_Development_Environment",
+      "items": [
+        {
+          "title": "02A 第二章 - 设置 Jai 开发环境",
+          "path": "/jai/01-getting-started/02A_Setting_up_a_Jai_Development_Environment",
+          "file": "/docs/jai/01-getting-started/02A_Setting_up_a_Jai_Development_Environment.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "截至 2026 年 12 月，Jai 仍处于邀请制封闭测试阶段，未公开下载。 beta 成员可以下载编译器作为“原始”zip 文件（压缩包大小随版本变化，下文 447 MB 为历史快照）。 解压此文件…"
+        },
+        {
+          "title": "02B 编译器命令行选项",
+          "path": "/jai/01-getting-started/02B_Compiler_command_line_options",
+          "file": "/docs/jai/01-getting-started/02B_Compiler_command_line_options.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "一个最小的 jai 命令结构如下： jai -option1 -option2 program.jai 它可以包含 0 个或多个选项。"
+        },
+        {
+          "title": "03A 第三章 – 编译和运行你的第一个程序",
+          "path": "/jai/01-getting-started/03A_Compiling_and_running_your_first_program",
+          "file": "/docs/jai/01-getting-started/03A_Compiling_and_running_your_first_program.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "在代码文件中，如同所有 C 类语言一样，每一行代码都以分号 ; 结尾 你可以在一行中放置多行代码，只要用 ; 分隔即可，但这可读性不高。"
+        },
+        {
+          "title": "04A 第四章 – 关于编译器的更多信息",
+          "path": "/jai/01-getting-started/04A_More_info_about_the_compiler",
+          "file": "/docs/jai/01-getting-started/04A_More_info_about_the_compiler.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "在第一个版本中，Jai 编译为 C 语言，然后使用 gcc 或 LLVM clang C 编译器进行编译。 现在编译器（用 C++ 编写）首先生成一种 IR（中间表示） 字节码 。然后通过 LLVM …"
+        },
+        {
+          "title": "04B 命令行中提供代码的选项",
+          "path": "/jai/01-getting-started/04B_Options_for_giving_code_at_the_command-line",
+          "file": "/docs/jai/01-getting-started/04B_Options_for_giving_code_at_the_command-line.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "使用 -run arg ，你可以启动一个 run 指令，该指令解析并运行 'arg' 作为代码。 示例： jai -run write string(\\\"Hello!\\n\\\") 4.1 hello s…"
+        },
+        {
+          "title": "04C 预加载模块",
+          "path": "/jai/01-getting-started/04C_The_Preload_module",
+          "file": "/docs/jai/01-getting-started/04C_The_Preload_module.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "它包含 操作系统 的枚举、 类型信息 的定义、 分配器、日志器、堆栈跟踪、上下文、临时存储、源代码位置、数组视图和可变数组 的定义。 它还包含非常底层的函数或 内建函数 ，这些函数非常类似于对应的 C…"
+        },
+        {
+          "title": "04E Jai 启动时发生了什么？",
+          "path": "/jai/01-getting-started/04E_What_happens_when_Jai_starts_up",
+          "file": "/docs/jai/01-getting-started/04E_What_happens_when_Jai_starts_up.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "jai program export jai runtime init :: (argc: s32, argv: u8) - Context c call { command line argumen…"
+        }
+      ]
+    },
+    {
+      "title": "语言基础",
+      "path": "/jai/02-language/05A_Constants_variables_types_and_operations",
+      "items": [
+        {
+          "title": "05A 第五章 – 常量、变量、类型和操作",
+          "path": "/jai/02-language/05A_Constants_variables_types_and_operations",
+          "file": "/docs/jai/02-language/05A_Constants_variables_types_and_operations.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "程序和应用程序本质上都是关于数据价值的处理。 数据 可以来自各种不同的来源（用户输入、文件、数据库、网络等）。它暂时存储在内存中，可能被修改，从而产生某种输出。这种输出会被打印、显示在屏幕上、存储在文…"
+        },
+        {
+          "title": "05B 标识符反斜杠",
+          "path": "/jai/02-language/05B_Identifier_Backslashes",
+          "file": "/docs/jai/02-language/05B_Identifier_Backslashes.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "此功能在此处展示（参见 5B.ident back.jai ：）"
+        },
+        {
+          "title": "06A 第六章 – 布尔和数字类型",
+          "path": "/jai/02-language/06A_bool_and_number_types",
+          "file": "/docs/jai/02-language/06A_bool_and_number_types.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "jai import \"Basic\";"
+        },
+        {
+          "title": "06B 第六章B – 时间和日期",
+          "path": "/jai/02-language/06B_Times_and_dates",
+          "file": "/docs/jai/02-language/06B_Times_and_dates.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "Jai 使用 Apollo 时间作为处理时间的基础。定义在模块 Basic 中，这是一个跨平台的时间实现，具有高精度和非常大的时间范围。Apollo 时间是一个 128 位整数，定义为自阿波罗 11 …"
+        },
+        {
+          "title": "07A 变量的作用域",
+          "path": "/jai/02-language/07A_Scope_of_Variables",
+          "file": "/docs/jai/02-language/07A_Scope_of_Variables.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "实际上，作用域是有层次结构的：如果你使用一个标识符，并且它没有在当前作用域中定义，编译器会向上查找父作用域。"
+        },
+        {
+          "title": "08A 模块 - 构建项目的代码结构",
+          "path": "/jai/02-language/08A_Modules_-_Structuring_the_code_of_a_project",
+          "file": "/docs/jai/02-language/08A_Modules_-_Structuring_the_code_of_a_project.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "一个 Jai 项目由一个启动文件组成，通常称为 main.jai ，其中包含 main :: () 入口点过程。 在 § 3.2.2 中我们看到了如何通过使用 import 来导入项目中的模块。我们在…"
+        },
+        {
+          "title": "08B #scope 指令",
+          "path": "/jai/02-language/08B_The_scope_directives",
+          "file": "/docs/jai/02-language/08B_The_scope_directives.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "§ 7 讨论了定义的作用域，在 § 8 中我们看到了文件和模块是如何被加载和导入的：Jai 清理了 C/C++ 中头文件和命名空间的混乱"
+        },
+        {
+          "title": "09A 关于类型更多内容",
+          "path": "/jai/02-language/09A_More_about_types",
+          "file": "/docs/jai/02-language/09A_More_about_types.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "除了 §5 和 §6 中提到的基本类型外，Jai 还有其他基本类型，例如：字符串、指针、proc（过程）、结构体、数组和枚举。"
+        },
+        {
+          "title": "10A 第十章 – 操作指针",
+          "path": "/jai/02-language/10A_What_are_pointers",
+          "file": "/docs/jai/02-language/10A_What_are_pointers.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "指针对于高效地访问内存是非常必要的，而不是每次都要在内存中移动大量数据。 为了进行底层操作并获得最佳性能，我们需要直接访问内存位置，就像 C 和其他底层语言一样。这就是指针的用途。Jai 采用了 C …"
+        },
+        {
+          "title": "12A 结构体基础",
+          "path": "/jai/02-language/12A_Basics_of_structs",
+          "file": "/docs/jai/02-language/12A_Basics_of_structs.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "每种编程语言都需要一种数据结构来定义某种实体，该实体具有若干特性，称为 字段 （也称为成员变量），这些字段可以是不同的类型。解决这个问题的方法是使用 结构体 类型，这种类型在许多其他语言中都很常见，它…"
+        },
+        {
+          "title": "13A 联合体和枚举",
+          "path": "/jai/02-language/13A_Unions_and_enums",
+          "file": "/docs/jai/02-language/13A_Unions_and_enums.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "联合体是一种特殊的节省内存的结构体。 另一方面，枚举是变量可以取的可能值的列举；它是一种包含常量列表的结构体类型。 枚举和联合体都是类型。 'using' 关键字用于打开命名空间（参见 § 12.7）…"
+        },
+        {
+          "title": "14A 使用 if else 分支",
+          "path": "/jai/02-language/14A_Branching_with_if_else",
+          "file": "/docs/jai/02-language/14A_Branching_with_if_else.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "为了使我们的代码更加灵活，我们需要有控制结构，允许我们在条件为真或为假时分支代码或重复代码。这个条件可以是任何布尔值或布尔表达式。 在 if、while 或其他 for 语句之后的条件不需要用括号 (…"
+        },
+        {
+          "title": "15A 使用 while 和 for 循环",
+          "path": "/jai/02-language/15A_Looping_with_while_and_for",
+          "file": "/docs/jai/02-language/15A_Looping_with_while_and_for.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "我们经常需要重复执行一段代码若干次（for 循环）或只要某个条件为真就持续执行（while 循环）。循环也常被称为 迭代 ，尤其是在遍历数据结构的值时。 15.1 While 循环 见 15.1 wh…"
+        },
+        {
+          "title": "16A 类型深入",
+          "path": "/jai/02-language/16A_Types_in_depth",
+          "file": "/docs/jai/02-language/16A_Types_in_depth.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "我们之前在§ 9中讨论过类型。 在编译期，Jai 会推导出所有变量和其他代码对象的所有类型信息。 这些信息随后可以在编译期进行元编程使用（参见§ 26）。"
+        },
+        {
+          "title": "17A 过程基础",
+          "path": "/jai/02-language/17A_Basics_of_procedures",
+          "file": "/docs/jai/02-language/17A_Basics_of_procedures.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "到目前为止，我们只在自己的代码中使用了 main :: () 过程，但我们已经使用了标准模块库中的许多过程。在本节中，我们将开始定义我们自己的过程，并探索所有相关功能。 我们知道可以创建局部代码块（参…"
+        }
+      ]
+    },
+    {
+      "title": "数组与字符串",
+      "path": "/jai/03-data/18A_Arrays",
+      "items": [
+        {
+          "title": "18A 数组",
+          "path": "/jai/03-data/18A_Arrays",
+          "file": "/docs/jai/03-data/18A_Arrays.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "数组是 Jai 的主要工具。每当您需要一组相同类型的项，并且这些项在内存中紧密打包以获得最佳性能时，使用一个 数组 。 数组的另一个定义可以是：一个通过索引访问的值列表。 由于在几乎所有情况下，数组中…"
+        },
+        {
+          "title": "18B 数组中有序删除",
+          "path": "/jai/03-data/18B_Ordered_remove_in_arrays",
+          "file": "/docs/jai/03-data/18B_Ordered_remove_in_arrays.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "在§ 18.4中，我们使用 remove 来从数组中删除一个值。然而，此时该值会被数组最后一个元素所替代。如果我们只是希望数组元素保持原位呢？ 解决方案：使用 array ordered remove…"
+        },
+        {
+          "title": "18C 使用 memcpy 复制结构体",
+          "path": "/jai/03-data/18C_Copying_a_struct_with_memcpy",
+          "file": "/docs/jai/03-data/18C_Copying_a_struct_with_memcpy.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "在 § 4C 中，我们看到了底层的 memcpy 函数。现在我们将使用它，通过一个静态数组作为中介，将一个结构体的内容复制到另一个结构体中。"
+        },
+        {
+          "title": "19A 处理字符串",
+          "path": "/jai/03-data/19A_Working_with_Strings",
+          "file": "/docs/jai/03-data/19A_Working_with_Strings.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "我们首次在 § 5.1 中遇到字符串，并且从那时起一直在使用它们。在这里我们将深入了解： - 什么是字符串？ - 如何使用字符串构建器以获得最佳性能 - 字符串有哪些常见操作？ 但你可以放心，Jai …"
+        },
+        {
+          "title": "19B 获取命令行参数",
+          "path": "/jai/03-data/19B_Get_command-line_arguments",
+          "file": "/docs/jai/03-data/19B_Get_command-line_arguments.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "经常需要在命令行启动程序时传入一些参数以改变程序的行为，例如："
+        },
+        {
+          "title": "19C 获取控制台输入",
+          "path": "/jai/03-data/19C_Get_console_input",
+          "file": "/docs/jai/03-data/19C_Get_console_input.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "（本节中的代码来自 Jai 社区维基。） 在 Linux 平台上，从控制台（终端）窗口获取字符串输入非常简单："
+        },
+        {
+          "title": "19D 结构体字段名比较",
+          "path": "/jai/03-data/19D_Comparing_field_names_of_structs",
+          "file": "/docs/jai/03-data/19D_Comparing_field_names_of_structs.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "See 19C.1 fields comparison.jai : jai import \"Basic\";"
+        }
+      ]
+    },
+    {
+      "title": "内存管理",
+      "path": "/jai/04-memory/04D_Memory_management",
+      "items": [
+        {
+          "title": "04D 内存管理",
+          "path": "/jai/04-memory/04D_Memory_management",
+          "file": "/docs/jai/04-memory/04D_Memory_management.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "编译器知道每种类型占用多少内存。它也了解每个变量的类型。变量的内存是在类型声明时分配的，例如：类型为 int 的变量 counter 会分配 8 字节。它在 64 位机器上占据一个字。"
+        },
+        {
+          "title": "11A 分配和释放内存",
+          "path": "/jai/04-memory/11A_Allocating_and_freeing_memory",
+          "file": "/docs/jai/04-memory/11A_Allocating_and_freeing_memory.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "我们在 § 1.1.1、§ 1.4 和 § 4D 中已经讨论过内存。 现在我们了解了指针的概念，可以讨论 Jai 中用于创建（也称为 分配 ）和 释放 （也称为 解除分配 ）内存的基本机制。 由于 J…"
+        },
+        {
+          "title": "21A 内存分配器与临时存储",
+          "path": "/jai/04-memory/21A_Memory_Allocators_and_Temporary_Storage",
+          "file": "/docs/jai/04-memory/21A_Memory_Allocators_and_Temporary_Storage.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "对于这些方法，堆只是一个巨大的存储设施。 编译器不会检查内存是否被释放，因此这是你作为开发者的责任。 对堆上每个对象执行 free 可能繁琐且容易被遗忘。 幸运的是，Jai 还内置了用于数据结构的特殊…"
+        }
+      ]
+    },
+    {
+      "title": "进阶特性",
+      "path": "/jai/05-advanced/20A_Debugging",
+      "items": [
+        {
+          "title": "20A 调试",
+          "path": "/jai/05-advanced/20A_Debugging",
+          "file": "/docs/jai/05-advanced/20A_Debugging.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "有时候你的程序行为与预期不同，其原因并不明显。这（希望）是程序逻辑中的错误，通常比较容易检测。但有时也可能是因为内存管理不佳，或者一些意想不到但有效的编译器行为。最糟糕的情况可能是编译器本身的错误。 …"
+        },
+        {
+          "title": "22A 多态过程",
+          "path": "/jai/05-advanced/22A_Polymorphic_procedures",
+          "file": "/docs/jai/05-advanced/22A_Polymorphic_procedures.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "在 § 17.7 中我们讨论了过程重载，这是用于对几种不同类型使用相同逻辑的一种解决方案。这会导致代码重复（如我们将在下一个示例中看到的），增加代码大小并成为错误的来源。 但 Jai 提供了一个解决方…"
+        },
+        {
+          "title": "23A 多态数组和结构体",
+          "path": "/jai/05-advanced/23A_Polymorphic_arrays_and_structs",
+          "file": "/docs/jai/05-advanced/23A_Polymorphic_arrays_and_structs.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "和我们在 § 22 中为函数参数和返回值类型做泛型处理类似，我们也可以对数组和结构体做类似的操作。"
+        },
+        {
+          "title": "23B 文档类型：使用结构体、#as 和多态展示继承",
+          "path": "/jai/05-advanced/23B_A_showcase_of_inheritance_using_structs_as_and_polymorphism",
+          "file": "/docs/jai/05-advanced/23B_A_showcase_of_inheritance_using_structs_as_and_polymorphism.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "我们现在将结合之前的所有知识，构建一个类似面向对象的类型继承系统。"
+        },
+        {
+          "title": "24A 运算符重载",
+          "path": "/jai/05-advanced/24A_Operator_Overloading",
+          "file": "/docs/jai/05-advanced/24A_Operator_Overloading.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "运算符重载允许程序员为像 +、- 这样的基本运算符定义实现，这些运算符可以用于自定义数据类型。"
+        },
+        {
+          "title": "25A 上下文",
+          "path": "/jai/05-advanced/25A_Context",
+          "file": "/docs/jai/05-advanced/25A_Context.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "上下文包含以下一些功能： 1 - 默认内存分配器 2 - 日志函数和样式 3 - 临时分配器 4 - 跨平台堆栈跟踪 5 - 断言处理程序 6 - 线程索引"
+        },
+        {
+          "title": "26A 元编程",
+          "path": "/jai/05-advanced/26A_Metaprogramming",
+          "file": "/docs/jai/05-advanced/26A_Metaprogramming.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "一个“元程序”是一段可以修改（或“编程”）现有程序（另一段代码）的代码。 在 Jai 中，这仅在编译期发生。编译器会将源代码以 AST 格式（抽象语法树）提供给你进行修改。"
+        },
+        {
+          "title": "26B 宏",
+          "path": "/jai/05-advanced/26B_Macros",
+          "file": "/docs/jai/05-advanced/26B_Macros.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "它们使得某些类型的元编程更容易。如果设计得当，它们允许你通过创建特定于问题领域的自定义小型语言来提高代码抽象层次，然后你可以在该小型语言中解决特定问题。"
+        },
+        {
+          "title": "26C 元编程的应用",
+          "path": "/jai/05-advanced/26C_Applications_of_Metaprogramming",
+          "file": "/docs/jai/05-advanced/26C_Applications_of_Metaprogramming.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "例如：更新一组数组通常按坐标进行，首先所有 x 坐标，然后是 y 坐标等。因为在 SOA 结构中，所有向量坐标在内存中彼此相邻，因此对它们的更新非常快速。这与 AOS 结构形成对比，在 AOS 结构中…"
+        }
+      ]
+    },
+    {
+      "title": "系统编程",
+      "path": "/jai/06-systems/27A_Working_with_Files",
+      "items": [
+        {
+          "title": "27A 文件操作",
+          "path": "/jai/06-systems/27A_Working_with_Files",
+          "file": "/docs/jai/06-systems/27A_Working_with_Files.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "文件操作是每种程序的常见需求。Jai 有一个 File 模块来处理这些操作，因此在需要此功能的代码中，我们必须导入该模块（见下方代码中的 (1) 行）。还有以下模块： File Utilities 、…"
+        },
+        {
+          "title": "28A 内联汇编",
+          "path": "/jai/06-systems/28A_Inline_Assembly",
+          "file": "/docs/jai/06-systems/28A_Inline_Assembly.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "汇编语言主要用于生成自定义 CPU 指令，支持 SIMD（单指令，多数据，详见：Wikipedia SIMD）用于并行化数据转换，或者显式控制代码生成以获得最优化的代码。 目前仅支持 x86-64 平…"
+        },
+        {
+          "title": "29A 与 C 交互",
+          "path": "/jai/06-systems/29A_Interacting_with_C",
+          "file": "/docs/jai/06-systems/29A_Interacting_with_C.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "foreign 指定一个外部（C）过程"
+        },
+        {
+          "title": "30A 集成构建系统",
+          "path": "/jai/06-systems/30A_Integrated_build_system",
+          "file": "/docs/jai/06-systems/30A_Integrated_build_system.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "内置的构建系统"
+        },
+        {
+          "title": "30B 操控构建过程",
+          "path": "/jai/06-systems/30B_Manipulating_the_build_process",
+          "file": "/docs/jai/06-systems/30B_Manipulating_the_build_process.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "消息循环机制： compiler begin intercept 挂接当前工作区；随后 compiler wait for message 在编译期逐条取回编译器事件（文件加载、导入、阶段推进、类型检…"
+        },
+        {
+          "title": "31A 线程操作",
+          "path": "/jai/06-systems/31A_Working_with_threads",
+          "file": "/docs/jai/06-systems/31A_Working_with_threads.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "线程是由操作系统提供的功能。每个线程可以运行不同的进程。Jai 暴露了这一功能：程序可以启动多个线程，使得多个进程可以并行运行，也就是说：同时运行。要使用这一功能，你需要 Thread 模块。 Jai…"
+        },
+        {
+          "title": "32A 与进程交互",
+          "path": "/jai/06-systems/32A_Working_with_processes",
+          "file": "/docs/jai/06-systems/32A_Working_with_processes.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "在这里我们讨论模块 Process ，它处理启动、结束、向进程写入和从进程读取。显然如果你想使用这个功能，需要一个 import \"Process\"; 。"
+        }
+      ]
+    },
+    {
+      "title": "模块与生态",
+      "path": "/jai/07-modules/33A_Graphical_modules",
+      "items": [
+        {
+          "title": "33A 图形（GUI）模块",
+          "path": "/jai/07-modules/33A_Graphical_modules",
+          "file": "/docs/jai/07-modules/33A_Graphical_modules.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "在 § 31 中我们使用 OpenGL（通过 SDL 和 GL 模块）绘制了一个简单的屏幕并更改了其标题。在这里我们将讨论编译器发行版中用于图形显示的其他模块。"
+        },
+        {
+          "title": "34A 其他有用的模块",
+          "path": "/jai/07-modules/34A_Other_useful_modules",
+          "file": "/docs/jai/07-modules/34A_Other_useful_modules.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "参见 34.1 sorting.jai : jai import \"Basic\"; import \"Sort\"; import \"String\";"
+        },
+        {
+          "title": "35A 外部图形模块",
+          "path": "/jai/07-modules/35A_External_modules",
+          "file": "/docs/jai/07-modules/35A_External_modules.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "Jai 社区为绑定到 raylib 创建了几个模块版本（绑定与 raylib 版本一一对应，使用前需核对仓库支持的 raylib 主版本）： Raylib-Jai - 自动生成的绑定 Raylib-J…"
+        },
+        {
+          "title": "36A 插件",
+          "path": "/jai/07-modules/36A_Plugins",
+          "file": "/docs/jai/07-modules/36A_Plugins.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "插件是元程序调用以实现某种功能的模块。因此，所有插件都应由元程序使用。"
+        },
+        {
+          "title": "37A 测试",
+          "path": "/jai/07-modules/37A_Testing",
+          "file": "/docs/jai/07-modules/37A_Testing.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "软件需要自动化测试。从视频中我们了解到 Jon Blow 已经建立了一个自动测试系统，例如用来测试 Sokoban 游戏。 不幸的是直到现在，这还没有被纳入标准库中的 Test 模块。"
+        },
+        {
+          "title": "65A 用 Jai 编写的程序",
+          "path": "/jai/07-modules/65A_Applications_written_in_Jai",
+          "file": "/docs/jai/07-modules/65A_Applications_written_in_Jai.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "在这里，我们特别列出那些真正的 Jai 展示程序，这意味着它们是成熟且不简单的，完整且独立有用，有特定用途，与 Jai 的发展保持同步，并（除非另有说明）完全用 Jai 编写。"
+        }
+      ]
+    },
+    {
+      "title": "实战项目",
+      "path": "/jai/08-projects/50A_The_guessing_game",
+      "items": [
+        {
+          "title": "50A 猜数字游戏",
+          "path": "/jai/08-projects/50A_The_guessing_game",
+          "file": "/docs/jai/08-projects/50A_The_guessing_game.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "这是一个控制台游戏。程序会随机选择一个小于某个最大值（例如 100）的数字。玩家输入一个介于 0 和 100 之间的整数。程序会告诉玩家这个数字是太高还是太低，当玩家猜中正确数字时，还会显示猜了多少步…"
+        },
+        {
+          "title": "51A 生命游戏",
+          "path": "/jai/08-projects/51A_The_Game_of_Life",
+          "file": "/docs/jai/08-projects/51A_The_Game_of_Life.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "这个程序是一种所谓的细胞自动机。GitHub 仓库中包含了对程序规则的良好讨论，因此我们在这里不再重复。 显示演变世代和更改游戏选项的菜单需要一些图形编程。 这里通过使用纯 Jai 模块实现： Win…"
+        },
+        {
+          "title": "52A 乒乓球游戏",
+          "path": "/jai/08-projects/52A_The_Pong_game",
+          "file": "/docs/jai/08-projects/52A_The_Pong_game.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "查看 52.1 simp pong.jai : jai import \"Basic\"; import \"Input\"; import \"Math\"; Simp :: import \"Simp\"; im…"
+        }
+      ]
+    },
+    {
+      "title": "Primer 专题",
+      "path": "/jai/09-primer/90A_Data-oriented_structures",
+      "items": [
+        {
+          "title": "数据导向结构（SOA / AoS）",
+          "path": "/jai/09-primer/90A_Data-oriented_structures",
+          "file": "/docs/jai/09-primer/90A_Data-oriented_structures.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "现代处理器和内存模型在遵循空间局部性时速度会显著提升。这意味着将同时被修改的数据组合在一起对性能是有利的。因此，将结构体从数组的结构（AoS）风格："
+        },
+        {
+          "title": "反射与运行时类型信息（RTTI）",
+          "path": "/jai/09-primer/90B_Reflection_and_RTTI",
+          "file": "/docs/jai/09-primer/90B_Reflection_and_RTTI.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "Jai 将所有类型信息存储在每个编译程序的数据段中。可以像这样查看："
+        },
+        {
+          "title": "代码重构",
+          "path": "/jai/09-primer/90C_Code_refactoring",
+          "file": "/docs/jai/09-primer/90C_Code_refactoring.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "所有代码在其生命之初都存在于某种代码块中，之后才会被用于更一般的情况。Jai 有一些特殊的语法可以帮助程序员将代码从特定情况提取到一般情况中，以促进代码重用。"
+        },
+        {
+          "title": "其他亮点",
+          "path": "/jai/09-primer/90D_Other_cool_stuff",
+          "file": "/docs/jai/09-primer/90D_Other_cool_stuff.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "C/C++ 应该很久以前就拥有的特性："
+        }
+      ]
+    },
+    {
+      "title": "现状与路线图",
+      "path": "/jai/10-roadmap/91A_Jai_roadmap",
+      "items": [
+        {
+          "title": "Jai 语言路线图（计划 / 不计划 / 提议）",
+          "path": "/jai/10-roadmap/91A_Jai_roadmap",
+          "file": "/docs/jai/10-roadmap/91A_Jai_roadmap.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "以下是计划添加到 Jai 中的一些功能。"
+        },
+        {
+          "title": "Jai 语言现状（2026 年 12 月）",
+          "path": "/jai/10-roadmap/92A_Status_2026-12",
+          "file": "/docs/jai/10-roadmap/92A_Status_2026-12.md",
+          "publishedAt": "2026-12-02",
+          "excerpt": "截至本文写作时的 Jai 语言公开状态速览：封闭测试、版本节奏、《Order of the Sinking Star》发售与开源承诺。"
+        }
+      ]
+    }
+  ]
+}

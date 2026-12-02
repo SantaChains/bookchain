@@ -1,0 +1,959 @@
+<!DOCTYPE HTML>
+<html lang="zh-CN" class="latte sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>17A 过程基础 - Jai 语言学习手册 · Learn Jai 中文教程</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../.././theme/catppuccin.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "latte";
+            const default_dark_theme = "mocha";
+            window.path_to_searchindex_js = "../../searchindex-49d4c4ec.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-bf0cd519.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('latte')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Jai 语言学习手册 · Learn Jai 中文教程</h1>
+
+                    <div class="right-buttons">
+                        <a href="../../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="第17章---过程基础"><a class="header" href="#第17章---过程基础">第17章 - 过程基础</a></h1>
+<p>到目前为止，我们只在自己的代码中使用了 <code>main :: ()</code> 过程，但我们已经使用了标准模块库中的许多过程。在本节中，我们将开始定义我们自己的过程，并探索所有相关功能。
+我们知道可以创建局部代码块（参见 § 7.1.2），并且可以在 for 循环中重复代码块。但能够通过名称调用代码块也是非常有用的，这正是 <strong>过程</strong> 或 <strong>proc</strong>（在其他语言中更常称为 <strong>函数</strong>）的作用。
+另一个定义可能是：过程是一组可调用的语句，它们一起执行一项任务，可选地带有参数和返回值。</p>
+<h2 id="171-声明和调用一个-proc"><a class="header" href="#171-声明和调用一个-proc">17.1 声明和调用一个 proc</a></h2>
+<p>一个被多次调用的代码块是封装在 proc 中的良好候选。这可以减少代码重复并增强代码可读性。</p>
+<p>参见 <em>17.1_proc_definitions.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+square :: (x: float) -&gt; float { return x * x; };          // (1)
+mult :: (x: float, y: float) -&gt; float { return x * y; };  // (2)
+
+sum :: (x: int, y: int, z: int) -&gt; int  {                 // (3)
+    return x + y + z;
+}
+
+lam :: (a, b) =&gt; a + b;   //  (9)
+
+main :: () {
+    // 调用 proc
+    print("Sum: %\n", sum(1, 2, 3));  // =&gt; Sum: 6 
+    // sum(1.0, 3.14, 5);                // (4)
+    c := 3.0;
+    a := square(c);   
+    print("a is %\n", a); // =&gt; a is 9
+
+    a2 := square(x = c);    // (5) 使用命名参数
+    print("a2 is %\n", a2); // =&gt; a2 is 9
+    
+    print("b is %\n", mult(a, a2)); // (6) =&gt; 81
+    print("% \n", lam(1, 2)); // =&gt; 3
+
+    // 'sum' proc 在内存中的地址是:
+    print("%\n", sum); // (7) =&gt; procedure 0x7ff7_a9c3_e1b0
+    print("0x%\n", cast(*void) sum);  // =&gt; 0x7ff7_a9c3_e1b0
+    print("Its type is: %\n", type_of(sum));  // (8)
+    // =&gt; Its type is: procedure (s64, s64, s64) -&gt; s64
+
+    p_ptr: (int, int, int) -&gt; int = sum; // (10)
+    // p_ptr := sum; // (10B)
+    d := p_ptr(1, 2, 3);                 // (11)
+    print("d is %\n", d); // =&gt; d is 6
+}   
+
+</code></pre>
+<p>在行 (1) - (3) 中，我们定义了三个在全局作用域中的 proc：square、mult 和 sum。这些是单行代码，因此可以这样写。proc 不需要在 <code>main</code> 之前定义，顺序无关紧要。</p>
+<p>但是，proc 调用会导致执行流程的变化，因此本质上更慢。除非出于文档/可读性原因，否则应仅在多行代码时使用 proc。如往常一样，Jai 提供了关键字 <strong>inline</strong> 来解决这个问题（见 § 17.7）。</p>
+<p>我们看到 proc 的声明看起来像这样：</p>
+<pre><code class="language-jai">proc_name :: (arg1: type1, arg2: type2) -&gt; return_type {
+    // proc 体代码
+    return …;
+}
+</code></pre>
+<p>行 (9) 也展示了典型函数式语言语法用于单行 proc 或 <strong>lambda</strong>：<code>lam :: (a, b) =&gt; a + b;</code>（注意此处没有类型）。<br>proc 名的写法与变量名相同。它们后面跟着一个 <strong>::</strong>，表示它们是常量。<br>proc 可以使用全局变量，也可以通过其 <em>参数</em> 列表（arg1: type1, arg2: type2）从调用处接收数据。每个参数都需要单独指定类型。
+参数可以没有，如 main :: ()，或者一个或多个参数。</p>
+<p>proc 可以改变全局变量。它也可以返回值。这通过 <code>-&gt;</code> 后跟返回值的类型来表示。
+在体内，使用关键字 <strong>return</strong> 返回数据，如 <code>return variable(s)</code>。
+如果 proc 不返回任何值（如 main :: ()），则返回 void。此时可以省略 -&gt;，或者如果你想写成 <code>-&gt; void</code> 也可以。<br>返回值可以没有（返回 void，如 main），或者一个或多个。
+过程不像 Rust 或 Go 那样返回元组对象值，而是将值返回到寄存器中。</p>
+<h3 id="1711-通过-return-退出-proc"><a class="header" href="#1711-通过-return-退出-proc">17.1.1 通过 return 退出 proc</a></h3>
+<p><code>return</code> 会跳出所有作用域到调用该 proc 的位置，因此此后的语句不会被执行。
+<code>return</code> 可以将一个或多个值返回给调用位置，但它也可以单独使用，表示 proc 的结束。</p>
+<p>接着，用 { } 包裹的是 proc 的主体。</p>
+<p>该 proc 被调用为 <code>proc_name(par1, par2)</code>；
+此处 par1 和 par2 是按顺序替换到参数 arg1 和 arg2 的参数，它们必须是所指定的类型 type1 和 type2，否则会出现错误，例如：
+<em>Error: 数值类型不匹配。所需类型：int；给出类型：float32.</em> （参见第 (4) 行，自行编译以查看消息有多清晰：指出调用中参数的位置和参数列表中参数出错的位置）。<br>参数和参数的数量必须相同，除非有默认参数，参见 § 17.4。</p>
+<p>如我们在第 (5) 行所见，总是可以通过参数名传递参数值：<code>square(x = c)</code>。
+这使得可以以不同于声明的顺序调用参数，同时也提供了更清晰的风格。
+第 (6) 行显示参数可以是另一个 proc 调用。</p>
+<h3 id="1712-获取-proc-的类型和地址"><a class="header" href="#1712-获取-proc-的类型和地址">17.1.2 获取 proc 的类型和地址</a></h3>
+<p>第 (7) 行显示 proc 是一个地址（通常称为 <strong>函数指针</strong>），它指向内存中代码的起始位置。 § 22.4 和 22.6 展示了该函数指针作为另一个过程的参数使用的例子。
+第 (8) 行告诉我们 <code>sum</code> proc 的 <strong>类型</strong>：
+<code>procedure (s64, s64, s64) -&gt; s64</code>
+因此，proc 的 <strong>头</strong> 或 <strong>签名</strong>（其参数和返回值列表）是其类型。
+在第 (10) 行中，我们声明了一个与 sum 具有相同签名的 proc 变量 <code>p_ptr</code>，并将 sum 赋值给它。 (10B) 显示这也可以使用类型推断。这允许我们使用这个新名称调用 <code>sum</code>（第 (11) 行）。</p>
+<p><strong>练习</strong><br>(1) 编写一个没有参数的 proc，打印 “Hello, world!”  （参见 display.jai）。使该 proc 在编译期执行。<br>(2) 编写一个打印新行的 proc （参见 newline.jai）。<br>(3) 用 proc square 重写 § 15 中的 ex 15.2_squares.jai （参见 proc_square.jai）并测试它。<br>(4) 编写一个 proc，测试一个字符是否为数字 （参见 is_digit.jai）<br>(5) Jai 有自己的 assert 内置函数，但让我们编写一个自己的 assert proc，它接受一个条件，如果条件为真则什么也不做，否则打印错误信息 “ASSERTION FAILED” （参见 assert.jai）。</p>
+<h2 id="172-局部过程"><a class="header" href="#172-局部过程">17.2 局部过程</a></h2>
+<p>在 main 的同一顶层定义的过程称为全局过程。它们可以被 main 调用，也可以互相调用。例如下面代码中的 <code>proc</code> 和 <code>proc2</code>：</p>
+<p>查看 <em>17.2_local_procs.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+main :: () {
+    // 调用一个全局过程:
+    proc();
+    proc2(); 
+
+    // 局部过程:
+    add :: (x: int, y: int) -&gt; int { return x + y; };   // (1)
+
+    display :: (arg1: string, arg2: string) {           // (2)
+        print("arg1 is % and arg2 is %\n", arg1, arg2); 
+    }
+
+    // 调用这些过程:
+    print("%\n", add(1, 2));        // (3) =&gt; 3
+    display("Jonathan", "Blow");    // (4) =&gt; arg1 is Jonathan and arg2 is Blow
+}
+
+// 全局过程:
+proc :: () {
+    inner_proc :: () {
+            print("This is an inner proc\n"); // =&gt; This is an inner proc
+            //  错误: 尝试使用外层栈帧中的变量。(不支持闭包)
+            // x = 42; // (5) 这行不工作! 无法访问 inner_proc 作用域中的变量!
+    }
+
+    x := 1;
+    inner_proc();
+    print("x is now %\n", x); // =&gt; x is now 1
+}
+
+proc2 :: () {
+    print("Jonathan Blow\n");  // =&gt; Jonathan Blow
+    // display("Jonathan", "Blow"); // (6) =&gt; 错误: 未声明的标识符 'display'.
+}
+
+/*
+This is an inner proc
+x is now 1
+Jonathan Blow
+3
+arg1 is Jonathan and arg2 is Blow
+*/
+</code></pre>
+<p>任何过程，特别是 main，都可以包含 <em>局部</em> 过程（也称为 <em>内部</em> 或 <em>嵌套</em> 过程），如 (1) 和 (2) 行中的 add 和 display。它们可以在包含过程内部被调用，如 (3)-(4) 行所示。<code>proc</code> 过程内部的 <code>inner_proc</code> 也是如此。<br>以下是一些限制：</p>
+<ul>
+<li>内部过程不能访问外层变量！如果我们取消注释 (5) 行，会得到错误：<strong>错误: 尝试使用外层栈帧中的变量。(不支持闭包)</strong></li>
+<li>此外，一个过程甚至看不到其他过程内部定义的内部过程（参见 (6) 行）。</li>
+<li><code>inner_proc</code> 必须在调用前定义，你不能在过程体内对常量声明进行前向引用。</li>
+</ul>
+<blockquote>
+<p>一个局部过程只在定义它的过程中已知，它存在于该过程的作用域内。如果你从其作用域之外调用它（如在 proc2 中），会得到错误：错误: 未声明的标识符</p>
+</blockquote>
+<h3 id="局部过程的用途和优势是什么"><a class="header" href="#局部过程的用途和优势是什么">局部过程的用途和优势是什么？</a></h3>
+<p>使用局部过程来实现类似帮助函数的功能有助于代码整洁：需要关注的全局过程更少。只有在多个地方真正使用时才将过程设为全局。</p>
+<h2 id="173-传递副本与传递指针的区别"><a class="header" href="#173-传递副本与传递指针的区别">17.3 传递副本与传递指针的区别</a></h2>
+<p>见 <em>17.3_passing.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+passing_copy :: (m: int) {
+  m = 108;
+}
+
+passing_pointer :: (m: *int) {
+  m.* = 108;
+}
+
+Person :: struct { name: string; }
+
+change_name :: (pers: *Person) {
+    pers.name = "Jon";
+}
+
+main :: () {
+    n := 42;
+    passing_copy(n);      // (1)
+    print("n is % after passing by copy \n", n);  // =&gt; n is 42 after passing by copy 
+    passing_pointer(*n);  // (2)
+    print("n is % after passing by pointer \n", n); // =&gt; n is 108 after passing by pointer
+
+    bob := Person.{name = "Robert"}; // (3)
+    change_name(*bob);
+    print("The person is now called %\n", bob.name); 
+    // =&gt; The person is now called Jon
+}
+</code></pre>
+<p>在(1)中传递变量n的副本（按值传递）只会改变局部变量m，它是一个n的副本。当副本改变时，初始变量n不会被改变。<br>在(2)中传递n的指针允许过程<code>passing_pointer</code>通过解引用指针来改变所指向的值（m 持有 n 的地址，即传入的 <code>*n</code>）。在(3)及后续行中，我们看到了同样的机制应用于结构体变量。</p>
+<blockquote>
+<p>要在过程中修改变量，你需要将该变量的指针作为参数传递给该过程。</p>
+</blockquote>
+<p><strong>如果你没有显式地传递指针会发生什么？</strong><br>大小不超过 8 字节的参数（如 s64、u8、Type、任何指针或任何枚举等基本类型）总是按值传递（副本）。<br>更大的值，即任何大于 8 字节的类型（包括 Any、字符串、结构体等），很可能按引用传递（指针），但无论如何它们都不能被修改。要修改它们的数据，可以创建一个局部副本并修改该副本。<br>（我们说“很可能”，因为是否按值传递或按引用传递取决于编译器，以实现更好的优化。）<br>如果你想确保获得一个指针（例如为了修改结构体的内容），可以显式地传递一个指针。</p>
+<blockquote>
+<p>与 C/C++ 不同，Jai 没有独立的“引用类型”：可修改的入参一律显式以指针传递。编译器对大结构体可能采用“传指针”作为 ABI 优化，但这属于实现细节，不构成可写引用。</p>
+</blockquote>
+<h2 id="174-参数的默认值"><a class="header" href="#174-参数的默认值">17.4 参数的默认值</a></h2>
+<p>见 <em>17.4_default_args.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+proc1 :: (a: int = 0) { // (1)
+    print("a is %\n", a); 
+}
+
+// hello :: (a: int = 9, b: int = 9) { // (2)
+hello :: (a := 9, b := 9) { // (2)
+    print("a is %, b is %\n", a, b);
+}
+
+main :: () {
+    proc1();     // =&gt; a is 0
+    // (3)
+    hello(1, 2); // =&gt; a is 1, b is 2
+    hello(1);    // =&gt; a is 1, b is 9
+    hello();     // =&gt; a is 9, b is 9
+    hello(b = 42); // (3) =&gt; a is 9, b is 42 
+}
+</code></pre>
+<p>通过在参数列表中为一个或多个参数赋值，就可以简单地设置默认值。现在我们可以在参数定义中使用类型推断。</p>
+<blockquote>
+<p>当调用过程时，如果某个具有默认值的参数没有指定参数值，则使用该默认值作为参数值。</p>
+</blockquote>
+<p>在行 (1) 中，我们看到 proc1 的参数 a 获得了默认值 0。在 hello 过程中，参数 a 和 b 都获得了默认值 9：<code>hello :: (a := 9, b := 9)</code>。标记 (3) 后的行展示了以零个、一个或两个参数调用 hello() 的效果。<br>因此，你可以看到，默认值使得参数的数量可以少于参数的数量。</p>
+<p>默认值不能是字面值，它可以是任何符号，如变量甚至另一个过程调用。</p>
+<h2 id="175-命名参数"><a class="header" href="#175-命名参数">17.5 命名参数</a></h2>
+<p>我们在 <em>17.1_proc_definitions.jai</em> 的行 (5) 中已经看到了一个例子：<code>a2 := square(x = c);</code>，其中名为 x 的参数通过显式赋值获得了参数值 c。<br>命名参数在你有多个参数的过程，尤其是参数类型经常相同的情况下，有助于提高可读性。该特性在 Python 中也存在。</p>
+<p>当参数具有默认值时，情况可能更加复杂。在这种情况下，如果传递参数的顺序错误，编译器可能无法区分它们。命名参数允许你以任何顺序指定参数值。如果你想在第一个具有默认值的参数之后传递参数，你必须使用参数名来传递，如行 (3) 所示。</p>
+<p>这里还有一个例子来说明它的用处：<br><code>make_character(name = "Fred", catch_phrase = "Hot damn!", color = BLUE);</code><br>部分命名参数是允许的，但你必须非常小心，Jai 会仔细检查参数。使用命名参数后，不能切换回未命名参数。</p>
+<p><strong>练习</strong><br>(参见 named_args.jai)
+检查过程 <code>hello</code>。预测以下调用的结果：<br>hello(“fred”, “booya”);<br>hello(“booya”, “fred”);<br>hello(phrase = “booya”, name = “fred”);<br>hello(“fred”, phrase = “booya”);<br>hello(name = “fred”, “booya”);<br>hello(“fred”, 3.14);<br>然后运行程序以验证你的预测是否正确。</p>
+<h2 id="176-多返回值和-must"><a class="header" href="#176-多返回值和-must">17.6 多返回值和 #must</a></h2>
+<p>见 <em>17.5_multiple_return.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+proc1 :: () -&gt; int, int {   // (1)
+    return 3, 5;
+}
+
+proc2 :: () -&gt; a: int, b: int {  // (1B)
+  a := 100;
+  b := 200;
+  return a, b;
+}
+
+proc3 :: (var: bool) -&gt; a: int = 100, b: int = 200 {  // (1C)
+  if var == true then
+    return; 
+  else
+    return 1_000_000;
+}
+
+mult :: (n1: float, n2: float) -&gt; float #must {  // (2)
+    return n1 * n2;
+}
+
+main :: () {
+    a := proc1();         // (2B)
+    print("a is %\n", a); // =&gt; a is 3
+
+    b, c := proc3(true);   // (2C)
+    print("%, %\n", b, c); // =&gt;  100, 200
+
+    d, e := proc3(false);  // (2D)
+    print("%, %\n", d, e); // =&gt; 1000000, 200
+    // x, y: int;
+    // x, y = proc1();
+    // shorter:
+    x, y := proc1();        // (3)
+    print("x is % and y is %\n", x, y); // =&gt; x is 3 and y is 5
+    n := 3.14;
+    m := 5.18;
+    print("mult is %\n", mult(n, m)); // =&gt; mult is 16.2652
+    // mult(n, m); // (4) with #must 
+    // =&gt; Error: Return value 1 is being ignored, which is disallowed by #must.
+    mm := mult(n, m); // (5)
+}
+
+</code></pre>
+<p>如我们在 (1) 行所见，一个过程也可以有多个返回值（像 Go 一样）。它们在 -&gt; 后列出，并用 <code>,</code> 分隔。如果有助于可读性，它们可以用 () 包围，如 -&gt; (int, int)<br>（当一个具有多个返回值的过程作为另一个过程的参数时，这是必需的）。</p>
+<blockquote>
+<p>多返回值不是打包成一个元组结构体，而是分别经由返回寄存器/调用约定传回；调用侧用 <code>x, y := proc()</code> 逐一接收。带名字的返回值（如 <code>-&gt; a: int, b: int</code>）可在过程体内直接赋值，无需 <code>return</code> 列出。</p>
+</blockquote>
+<p>返回值被分配给左侧等数量的变量（见 (3) 行）；如果需要，这些变量可以事先声明。<br>不需要分配所有返回值，如 (2B) 中我们忽略了第二个返回值。<br>最好通过值返回；这避免了像 C 中那样的额外栈拷贝。</p>
+<p><strong>_ 标识符</strong><br>_ 表示你不关心的值。你可以在需要临时变量名时使用它，_ 始终存在且不需要声明。<br>如果你想丢弃一个或多个返回值，可以使用 _ 替代变量，像 Go 中一样，例如：<br><code>result, ok, _ := to_integer(text);</code><br>在这里我们丢弃了第三个返回值，它是一个 <code>remainder</code> 字符串，我们对此不感兴趣。</p>
+<p>与 Rust 或 Go 等语言不同，过程不返回元组对象值，而是将值返回到寄存器中。</p>
+<h2 id="1761-命名和默认返回值"><a class="header" href="#1761-命名和默认返回值">17.6.1 命名和默认返回值</a></h2>
+<p>你可以命名返回参数：<br><code>proc1 :: () -&gt; n: int, m: int { … }</code>
+你也可以为返回参数设置默认值：
+<code>proc1 :: () -&gt; (n: int = 1, m: int = 2) { … }</code>
+上面的 n 和 m 不是声明的变量，你需要在 proc 内部声明它们并显式返回它们：<code>return n, m</code> .
+如果 proc 没有为它们提供值，则返回默认值。</p>
+<p>(1B) 行中的 <code>proc2</code> 展示了命名返回值。 (1C) 行中的 <code>proc3</code> 展示了带有命名默认参数的返回值（它们必须被命名）。在简单返回的情况下，所有返回值都会自动默认返回。 (2C-D) 行展示了当调用该 proc 时这种情况如何运作。</p>
+<h3 id="1762-must-指令"><a class="header" href="#1762-must-指令">17.6.2 #must 指令</a></h3>
+<p>忽略返回值可能是一个错误，因此 Jai 提供了 <strong>#must</strong> 指令，以强制你分配所有返回值（参见 § 17.6.1）
+当 #must 写在返回值之后，如 (2) 行所示，不允许忽略这些值：见 (4) 行。必须分配值，如 (5) 行所示。这可以防止常见的错误来源。</p>
+<blockquote>
+<p>当一个返回值被注解为 #must 时，这表示它必须在调用点被接收为一个变量，不能被忽略。</p>
+</blockquote>
+<h3 id="1763-示例-procfile_open"><a class="header" href="#1763-示例-procfile_open">17.6.3 示例 proc：file_open</a></h3>
+<p>作为一个带有命名参数、默认值和多个返回值的程序的示例，考虑 <code>file_open</code> proc，它定义在 <em>File</em> 模块中（在 windows.jai 和 unix.jai 中存在不同的版本，出于性能原因）。</p>
+<p><code>file_open :: (name: string, for_writing := false, keep_existing_content := false, log_errors := false) -&gt; File, bool { ... }</code></p>
+<p>for_writing 参数，而不是声明为 for_writing: bool，直接接收一个布尔值：for_writing := false。</p>
+<p>这是该 proc 如何被使用的示例代码片段：</p>
+<pre><code class="language-jai">file, success :=  file_open("temp_dir/file1.txt",  for_writing=true, keep_existing_content=true);
+if !success {      // (1)
+   print("Could not open file temp_dir/file1.txt for writing.\n");
+   return;
+}
+</code></pre>
+<p>通过返回一个表示文件打开操作是否成功的布尔值，我们可以像 (1) 行那样测试成功情况，并在出现问题时离开当前程序。</p>
+<p><strong>练习</strong><br>（参见 return_values.jai）
+预测当 proc <code>fun</code> 分别以参数 x 等于 0、1、2、3 和 4 被调用时的结果。然后编译/运行程序并检查你的答案。</p>
+<h2 id="177-过载程序"><a class="header" href="#177-过载程序">17.7 过载程序</a></h2>
+<p>通常，同名的变量不能存在，但程序如果具有不同的参数则可以存在。</p>
+<h2 id="1771-什么是过程重载"><a class="header" href="#1771-什么是过程重载">17.7.1 什么是过程重载？</a></h2>
+<p>当两个过程具有相同名称但参数列表不同时，它们被称为_重载_。它们唯一不同的是参数的类型。以下是一个包含两个过程 proc1 的示例：</p>
+<p>见 <em>17.6_overloading.jai</em>：</p>
+<pre><code class="language-jai">#import "Basic";
+
+proc1 :: (n: u8) -&gt; u8 {
+    print("在 proc1 - u8 行 (1)\n");
+    return n * 2; 
+}       // (1)
+
+proc1 :: (n: u16) -&gt; u16 {
+    print("在 proc1 - u16 行 (2)\n");
+    return n * 2; 
+}     // (2)
+
+proc2 :: (n: u8) { print("在 proc2 - u8 行 (3)\n"); }            // (3)
+
+proc2 :: (str: string) { print("在 proc2 - 字符串 行 (4)\n"); }  // (4)
+
+main :: () {
+    a := proc1(12);   // =&gt; 在 proc1 - u8 版本 (1)
+    b := proc1(256);  // =&gt; 在 proc1 - u16 版本 (2)
+    print("结果是 % 和 %\n", a, b); 
+    // =&gt; 结果是 24 和 512
+
+    {
+        proc2 :: (n: u16) { print("在 proc2 - u16 行 (5)\n"); }         // (5)
+        // proc2 :: (n: u8)  { print("在 proc2 - u8 行 (5B)\n"); }         // (5B)
+        proc2 :: (n: u64) { print("在 proc2 - u64 行 (6)\n"); }         // (6)  
+        m: u8 = 8;
+        proc2(m);                 // (7) 
+        // 在 (5B) 注释掉时 =&gt; 在 proc2 - u8 行 (3)
+        // 在 (5B) 未注释时 =&gt; 在 proc2 - u8 行 (5B)
+        proc2("Hello, JAI!");     // (8)
+        // =&gt; 在 proc2 - 字符串 行 (4)
+        n: u16 = 12500;
+        proc2(n);                 // (9) 
+        // =&gt; 在 proc2 - u16 行 (5))
+    }
+}
+</code></pre>
+<p>重载会尝试找到最匹配且最接近的重载过程，因此第一个对 proc1 的调用会调用版本 (1)，第二个调用会调用版本 (2)，如打印输出所示。
+另一个示例见 § 22.1</p>
+<p>当代码在同一作用域级别中存在两个名称和参数列表完全相同的程序时，会给出以下错误：
+<strong>错误：同一过程的两个重载定义不能具有相同的参数列表。</strong></p>
+<p><strong>练习</strong>
+在 <em>overloading.jai</em> 中，预测程序将显示什么内容。然后运行程序以验证你的预测是否正确。</p>
+<h3 id="1772-全局和局部作用域中的重载"><a class="header" href="#1772-全局和局部作用域中的重载">17.7.2 全局和局部作用域中的重载</a></h3>
+<p>假设我们在全局和局部作用域中都有重载过程。重载机制在这种情况下会如何工作？查看前面代码中的四个 proc2 版本。
+解析机制的工作方式是：<br>它会查看所有重载版本，无论其作用域如何，并选择参数类型最匹配的重载。当存在一个局部过程重载且匹配时，它将被选择。</p>
+<p><strong>问题？</strong>
+你可能已经注意到了问题：几乎每个过程都可能有（多个）重载，它们仅在过程头中不同，而代码通常保持不变。这会导致代码膨胀，逻辑更改意味着需要更改多个过程。许多编程语言都有解决此问题的方法，称为泛型、模板或参数化。Jai 的解决方案称为 <strong>多态过程</strong>，我们将在 § 22 中讨论。</p>
+<h2 id="178-内联过程"><a class="header" href="#178-内联过程">17.8 内联过程</a></h2>
+<p>见 <em>17.7_inlining.jai</em>:</p>
+<pre><code class="language-jai">test_local :: (x: int) { /*...*/ }
+test_local_inline :: inline (x:int) { /*...*/ }
+
+main :: () {
+  test_local(1);        // (1) test_local 作为函数调用
+  inline test_local(1); // (2) test_local 的代码被内联
+
+  test_local_inline(2); // (3) test_local_inline 的代码被内联
+  no_inline test_local_inline(2); // (4) 不被内联
+}
+</code></pre>
+<p>当你明确告诉编译器要 <strong>内联</strong> 一个过程调用时，意味着该过程的代码会被插入到调用处（调用点）。过程调用会被替换为函数的实际代码体，并在适当的位置插入参数值。因此，实际上过程调用被消除，从而节省了调用的开销，提高了程序的性能。<br>编译器通常会在没有开发者知晓的情况下隐式地执行此操作。但在 Jai 中，开发者可以显式地指定在哪里内联（或不内联）一个过程。这是通过：<br><code>:: inline</code> 或 <code>:: no_inline</code> 在过程声明处<br>或者：<br><code>inline proc_call()</code> 或 <code>no_inline proc_call()</code> 在调用点<br>内联强制编译器尝试内联一个过程，它不是一种提示。</p>
+<p>在上面的代码片段中，你找到了每个情况的具体示例。一个被声明为 <code>:: inline</code> 的过程默认会被内联。<br>（在某些情况下，内联可能是不可能的，例如在递归过程中）。</p>
+<blockquote>
+<p>因此，有 2 种方式来指定内联：</p>
+<ol>
+<li>在过程定义处：在参数列表前使用关键字 inline；</li>
+<li>在调用点：在过程调用前使用关键字 inline</li>
+</ol>
+</blockquote>
+<p><strong>练习</strong><br>在 <em>inlining_ex.jai</em> 中，对于每一行 (1) - (7)，判断该过程调用是否被内联。</p>
+<h2 id="179-递归过程和this"><a class="header" href="#179-递归过程和this">17.9 递归过程和#this</a></h2>
+<p>见 <em>17.8_recursive.jai</em>:</p>
+<pre><code class="language-jai"># import "Basic";
+
+factorial :: (n: int) -&gt; int {
+    if n &lt;= 1 return 1;           // (1)
+    return n * factorial(n - 1);  // (2)
+}
+
+factorial2 :: (n: int) -&gt; int {
+    if n &lt;= 1 return 1;           
+    return n * #this(n - 1);       // (3)
+}
+
+main :: () {
+    for i: 1..20 {  // 正确直到i == 20
+        print("The factorial of % is %\n", i, factorial(i));
+    }
+
+    for i: 1..10 {  // 正确直到i == 20
+        print("The factorial of % is %\n", i, factorial2(i));
+    }
+
+    print("#this is %\n", #this); //(4) =&gt; #this is procedure 0x7ff7_3ce5_13c0
+    print("#this is constant? %\n", is_constant(#this));
+    // (5) =&gt; #this is constant? true
+    THIS :: #this;    // (6) 
+}
+
+/*
+The factorial of 1 is 1
+The factorial of 2 is 2
+The factorial of 3 is 6
+The factorial of 4 is 24
+The factorial of 5 is 120
+The factorial of 6 is 720
+The factorial of 7 is 5040
+The factorial of 8 is 40320
+The factorial of 9 is 362880
+The factorial of 10 is 3628800
+The factorial of 11 is 39916800
+The factorial of 12 is 479001600
+The factorial of 13 is 6227020800
+The factorial of 14 is 87178291200
+The factorial of 15 is 1307674368000
+The factorial of 16 is 20922789888000
+The factorial of 17 is 355687428096000
+The factorial of 18 is 6402373705728000
+The factorial of 19 is 121645100408832000
+The factorial of 20 is 2432902008176640000
+*/
+</code></pre>
+<p>递归过程是一个在自身体内调用自身的过程。
+在上面的例子中，我们有一个过程 <code>factorial</code>，它打印出前20个整数的阶乘（对于i &gt; 20，计算结果会导致int类型的溢出）。它使用一个for循环在第(2)行调用自身。</p>
+<p>每个递归迭代都会被压入栈中，同时n也会递减，最终我们到达第(1)行的基准情况。然后栈按照后进先出的顺序被展开，所有调用都被计算。
+一旦栈内存耗尽（这种情况称为<strong>栈溢出</strong>），程序就会崩溃：<code>The program crashed</code>。（尝试通过将for循环的结束值改为10_000来测试，我们的案例中崩溃发生在大约递归9200次时）。因此必须有一个基准情况（此处为n &lt;= 1），在该情况下递归调用停止，栈开始展开。以下代码片段由于没有停止递归的基准情况而无限递归：</p>
+<pre><code class="language-jai">fibonacci :: () {
+  fibonacci();
+}
+
+fibonacci();
+</code></pre>
+<p>它结束时会显示：
+<code>The program crashed because of a stack overflow. Printing the stack trace (this may fail when a stack overflow occurred):</code></p>
+<p>递归解决方案可能在逻辑上是最简单的，但其性能可能不是最优的，尽管其行为有时不正确且总是受栈限制。</p>
+<h3 id="1791-this-指令"><a class="header" href="#1791-this-指令">17.9.1 #this 指令</a></h3>
+<p><strong>#this</strong> 指向包含它的当前过程、结构体类型或数据作用域，作为编译期常量。一个简单的用例是通过 #this 替换递归函数体中的过程名，如在 <code>factorial2</code> 中所做的那样。<br>第(4)行中的 #this 指向 <code>main</code> 的地址。第(5)和(6)行显示 #this 实际上是一个编译期常量（is_constant 返回 true 并且 :: 只适用于常量）。</p>
+<h3 id="1792-递归结构体和-this"><a class="header" href="#1792-递归结构体和-this">17.9.2 递归结构体和 #this</a></h3>
+<p>#this 也可以用于声明递归结构体，参见 <em>17.16_recursive_this.jai</em>:</p>
+<pre><code class="language-jai">
+</code></pre>
+<p>高度递归的结构体 Self_Referential（第1行）可以使用 #this 重写为第(2)行。开始时，两个指针都是空，见第(3)行。当我们把两个字段都指向自身时，第(4)行显示它们具有相同的地址。</p>
+<h2 id="1710-交换值"><a class="header" href="#1710-交换值">17.10 交换值</a></h2>
+<p>参见 <em>17.9_swap.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+swap :: (x: int, y: int) -&gt; (int, int) {    // (1)
+    return y, x;
+}
+
+swap_all :: (x: Any, y: Any) -&gt; (Any, Any) {  // (2)
+    return y, x;
+}
+
+main :: () {
+    a, b := swap(1, 2); 
+    print("% %\n",a, b); // =&gt; 2 1
+    c, d := swap_all(1, 2);
+    print("% %\n", c, d); // =&gt; 2 1
+}
+</code></pre>
+<p>通过过程交换两个值意味着返回值的顺序颠倒。第(1)行展示了一个用于整数的版本，第(2)行展示了一个用于 Any 类型的版本。
+在 § 22.2.3 中我们将讨论 swap 的内置多态版本。</p>
+<h2 id="1711-一个-println-过程"><a class="header" href="#1711-一个-println-过程">17.11 一个 println 过程</a></h2>
+<p>参见 <em>17.10_println.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+main :: () {
+    n := 7;
+    m := 42;
+    println("Hello, world!"); // =&gt; Hello, world!
+    println(1);               // =&gt; 1
+    println("% %", n, m);     // =&gt; 7 42
+    println("The end.");      // =&gt; The end
+}
+
+println :: inline (arg: Any) {                 // (1)
+    print("%\n", arg); // print 知道 arg 的类型
+}
+
+println :: inline (msg: string, args: ..Any) {  // (2)
+    print(msg, ..args);
+    print("\n");
+}
+// =&gt;
+// Hello, world!
+// 1
+// 7 42
+// The end.
+</code></pre>
+<p>为了避免输入换行符 \n，你可以自定义一个 <code>println</code> 过程。<br>代码展示了两个重载版本。两者都有 <strong>inline</strong> 关键字，以避免调用 <code>println</code> 过程，提高性能。</p>
+<ul>
+<li>(1) 只接受一个 Any 类型的参数，并调用 <em>Basic</em> 中的标准 print 过程，添加换行符，因此 <code>println</code> 也可以打印任何类型的变量，与 <code>print</code> 不同！</li>
+<li>(2) 接受一个格式字符串 msg，并接受一个可变数量的 Any 类型参数，它调用 <code>print</code> 与相同参数，然后打印一个 \n。</li>
+</ul>
+<h2 id="1712-使用-xx-自动转换参数"><a class="header" href="#1712-使用-xx-自动转换参数">17.12 使用 xx 自动转换参数</a></h2>
+<p>参见 <em>17.11_autocast.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+test_xx :: (f: float) {
+  print("f is %\n", f); 
+}
+
+main :: () {
+    n: int = 5;
+    // (1) test_xx(n);  // 错误：数值类型不匹配。所需类型：float；给出类型：int。 
+    test_xx(xx n);   // (2) =&gt; f is 5
+}
+</code></pre>
+<p>在第(1)行的调用中会出现类型不匹配错误。可以通过在参数前加上 xx 来解决，如第(2)行所示：这样参数会被转换为参数类型。</p>
+<p><strong>练习</strong>
+定义你自己的二维向量版本，并编写一个名为 make_vec2D 的函数，该函数接收两个浮点数并返回一个二维向量。
+结构体字面量表示法比类似构造函数的函数要简短得多，但它有一个限制：
+为什么这行代码不起作用？<code>v := Vec2D.{x, y};</code>
+（参见 <em>make_vector2.jai</em>）</p>
+<h2 id="1713-结构体和函数"><a class="header" href="#1713-结构体和函数">17.13 结构体和函数</a></h2>
+<p>与任何其他类型一样，我们可以将结构体变量或指向它们的指针传递给一个过程。</p>
+<h2 id="17131-在过程中使用结构体的命名空间"><a class="header" href="#17131-在过程中使用结构体的命名空间">17.13.1 在过程中使用结构体的命名空间</a></h2>
+<p>参见 <em>17.11_using_structs_procs.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+Vector2 :: struct {
+    x: float = 1;
+    y: float = 4;
+}
+
+Entity :: struct {
+  position: Vector2;
+}
+
+print_position_a :: (entity: *Entity) {
+  print("print_position_a: (%, %)\n", entity.position.x, entity.position.y);
+}
+
+print_position_b :: (entity: *Entity) {
+  using entity;
+  print("print_position_b: (%, %)\n", position.x, position.y);
+}
+
+print_position_c :: (using entity: *Entity) {
+  print("print_position_c: (%, %)\n", position.x, position.y);
+}
+
+print_position_d :: (entity: *Entity) {
+  using entity.position;
+  print("print_position_d: (%, %)\n", x, y);
+}
+
+main :: () {
+    e: Entity;
+
+    print_position_a(*e); // =&gt; print_position_a: (1, 4)
+    print_position_b(*e); // =&gt; print_position_b: (1, 4)
+    print_position_c(*e); // =&gt; print_position_c: (1, 4)
+    print_position_d(*e); // =&gt; print_position_d: (1, 4)
+}
+</code></pre>
+<p>在上面的代码中，我们有四个 <code>print_position_</code> 函数版本，它们接收类型为 *Entity 的参数：</p>
+<ul>
+<li>版本 a：这里使用了完整的路径来打印位置：<code>entity.position.x</code></li>
+<li>版本 b：由于使用了 <code>using entity</code>，即有效地使用了结构体的命名空间，我们现在可以使用 <code>position.x</code> 来调用位置</li>
+<li>版本 c：与版本 b 相同，但可以直接在参数上调用 using</li>
+<li>版本 d：如果执行 <code>using entity.position;</code>，则 x 和 y 可以无需任何限定符直接访问。</li>
+</ul>
+<h2 id="17132-proc-参数中的-as-指令"><a class="header" href="#17132-proc-参数中的-as-指令">17.13.2 proc 参数中的 #as 指令</a></h2>
+<p>参见 <em>17.13_using_as_structs.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+A :: struct {
+  data: int = 108;
+}
+
+B :: struct {
+  using #as a: A;  // (1) 
+}
+
+proc1 :: (a: A) {
+  print("Calling proc :: (a: A)\n");
+}
+
+proc2 :: (using a: A) {
+  print("a.data = %\n", data);
+}
+
+main :: () {
+  a: A;
+  b: B;
+ 
+  proc1(b);   // (2) =&gt; Calling proc :: (a: A)
+  proc2(a);   // =&gt; a.data = 108
+  proc2(b);   // (3) =&gt; a.data = 108
+}
+</code></pre>
+<p>在 § 12.8 中我们讨论了 #as 指令的使用，用于隐式地将子类型转换为父类型。在上面的例子中，第 (1) 行声明了 B 是 A 的子类型。<br>第 (2) 行展示了 B 的实例如何无缝地作为 A 的实例传递。第 (3) 行显示了在使用命名空间时同样的情况也成立。</p>
+<h2 id="17133-结构体参数是不可变的"><a class="header" href="#17133-结构体参数是不可变的">17.13.3 结构体参数是不可变的</a></h2>
+<p>你不能更改传递给过程的结构体参数。这在下面的例子第 (2) 行中有所展示：</p>
+<p>参见 <em>17.19_parameter_reference.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+#import "Math";
+
+perlin :: (p: Vector2) -&gt; Vector2 {
+    p_ := p;                                                           // (1) 
+    // p *= 2.;  // =&gt; Error: Can't assign to an immutable argument.   // (2)
+    p_ *= 2;
+    return p_;
+}
+
+main :: () {
+   v1 := Vector2.{1.2, 3.14};  
+   v2 := perlin(v1);
+   print("v2 is %", v2); // =&gt; v2 is {2.4, 6.28}
+}
+</code></pre>
+<p>相反，你可以使用临时副本，如 (1) 中所示，这些副本可以被修改然后返回。</p>
+<p><strong>练习</strong><br>(1) 使用 § 17.3 中的 struct Person。添加字段 name 和 location，其中 location 是从 <em>Math</em> 模块中使用的 Vector2。定义一个 proc <code>move_person</code>，它可以更改一个人的位置。测试一下！
+(见 structs_and_procs.jai)</p>
+<p>在解决方案的第 (1) 行中，你看到使用简单的 . 符号就足以访问字段（不同于 C/C++），即使变量实际上是指向结构体的指针。</p>
+<p>(2) 将决定变量是否为 Complex 类型的代码封装到一个 is_complex_number 过程中（见 is_complex_number.jai）</p>
+<h2 id="1714-对过程的反射"><a class="header" href="#1714-对过程的反射">17.14 对过程的反射</a></h2>
+<p>正如我们在 § 16 中对结构体和枚举所做的那样，我们也可以获取对过程的反射信息，主要是其参数类型和返回类型：</p>
+<h2 id="17141-获取参数和返回类型"><a class="header" href="#17141-获取参数和返回类型">17.14.1 获取参数和返回类型</a></h2>
+<p>参见 <em>17.14_reflection_procedure.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+add :: (x: int, y: int) -&gt; int {
+    return x + y;
+}
+
+main :: () {
+    info_procedure := cast(*Type_Info_Procedure) type_info(type_of(add)); // (1)
+    print("% (", info_procedure.info.type); // =&gt; PROCEDURE  // (2)
+    for info_procedure.argument_types { // (3)
+        print("% - ", it.*); 
+        if it_index != info_procedure.argument_types.count-1 then print(", ");
+    } // =&gt; ({INTEGER, 8} - , {INTEGER, 8} -
+    print(") -&gt; ");
+    for info_procedure.return_types { // (4)
+        print("% - ", it.*); 
+        if it_index != info_procedure.return_types.count-1 then print(", ");
+    } // =&gt; ) -&gt; {INTEGER, 8}
+}
+</code></pre>
+<p>在行 (1) 中，我们获取 <code>add</code> 过程的 <code>type_of</code>。从该类型中我们获取 <code>type_info</code> 并将其转换为 *Type_Info_Procedure。从这里我们可以看到 <code>info.type</code> 是一个 PROCEDURE（行 (2)）。我们可以在行 (3) 和 (4) 中遍历参数类型和返回类型的数组。因为这些是指针，我们必须对其进行解引用。
+完整的输出显示了通过反射获得的 <code>add</code> 过程的签名：
+<code>PROCEDURE ({INTEGER, 8} - , {INTEGER, 8} - ) -&gt; {INTEGER, 8} - </code></p>
+<h2 id="17142-procedure_name-指令"><a class="header" href="#17142-procedure_name-指令">17.14.2 #procedure_name 指令</a></h2>
+<p>此指令返回在编译时静态已知的过程名称。参见 <em>17.15_procedure_name.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+add :: (x: int, y: int) -&gt; int {
+    print("The proc name is: %", #procedure_name());
+    return x + y;
+}
+main :: () {
+    print("The main name is: %\n", #procedure_name());
+    // =&gt; The main name is: main
+    add(2, 3); // =&gt; The proc name is: add
+}
+</code></pre>
+<h2 id="1715-deprecated-指令"><a class="header" href="#1715-deprecated-指令">17.15 #deprecated 指令</a></h2>
+<p>你可以使用 <strong>#deprecated</strong> 指令标记一个函数为已弃用。调用一个已弃用的函数会导致编译器警告。
+你可以在弃用的过程后添加字符串消息作为警告，以告诉某人使用不同的过程或不同的指令集来实现你想要的功能。</p>
+<p>参见 <em>17.18_deprecated.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+old_function :: () #deprecated "please use new_function :: () instead" {}
+
+new_function :: () {}
+
+
+main :: ()  {
+    old_function(); 
+    // =&gt; Warning: This procedure is deprecated. Note: "please use new_function :: () instead"
+}
+</code></pre>
+<p>目的是向使用你代码的开发者（或你自己）表明：
+看，这是这个函数的旧版本，不久之后这个函数将不再存在。你现在可以继续使用这个函数，但你应该用这个 new_function 替换它。</p>
+<h2 id="1716-匿名过程"><a class="header" href="#1716-匿名过程">17.16 匿名过程</a></h2>
+<p>我们之前遇到的所有过程都有名字，它们被称为命名过程。但在某些情况下，使用无名过程，也就是所谓的<strong>匿名函数</strong>或<strong>lambda</strong>会很有用。</p>
+<p>查看 <em>17.17_anonymous_procs.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+main :: () {
+    () {                            // (1)
+      if 2 == {
+         case 2;    print("one\n");
+         case 3;    print("two");
+         case 4;    print("four");
+      }
+    }();                            // (1B) =&gt; one
+
+    anproc := () {                  // (1C)
+      if 2 == {
+         case 2;    print("one in anproc\n");
+         case 3;    print("two");
+         case 4;    print("four");
+      }
+    };  
+    anproc();                       // (1D) =&gt; one in anproc
+
+    a := () -&gt; int {                // (2)
+      if 2 == {
+         case 2; return 1;
+         case 3; return 2;
+         case 4; {
+            // do some stuff
+         }
+      }
+    }();                            // (2B)
+    print("a is %\n", a);  // =&gt; a is 1
+
+    s := 3; 
+    b := (s : int) -&gt; int {         // (3)
+       if s == {
+            case 2; return 1;
+            case 3; return 2;
+            case 4; {
+                // do some stuff
+            }
+        }
+   }(s);                            // (3B)
+   print("b is %\n", b);  // =&gt; b is 2
+}
+</code></pre>
+<p>在(1)行中定义了一个无参且无返回值的匿名过程。由于它没有名字，可以像(1B)那样在定义后立即用()调用。或者，我们也可以像(1C)那样给它一个名字，并像(1D)那样用这个名字调用。<br>我们还可以将返回值赋给变量，如(2)行所示，这是一个有返回值的匿名过程，同样如(2B)那样调用。第(3)行的工作方式相同，但接收一个int类型的参数s。</p>
+<p>在§ 22.3中讨论的lambda符号（ =&gt; ）对于编写匿名函数特别优雅。</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../jai/02-language/16A_Types_in_depth.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../jai/03-data/18A_Arrays.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../jai/02-language/16A_Types_in_depth.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../jai/03-data/18A_Arrays.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../.././theme/jai-highlight.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

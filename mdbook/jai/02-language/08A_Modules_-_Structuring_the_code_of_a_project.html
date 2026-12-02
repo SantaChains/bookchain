@@ -1,0 +1,423 @@
+<!DOCTYPE HTML>
+<html lang="zh-CN" class="latte sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>08A 模块 - 构建项目的代码结构 - Jai 语言学习手册 · Learn Jai 中文教程</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../.././theme/catppuccin.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "latte";
+            const default_dark_theme = "mocha";
+            window.path_to_searchindex_js = "../../searchindex-49d4c4ec.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-bf0cd519.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('latte')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Jai 语言学习手册 · Learn Jai 中文教程</h1>
+
+                    <div class="right-buttons">
+                        <a href="../../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="第8章--模块---构建项目的代码结构"><a class="header" href="#第8章--模块---构建项目的代码结构">第8章 – 模块 - 构建项目的代码结构</a></h1>
+<p>一个 Jai 项目由一个启动文件组成，通常称为 <code>main.jai</code>，其中包含 <code>main :: ()</code> 入口点过程。
+在 § 3.2.2 中我们看到了如何通过使用 <code>#import</code> 来导入项目中的模块。我们在 § 4C 中遇到了隐式加载的 <em>Preload</em> 模块。</p>
+<p><strong>查找标识符名称</strong><br>当在编译过程中遇到类型、变量或过程的标识符时，编译器首先会在当前源文件中查找。然后它会搜索导入的模块（如果有的话，参见 § 8.1），还会搜索已加载的文件（参见 § 8.2）。</p>
+<p>导入的模块每次编译程序时都会从源代码中完整地构建。</p>
+<h2 id="81-使用模块组织代码"><a class="header" href="#81-使用模块组织代码">8.1 使用模块组织代码</a></h2>
+<p>模块主要包含常用代码，用于提供基本功能，这在大多数语言中被称为 <em>标准库</em>。例如：要使用 <code>print</code> 函数，我们必须使用 <code>#import "Basic";</code> 导入 <em>Basic</em> 模块。</p>
+<p>模块存储在 <em>jai\modules</em> 文件夹中。
+它们在机器上全局安装，因此所有 Jai 应用程序都需要使用相同的模块集合。</p>
+<blockquote>
+<p>一个系统将被设计为，你使用的模块会被复制到你的应用程序本地。优势是你可以拥有一个稳定的构建，除非你决定更新这些模块，否则不会随机出错（参见 § 8.5）。</p>
+</blockquote>
+<p>一个模块可以是一个源文件，或者一个包含 <code>module.jai</code> 和多个源文件的文件夹。
+模块名通常首字母大写，但也有一些例外。</p>
+<p>当一个模块（例如 TestScope）未找到时，编译器会报错：
+`Error: 无法在任何模块搜索目录中找到名为 ‘TestScope’ 的模块。</p>
+<pre><code>#import "Basic";
+#import "TestScope";
+</code></pre>
+<p>Info: … 搜索路径 ‘c:/jai/modules/’。`</p>
+<p>Jai 在这个搜索路径中查找：</p>
+<ul>
+<li>一个名为 <code>TestScope.jai</code> 的文件
+一个模块确实可以只是一个文件，例如 <code>Random.jai</code>，可以通过 <code>#import "Random";</code> 导入。
+如果没有找到这个：</li>
+<li>一个名为 <code>TestScope</code> 的子文件夹，其中包含一个 <code>module.jai</code> 源文件。
+当一个模块包含多个文件时，你需要为该模块创建一个与模块名相同的文件夹，并在其中包含一个 <code>module.jai</code> 文件。<code>module.jai</code> 文件通常用于通过 <code>#load</code> 指令将该文件夹中的所有源文件组合在一起。
+例如，<em>Basic</em> 模块有自己的文件夹 <em>/modules/Basic</em>。在其中，你会发现一个名为 <em>Print.jai</em> 的文件，其中包含 <code>print</code> 的定义。它还包含其他源文件。</li>
+</ul>
+<p>大多数情况下你需要导入多个模块，每个模块都使用自己的 <code>#import</code> 导入。
+它们通常放置在代码文件的开头，但你也可以将它们放在任何位置，如果这是你的个人偏好，也可以放在文件末尾。
+也要注意去除不需要的 <code>#import</code>。虽然这不是一个重要的问题，但它会略微增加编译时间和文件大小。</p>
+<p>你可以创建自己的模块（或多个模块）在 /jai/modules 中。但这些模块在安装新版本的 Jai 时可能会被删除，因此更好的解决方案是创建一个单独的文件夹存放你自己的模块，并通过 <code>-import_dir</code> 告知 Jai（参见 § 8.5）。</p>
+<p>当你查看 <em>Basic</em> 模块的 <code>module.jai</code> 开头时，可以看到它加载了该文件夹中的其他 .jai 文件：</p>
+<pre><code class="language-jai">
+#load "Array.jai";
+#load "Simple_String.jai";
+#load "String_Builder.jai";
+#load "Print.jai";
+#load "Int128.jai";
+#load "Apollo_Time.jai";
+#load "string_to_float.jai";
+#load "float_to_string.jai";
+</code></pre>
+<p>这是一种常见的模块结构方式，或者确实是一个任何大型项目的主文件结构方式。通常 <code>module.jai</code> 也会 <code>#import</code> 当前模块所需的其他模块。
+以下部分详细说明其工作原理。</p>
+<h2 id="82-使用-load-加载文件"><a class="header" href="#82-使用-load-加载文件">8.2 使用 #load 加载文件</a></h2>
+<p>除了使用 #import 来引入一个模块，你通常也希望能够引入一个（或多个）Jai 源代码文件，并将这些添加到你的项目中。我们使用 <code>#load</code> 指令来实现这一点，这类似于 C 的 #include。</p>
+<p><code>#load</code> 指令实际上会将加载的源文件内容复制到当前文件中。将文件加载视为直接将代码粘贴到调用文件中。在构建当前文件时，所有加载文件中的代码都会自动与它一起构建。
+请查看这个例子：</p>
+<p>查看 <em>8.1_main.jai</em>:</p>
+<pre><code class="language-jai">#import "Basic";
+
+#load "part1.jai";
+#load "subfolder/part2.jai";
+#load "part3.jai";
+
+main :: () {
+  print("Loaded all three part files\n");
+  print("a_part1 is: %", a_part1);
+}
+
+/* =&gt;
+Loaded all three part files
+a_part1 is: 42
+*/
+</code></pre>
+<p>这样，像过程定义或结构体声明等代码可以分散到多个源文件中，每个文件包含特定功能的所有代码。我们的 <code>main.jai</code> 就像一个概述或总结，也包含起始的 <code>main()</code> 过程。</p>
+<p><code>#load</code> 为我们提供了一种在项目中组织代码的方式：属于同一类的代码可以放在一个文件中。这样，项目的主文件就变成所有这些组件源文件的集合。
+在更复杂的项目中，这一原则也可以应用于更低的层级：<code>part1.jai</code> 也可以包含 #load（s），依此类推：这是一个分层的过程。</p>
+<p>为了说明这一点，<code>part1.jai</code> 包含变量 a_part1 的声明：<code>a_part1 := 42;</code>，该变量在 <code>main()</code> 中被打印出来。从 <code>part2.jai</code> 中你可以看到，你可以从任意路径加载文件；路径相对于调用文件。</p>
+<p>想知道 #load 和 #import 的区别吗？</p>
+<blockquote>
+<p>从 #load 加载的文件中的代码可以访问全局作用域。而从 #import 引入的模块中的代码则不能！</p>
+</blockquote>
+<h2 id="83-命名导入"><a class="header" href="#83-命名导入">8.3 命名导入</a></h2>
+<p>给导入命名有几个重要的原因，而不是仅仅执行 <code>#import "Math";</code>。</p>
+<h3 id="831-定义"><a class="header" href="#831-定义">8.3.1 定义</a></h3>
+<p>有时候你想要用模块名来限定一个过程名（也许是因为这个名字已经被使用，所以是重复的），你可以使用带名称的导入，如下所示：<br><code>Math :: #import "Math";</code></p>
+<p>你给出的名字不必与模块名相同，但它是一个常量（因为使用了 ::）。然后你必须用模块名来限定对该模块的所有过程调用（换句话说：你给过程一个 <em>命名空间</em>），如下所示：</p>
+<pre><code class="language-jai">	y := Math.sqrt(2.0);
+</code></pre>
+<p>这提高了可读性：它清楚地表明了一个函数来自哪里。<br>或者，你可以使用 <code>using</code>，这样就不需要提及模块名：</p>
+<pre><code class="language-jai">    using Math;
+    y := sqrt(2.0);
+</code></pre>
+<p>这个名字也可以是缩写：</p>
+<pre><code class="language-jai">    Long :: #import "Long_Name_Library";
+</code></pre>
+<p>或者仅仅用于区分两个同名的模块，就像我们在下一节中看到的那样。</p>
+<h3 id="832-处理命名冲突"><a class="header" href="#832-处理命名冲突">8.3.2 处理命名冲突</a></h3>
+<p>假设你在两个不同的文件/库中有两个结构体，名字相同，导致了命名冲突。你可以通过前缀其中一个或两个导入来防止命名冲突。<br>假设两个模块 Lib1 和 Lib2 都包含一个过程 <code>proc1</code>，那么你可以命名这两个导入：</p>
+<pre><code class="language-jai">Lib1 :: #import "Lib1";
+Lib2 :: #import "Lib2";
+
+a := Lib1.proc1(); // 调用来自 Lib1 的过程 "proc1()"
+b := Lib2.proc1(); // 调用来自 Lib2 的过程 "proc1()"
+</code></pre>
+<p>如果你更喜欢，也可以只使用一个带名称的导入：</p>
+<pre><code class="language-jai">#import "Lib1";
+Lib2 :: #import "Lib2";
+
+a: proc1();      // 调用来自 Lib1 的过程 "proc1()"
+b: Lib2.proc1(); // 调用来自 Lib2 的过程 "proc1()"
+</code></pre>
+<p>或者你可以排除从 <code>Lib1</code> 导入时 <code>proc1</code> 的可见性，如下所示：</p>
+<pre><code class="language-jai">Lib1 :: #import "Lib1";
+using,except(proc1) Lib1;
+</code></pre>
+<p>同样的机制也适用于 Lib1 和 Lib2 中同名的结构体。</p>
+<h2 id="84-导入一个文件一个目录或一个字符串"><a class="header" href="#84-导入一个文件一个目录或一个字符串">8.4 导入一个文件、一个目录或一个字符串</a></h2>
+<p>如果你只想从一个模块导入特定的文件，可以使用 <code>#import, file</code>，如下所示：<br><code>module :: #import, file "module1/module.jai";</code>
+这可以用来避免命名冲突。</p>
+<p>要从一个模块加载一个目录，使用 <code>#import, dir</code>：<br><code>module :: #import, dir "files/directory";</code><br>例如：<code>raylib :: #import,dir "../raylib/raylib";</code><br>这等同于执行：<code>jai program.jai -import_dir "../raylib/raylib"</code></p>
+<p>你甚至可以使用 <code>#import, string</code> 将一个特定的字符串导入到你的程序中，例如：<br><code>#import, string "factorial :: (x: int) -&gt; int { if x &lt;= 1 return 1; return x * factorial(x-1); }";</code>
+然后在 .build 文件夹中，会创建一个名为 .added_strings_w2.jai 的文件，其中包含这个添加的字符串。</p>
+<h2 id="85-项目结构"><a class="header" href="#85-项目结构">8.5 项目结构</a></h2>
+<p>一个项目可以包含许多源文件和模块，但只能有一个主源文件。这个文件包含 <code>main()</code> 过程，并通过 #imports 和 #loads 来组织项目。按照惯例，这个文件被称为 <code>main.jai</code>。</p>
+<h2 id="851-文件夹结构"><a class="header" href="#851-文件夹结构">8.5.1 文件夹结构</a></h2>
+<p>对于快速测试或一个包含几百行代码的简单程序，一个 <code>main.jai</code>（或者你称之为其他名称）可能就足够了。这个源文件可以简单地使用 jai 工具及其命令行参数进行编译（参见 § 2B 和 3）。</p>
+<p>对于中小型项目，通常使用以下文件夹结构：</p>
+<pre><code class="language-text">\project_name
+    \run
+        \data
+        project_name.exe
+    \src
+        main.jai
+        other .jai files
+    build.jai
+</code></pre>
+<p><code>main.jai</code> #loads 其他位于 \src 中的源文件，可能也加载 \run\data 中的数据文件。
+<code>build.jai</code>（以前称为 <code>first.jai</code>）是一个 Jai 源文件，它用 Jai 描述项目的编译过程。在这种情况下，你可以通过 <code>jai build.jai</code> 开始编译。这在 § 30 中有详细说明。
+通过 build.jai 编译生成的可执行文件通常放置在 \run 文件夹（以前称为 <code>\run_tree</code>）中。它可以以项目名称命名，但并非必须。这是在 build.jai 中这样编写的（参见 § 30）：
+<code>set_build_options_dc(.{output_path="run", output_executable_name="project_name"});</code>
+\run\data 可以包含字体、图像、声音文件等数据文件。</p>
+<h2 id="852-源代码结构"><a class="header" href="#852-源代码结构">8.5.2 源代码结构</a></h2>
+<p>Jai 源文件中语句的顺序并非强制（除非需要限制作用域，参见 §8B）。然而，为了可读性，遵循一些约定可能是有益的，特别是在大型代码库中。</p>
+<blockquote>
+<p>一个好的约定是将 #import 和 #load 指令放在主文件的顶部，首先列出 #import（s），然后是 #load（s）。这样你可以立即知道当前文件加载了哪些模块，以及哪些源代码被复制进来。当导入/加载的模块和文件很多时，甚至可以按字母顺序排列它们。</p>
+</blockquote>
+<p>在导入/加载之后，是常量、变量、类型等的全局声明。然后列出所有的过程代码。</p>
+<p>你总是希望能够快速找到 <code>main()</code> 过程，以了解程序在做什么。因此：</p>
+<blockquote>
+<p>将 <code>main()</code> 过程放在主文件的底部。</p>
+</blockquote>
+<h2 id="86--import_dir"><a class="header" href="#86--import_dir">8.6 -import_dir</a></h2>
+<p>一个导入的模块会在_jai\modules_文件夹中搜索。可以通过<code>-import_dir "Path/To/Module"</code>标志从其他目录导入额外的模块。编译器在搜索模块时所查看的路径称为_import_path_。
+示例：</p>
+<ul>
+<li>要加载与program.jai在同一文件夹中的<code>module.jai</code>：<br><code>jai program.jai -import_dir "./"</code></li>
+<li>要从文件夹/path/to/mod1加载一个模块：<br><code>jai program.jai -import_dir "/path/to/mod1"</code>
+或如果arg1 == “/path/to/mod1”<br><code>jai program.jai -import_dir arg1</code></li>
+<li>可以同时指定多个模块目录路径参数：
+<code>jai program.jai -import_dir arg1, arg2, arg3</code></li>
+</ul>
+<p>有关其使用示例，请参见§ 12.12</p>
+<p><strong>练习</strong><br>查看§ 26.7中程序26.9_doubly_linked_list.jai<em>的代码<br>将LinkedList、Node和for_expansion宏的定义隔离到一个名为Linked_List的模块（该模块只是一个文件Linked_List.jai）。
+将此文件放在当前文件夹中，并测试使用#load时程序仍能正常运行。
+然后将其作为模块从当前文件夹导入并测试。
+然后将该文件放在一个模块文件夹中，如</em>D:\Jai\The_Way_to_Jai\my_modules*，并进行测试。</p>
+<h2 id="87-模块和程序参数"><a class="header" href="#87-模块和程序参数">8.7 模块和程序参数</a></h2>
+<h3 id="871-定义和使用"><a class="header" href="#871-定义和使用">8.7.1 定义和使用</a></h3>
+<p>在 § 6.1.3 中我们学习了如何使用 <code>assert</code> 在代码中测试条件。<br>这对于开发/测试阶段来说是很好的。但当我们把代码部署到生产环境时，我们希望跳过 <code>assert</code> 语句。这可以通过一个所谓的特殊参数来实现，这类参数分为两种：<strong>程序或模块参数</strong>。<br>这些参数由模块定义并设置，例如在 <em>Basic</em> 中的 <code>ENABLE_ASSERT := true</code>。以下是 <em>Basic/module.jai</em> 开始处的定义：<br><code>#module_parameters () (ENABLE_ASSERT := true);</code><br>将此参数设置为 true 会启用断言调试（参见 § 20.1.2）。<br>这默认情况下是成立的，因为导入此参数的代码会自动带有该值。<br>但我们也可以决定更改其值。这在导入行中完成，例如：<br><code>#import "Basic"()(ENABLE_ASSERT=false);</code></p>
+<p>如果你查阅一下，模块 <em>Basic</em> 有多个参数：<br><code>#module_parameters () (MEMORY_DEBUGGER := false, ENABLE_ASSERT := true, REPLACEMENT_INTERFACE: $I/interface Memory_Debugger_Interface = Memory_Debugger_Interface, VISUALIZE_MEMORY_DEBUGGER := true);</code><br>第一个列表 () 包含模块参数：它们仅在模块范围内有效，因此只在导入的模块内生效。<em>Basic</em> 没有模块参数，因此这个列表为空：()<br>第二个列表（例如 ENABLE_ASSERT 属于该列表）是整个程序有效的程序参数：所有程序代码都使用这些参数的值。<br>（关于 MEMORY_DEBUGGER 参数的使用，请参见 § 21.4）。</p>
+<blockquote>
+<p>因此，模块参数可用于声明代码在导入模块时可以设置的参数。如果在导入时没有显式设置，将使用模块中的默认值。</p>
+</blockquote>
+<h3 id="872-创建自己的模块参数"><a class="header" href="#872-创建自己的模块参数">8.7.2 创建自己的模块参数</a></h3>
+<p>让我们在 d:\my_modules\TestModule_Params\module.jai（或其他平台上的类似路径）中创建自己的模块 <code>TestModule_Params</code>，其内容如下：</p>
+<pre><code class="language-jai">#import "Basic";
+#module_parameters(VERBOSE := false);            // (1)
+
+#run {                                           // (2)
+  if VERBOSE {
+    print("The module is in VERBOSE mode\n");
+  } else {
+    print("The module is in NON_VERBOSE mode\n");
+  }
+}
+</code></pre>
+<p>在行 (1) 中我们定义了一个模块参数 <code>VERBOSE</code>，默认值为 false。行 (2) 在编译期执行一段代码并根据 <code>VERBOSE</code> 的值打印一条消息。<br>在我们的主文件 <code>8.2_main.jai</code> 中有以下代码：</p>
+<pre><code class="language-jai">#import "TestModule_Params" (VERBOSE=true); // (1)
+
+main :: () {}
+</code></pre>
+<p>此代码块在行 (1) 导入模块 <code>TestModule_Params</code> 时执行。<br>为了测试，使用以下命令编译主文件：<br><code>jai 8.2_main.jai -import_dir "d:\jai\The_Way_To_Jai\my_modules"</code> 或在你的系统上使用类似命令。<br>编译期输出的消息为：<br><code>The module is in VERBOSE mode</code><br>验证当在 <code>8.2_main.jai</code> 中将 <code>VERBOSE</code> 设置为 false 时，是否显示另一条消息。</p>
+<p><a href="/jai/02-language/08B_The_scope_directives">8B - The #scope directives</a></p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../jai/02-language/07A_Scope_of_Variables.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../jai/02-language/08B_The_scope_directives.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../jai/02-language/07A_Scope_of_Variables.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../jai/02-language/08B_The_scope_directives.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../.././theme/jai-highlight.js"></script>
+
+
+
+    </div>
+    </body>
+</html>
