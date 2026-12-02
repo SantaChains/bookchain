@@ -126,7 +126,6 @@ SPA 与 mdbook 共用同一份 `public/docs/` 内容与 `_meta.json`。
 
 ## 待办占位（TODO(SantaChains)）
 
-- [ ] giscus 评论：代码已配置真实 repo/repoId/categoryId，唯一剩余步骤是在 https://github.com/apps/giscus 安装并授权 SantaChains/bookchain
 - [ ] LICENSE：上游无许可证，公开发布前需取得授权（见 NOTICE）
 - [ ] 如需绑定自定义域名，改 `src/utils/siteConfig.js` 的 `origin` 与 Pages 设置
 

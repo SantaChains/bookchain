@@ -31,8 +31,7 @@ export const SITE_CONFIG = {
   },
   giscus: {
     // 评论组件：repo 留空则不加载 giscus 脚本。repo/repoId/categoryId
-    // 为仓库真实值（GraphQL API，2026-12-02）。唯一前提：在
-    // https://github.com/apps/giscus 安装并授权 SantaChains/bookchain。
+    // 为仓库真实值（GraphQL API，2026-12-02）；giscus App 已安装授权。
     default: {
       repo: process.env.REACT_APP_GISCUS_REPO || 'SantaChains/bookchain',
       repoId: process.env.REACT_APP_GISCUS_REPO_ID || 'R_kgDOWDpgWw',
