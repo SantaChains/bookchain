@@ -3,64 +3,63 @@ title: 06A bool and number types
 section: 语言基础
 ---
 
-# Chapter 6 – Bool and number types
-See *6.1_bools.jai*:
+# 第六章 – 布尔和数字类型
+参见 *6.1_bools.jai*:
 
 ```jai
 #import "Basic";
 
 main :: () {
     b1 := true;
-    print("b1 is of type %\n", type_of(b1)); // => b1 is of type bool
+    print("b1 是类型 %\n", type_of(b1)); // => b1 是类型 bool
 
-    // equality:
-    print("Are 1 and 1.0 equal? %\n", 1 == 1.0); // => Are 1 and 1.0 equal? true
-    print("Are Jai and Java different? %\n", "Jai" != "Java"); // => Are Jai and Java different? true
+    // 等于：
+    print("1 和 1.0 相等吗？ %\n", 1 == 1.0); // => 1 和 1.0 相等吗？ true
+    print("Jai 和 Java 不同吗？ %\n", "Jai" != "Java"); // => Jai 和 Java 不同吗？ true
 
     n := 7;
     m := 42;
     print("%\n", n != m); // => true
 
-    // operators:
-    print("! changes to %\n", !b1); // => ! changes to false
+    // 运算符：
+    print("! 变为 %\n", !b1); // => ! 变为 false
     b2 := !b1;
 
-    print("b1 and b2 is %\n", b1 && b2); // => b1 and b2 is false
-    print("b1 or b2 is %\n", b1 || b2);  // => b1 or b2 is true
+    print("b1 和 b2 是 %\n", b1 && b2); // => b1 和 b2 是 false
+    print("b1 或 b2 是 %\n", b1 || b2);  // => b1 或 b2 是 true
 }
 ```
 
-## 6.1 - Boolean values
-bool values `true` and `false` were discussed in § 5.1
+## 6.1 - 布尔值
+布尔值 `true` 和 `false` 在 § 5.1 中讨论过
 
-### 6.1.1 Equal values and boolean expressions
-Two values a and b can be compared with the equality operator **==**:  `a == b`.
-This is a _boolean expression_ or _condition_, resulting in a bool value:  
-  - it is true when a and b have the same value  
-  - it is false in all other cases.
+### 6.1.1 相等值和布尔表达式
+两个值 a 和 b 可以使用相等运算符 **==** 进行比较：`a == b`。
+这是一个 _布尔表达式_ 或 _条件_，结果是一个布尔值：  
+  - 当 a 和 b 的值相同时为 true  
+  - 其他情况为 false。
 
-For example:  true == true and 1 == 1.0 are both true.  
-The inequality operator **!=** reverses this, it returns true when the values are different:    `"Jai" != "Java"` gives true.
+例如：true == true 和 1 == 1.0 都为 true。  
+不等运算符 **!=** 会反转这个结果，当值不同时返回 true：`"Jai" != "Java"` 返回 true。
 
-In Jai you cannot compare values of a different type, for example: 
-`0 == false: // => Error: Type mismatch. Type wanted: s64; type given: bool.`
-Number types are an exception to this rule, for example `1 == 2.0`  is allowed and returns false.
+在 Jai 中，你不能比较不同类型的值，例如：  
+`0 == false: // => 错误：类型不匹配。期望类型：s64；给出类型：bool。`  
+数字类型是这个规则的例外，例如 `1 == 2.0` 是允许的，返回 false。
 
-_Question_ What is the value of `"3" == 3`, why?  
-_Answer_ This gives an error! Error: Type mismatch. Type wanted: string; type given: s64.
+_问题_ `"3" == 3` 的值是什么，为什么？  
+_答案_ 这会报错！错误：类型不匹配。期望类型：字符串；给出类型：s64。
 
-### 6.1.2 Boolean operators
-The negation operator (boolean NOT) **!** changes a true value to false and vice-versa.  
-The **&&** (boolean AND) operator is true only when both operands are true. 
-The **||** (boolean OR) operator is false only when both operands are false.  
-They operate in a 'short-circuit' manner, meaning:  
-* for && when the 1st operand is false, the 2nd operand is not evaluated, because we know the result is false.  
-* for || when the 1st operand is true, the 2nd operand is not evaluated, because we know the result is false.
+### 6.1.2 布尔运算符
+否定运算符（布尔非）**!** 会将 true 值变为 false，反之亦然。  
+**&&**（布尔与）运算符只有在两个操作数都为 true 时才为 true。  
+**||**（布尔或）运算符只有在两个操作数都为 false 时才为 false。  
+它们以“短路”方式运作，意味着：  
+* 对于 &&，当第一个操作数为 false 时，不会评估第二个操作数，因为我们知道结果是 false。  
+* 对于 ||，当第一个操作数为 true 时，不会评估第二个操作数，因为我们知道结果是 false。
 
-You can find complete truth tables [here](https://en.wikipedia.org/wiki/Truth_table).
-
-### 6.1.3 The assert statement
-See *6.2_assert.jai*:
+你可以在这里找到完整的真值表 [here](https://en.wikipedia.org/wiki/Truth_table)。
+### 6.1.3 断言语句
+见 *6.2_assert.jai*:
 
 ```jai
 #import "Basic";
@@ -74,34 +73,33 @@ main :: () {
     assert(type_of(n) == int);
 }
 
-// => With line (1) uncommented:
+// => 当行 (1) 被取消注释时：
 /*
-d:/Jai/The_Way_to_Jai/6_Bool_and_number types/examples/6.3_assert.jai:5,3: Assertion failed: 4 does not equal 5
+d:/Jai/The_Way_to_Jai/6_Bool_and_number types/examples/6.3_assert.jai:5,3: 断言失败: 4 does not equal 5
 
-Stack trace:
+堆栈跟踪：
 c:/jai/modules/Runtime_Support.jai:103: runtime_support_assertion_failed
 c:/jai/modules/Basic/module.jai:87: assert_helper
 D:/Jai/The_Way_to_Jai/examples/06/6.2_assert.jai:5: main
-A breakpoint was hit, but no debugger is attached.
+一个断点被命中，但未连接调试器。
 */
 ```
 
-Instead of always printing out if a bool expression is true or false, there is a handy shortcut with the **assert** procedure, defined in module _Basic_.
+而不是总是打印布尔表达式是否为真或假，**assert** 过程提供了一个方便的快捷方式，它定义在 _Basic_ 模块中。
 
-`assert` takes an expression, and when this is true, nothing happens. When the expression is false, an assert stops the program execution with **Assertion failed** and the line where it happened, and prints out a stack trace. A message parameter after the expression is optional, but when there is one, it is also printed out (see the example in line (1)).
-So, assert is like: "verify this condition is still true at that point in the program, if not, stop it, because this is not normal".
+`assert` 接受一个表达式，当该表达式为真时，不会有任何操作。当表达式为假时，`assert` 会停止程序执行，显示 **Assertion failed** 和发生错误的行号，并打印出堆栈跟踪。表达式之后的消息参数是可选的，但如果有该参数，它也会被打印出来（参见行 (1) 的示例）。
+因此，`assert` 的作用类似于：“在程序的某个点验证这个条件仍然为真，如果不是，就停止程序，因为这不正常”。
 
-`assert` also works with complex expressions, procedure calls, and so on. It is a very useful tool to make sure your program is always in a correct state. It is also very handy during debugging.
-Also you can leave important assert statements in production code and disable them as described in § 20.1.2. That way, when a problem occurs you can quickly enable them in development/test to try to find the cause.
-
-## 6.2 - Number types
-See *6.3_numbers.jai*:
+`assert` 也适用于复杂的表达式、过程调用等。它是确保程序始终处于正确状态的非常有用的工具。它在调试过程中也非常方便。
+你还可以在生产代码中保留重要的断言语句，并按照 § 20.1.2 中所述的方式禁用它们。这样，当出现问题时，你可以快速在开发/测试环境中启用它们以尝试找到原因。
+## 6.2 - 数字类型
+见 *6.3_numbers.jai*:
 
 ```jai
 #import "Basic";
 
 main :: () {
-    // 6.2.2 - arithmetic operations:
+    // 6.2.2 - 算术运算:
     score1 := 42;
     score2 := 13;
     total_score := score1 + score2;
@@ -111,19 +109,19 @@ main :: () {
     print("8.0 / 3 is %\n", 8.0 / 3); // => 8.0 / 3 is 2.666667
     print("8 \% 3 is %\n", 8 % 3); // => 8 % 3 is 2
     
-    // (1) Dividing by zero
-    // print("8 / 0 is %\n", 8 / 0); // => Error: Division by zero.
-    // print("8.0 / 0 is %\n", 8.0 / 0); // => Error: Division by zero.
+    // (1) 除以零
+    // print("8 / 0 is %\n", 8 / 0); // => 错误: 除以零。
+    // print("8.0 / 0 is %\n", 8.0 / 0); // => 错误: 除以零。
     z := 0;
-    // print("8 / z is %\n", 8 / z); // => Runtime error, program stops after this line
+    // print("8 / z is %\n", 8 / z); // => 运行时错误，程序在该行后停止
     /*
-    The program crashed. Printing the stack trace:
+    程序崩溃。打印堆栈跟踪:
 handle_exception                  c:\jai\modules\Runtime_Support_Crash_Handler.jai:211    
-... (skipping OS-internal procedures)
+... (跳过操作系统内部过程)
 main                              d:\Jai\The_Way_to_Jai\examples\6\6.3_numbers.jai:18 
     */
 
-    // Mixing of different types:
+    // 不同类型的混合:
     a: s32 = -5_069_105;
     b: u8  = 10;
     c: u16 = 50;
@@ -131,158 +129,154 @@ main                              d:\Jai\The_Way_to_Jai\examples\6\6.3_numbers.j
     print("d is %\n", d); // => d is -5068898
     print("total_score has type %\n", type_of(total_score));
     // => total_score has type s64
-    // total_score *= 3.14; // (2) => Error: Number mismatch. Type wanted: s64; type given: float32.
+    // total_score *= 3.14; // (2) => 错误: 数字类型不匹配。所需类型: s64; 给出类型: float32.
     message := "YOU WON!";
     // score3 := total_score + message; 
-    // (3) => Error: Type mismatch between the arguments of binary operator + (left type: s64; right type: string).
+    // (3) => 错误: 二元运算符 + 的参数类型不匹配 (左类型: s64; 右类型: 字符串).
 
-    // (4) Size of integers:
-    // This number won't fit into 16 bits
-    // i: s16 = 80000;  // => Error: Loss of information (trying to fit 64 bits into 16 bits). Can't do this without an explicit cast. Type wanted: s16; type given: s64.
-    // -1 is signed, so it is out of range of what a u32 can store. 
-    // j: u32 = -1; // => Error: Number signedness mismatch. Type wanted: u32; type given: s64.    
-    // b = c; // Error: Loss of information (trying to fit 16 bits into 8 bits). Can't do this without an explicit cast. Type wanted: u8; type given: u16.
+    // (4) 整数的大小:
+    // 这个数字无法放入 16 位
+    // i: s16 = 80000;  // => 错误: 信息丢失 (尝试将 64 位放入 16 位)。没有显式转换不能这样做。所需类型: s16; 给出类型: s64。
+    // -1 是有符号的，所以它超出 u32 可存储的范围。 
+    // j: u32 = -1; // => 错误: 数字符号不匹配。所需类型: u32; 给出类型: s64.    
+    // b = c; // 错误: 信息丢失 (尝试将 16 位放入 8 位)。没有显式转换不能这样做。所需类型: u8; 给出类型: u16.
 
-    // (5) Casting:
+    // (5) 转换:
     b = cast(u8) c;
     b = xx c;
     foo: u8 = xx ifx true then #char "." else #char "#";
-    // cast u8 to float works:
+    // 将 u8 转换为 float 是可行的:
     f: float;
     g: u8 = 74;
     f = cast(float) g;
     print("%\n", f); // => 74
-    // cast error at runtime:
+    // 运行时转换错误:
     // b = cast(u8) a;
-    // (6) => Cast bounds check failed.  Number must be in [0, 255]; it was -5069105.  Site is D:/Jai/The Book of Jai/3_Constants_Variables_Types_Operations/code/5_numbers.jai:19. Panic.
-    // b = xx a; // => Same error
+    // (6) => 转换边界检查失败。数字必须在 [0, 255] 范围内；它为 -5069105。位置是 D:/Jai/The Book of Jai/3_Constants_Variables_Types_Operations/code/5_numbers.jai:19。恐慌。
+    // b = xx a; // => 相同错误
     b = cast, no_check(u8) a;
     print("a is % and b is %\n", a, b); // => a is -5069105 and b is 207
     a, b += 1;
     print("a is % and b is %\n", a, b); // =>  is -5069104 and b is 208
  
-    // Casting float to integer type truncates:
+    // 将浮点数转换为整数类型会截断:
     pi := 3.14; 
     e: u8;
     e = cast(u8) pi;
-    e = xx pi; // autocast, equivalent of cast above
+    e = xx pi; // 自动转换，等同于上面的转换
     print("e is %\n", e); // (7) => e is 3
 
-    // Cast of bool to int:
+    // 将布尔值转换为整数:
     e = xx true;
     print("e is %\n", e); // (8A) => e is 1
     e = xx false;
     print("e is %\n", e); // (8B) => e is 0
-    // Cast of int to bool:
+    // 将整数转换为布尔值:
     b1: bool = cast(bool) 0;
     print("%\n", b1);       // (8C) => false
-    b1 = cast(bool) -50;  // same for positive integers
+    b1 = cast(bool) -50;  // 正整数也适用
     print("%\n", b1);       // (8D) => true
     
-    // (9) Precedence
+    // (9) 运算符优先级
     count := 10;
     print("%\n", count/2 - 1);   // => 4
     print("%\n", (count/2) - 1); // => 4
     print("%\n", count/(2 - 1)); // => 10
 }
 ```
+我们在 § 5.1.2 中讨论了不同的数字类型  
+xx 在 §6.2.5 中解释。ifx 在 § 14.2 中解释。  
+true 转换为整数结果为 1，false 结果为 0。  
+当转换为 bool 时，只有 0 结果为 false。
+### 6.2.1 - 比较运算符
+我们在 § 6.1.1 中遇到了 == 和 !=。
+数字有自然的顺序，因此也可以使用 <, <=, > 和 >= 进行比较。
+使用这些运算符形成的表达式也会产生一个 bool 值：
+`-1 < 42;  // 等于 true`
+模块 _Basic_ 包含 `min` 和 `max` 函数。
 
-We talked about the different number types in § 5.1.2
-xx is explained in §6.2.5. ifx is explained in § 14.2.
-true cast to integer results in 1, false results in 0.
-When casting to bool, only 0 results in false.
+### 6.2.2 - 算术运算符
+对于数字，定义了常用的 +, -, * 和 /, % 运算符，且有 +=, -=, *= 和 /= 的简写形式：`a *= 5;` 等同于 `a = a * 5;`。
+整数除法会截断。取模运算符 % 对浮点数不适用。
+没有递增（++）或递减（--）运算符。
 
-### 6.2.1 - Comparison operators
-We encountered == and != in § 6.1.1.
-Numbers have a natural ordering, so they can also be compared with <, <=, > and >=.  
-An expression formed with these also results in a bool value:   
-`-1 < 42;  // equals true`  
-Module _Basic_ contains `min` and `max` routines.
+如果编译器能检测到除以零的情况，会报编译期错误，但使用变量时会导致运行时 panic 并带有堆栈跟踪；参见行 (1) 及其后的内容。
 
-### 6.2.2 - Arithmetic operators
-The usual +, -, * and /, % operators are defined for numbers, with abbreviations +=, -=, *= and /=:  `a *= 5;` is the same as `a = a * 5;`.  
-Integer division truncates. Modulo operator % doesn't work for floats.
-There are no increment (++) or decrement (--) operators.
+### 6.2.3 - 不同类型的混合
+不同 int 类型可以混合，但 int 和 float 类型不能：参见行 (2)。
+加法（+）仅对数字定义，不适用于字符串，如我们在行 (3) 中所见。
+行 (4) 及其后：任何数字字面量或变量可以赋值给一个变量，如果该变量的类型比字面量“更大”（所谓的 _ widening _），也就是说：如果它能容纳（有足够的内存空间）该字面量；这是 _ 隐式转换 _。
+例如，s8, s16, u32 会自动转换为 s64。
+但在许多情况下，Jai 会阻止转换，当接收类型太小，或者你想要将有符号整数放入无符号类型时。
 
-Division by zero results in a compile-time error if the compiler can see it, but with variables you get a runtime panic with a stack strace; see line (1) and following.
+转换在 C/C++ 中会导致大量错误，因此 Jai 仅允许有意义的隐式类型转换。
 
-### 6.2.3 - Mixing of different types
-Different int types can be mixed, but int and float types cannot: see line (2).  
-Addition (+) is only defined for numbers, not for strings, as we see in line (3).  
-Line (4) and following: Any number literal or variable can be assigned to a variable if the variable has a 'bigger' type than the literal (so called _widening_), that is: if it can accommodate (has enough memory space for) the literal; this is _implicit conversion_.
-For example, s8, s16, u32 will automatically cast to s64.
-But in many cases, Jai blocks the conversion, when the receiving type is too small, or when you want to put a signed integer into an unsigned type.
+### 6.2.4 - 值的转换
+行 (5) 及其后：在编译器表明赋值不可行的情况下（例如：将较大类型放入较小类型），你可以尝试使用 : **n = cast(Type) m;** 进行强制显式转换（转换）。
+将 m 转换为类型 Type 并赋值给 n。
 
-Conversions cause a lot of bugs in C/C++, that’s why Jai only allows implicit type conversions that make sense.
+转换不一定总是有效，如你在行 (6) 中所见。转换操作会检查值的范围；如果信息丢失，这是错误，但属于运行时错误。
 
-### 6.2.4 - Casting of values
-Line (5) and following: In cases where the compiler indicates an assignment is not possible (for example: to put a bigger type into a smaller type), you can try to force an explicit cast (conversion) with :    **n = cast(Type) m;**  
-casting m to type Type and assigning the result to n.
+显式将浮点数转换为整数是可行的，但值会被截断，如你在行 (7) 中所见：
 
-Casting will not always work as you can see in line (6). Cast operations check the range of the value they are casting; if information is lost, that's an error, but it's a runtime error.  
-
-Explicit cast of a float to an int works, but the value is truncated, as you see in line (7):
-
-If you're really sure what you're doing, you can turn off the check at runtime with:  **cast, no_check(type)**
+如果你确定自己在做什么，可以在运行时关闭检查：**cast, no_check(type)**
 `b = cast, no_check(u8) a;`
-This gives an added performance bonus. 
+这会带来额外的性能优势。
 
-If there is information loss, you can _truncate_ the bits you don't care about, when you are very sure nothing wrong will happen:
+如果发生信息丢失，当你非常确定不会出错时，可以_截断_你不在意的位：
 **cast, trunc(type)** 
 
-!! check ?? At this time (Jan 2026), math bounds checks are not yet implemented: casting checks for overflow, when the compiler can check it with constant values.  For an example of overflow, see 26.19_modify4. One way of taking care of this with polymorph procedures is to write an #modify that checks the type, see § 26.10 !
+!! 检查 ?? 截至目前（2026 年 1 月），数学边界检查尚未实现：转换检查溢出，当编译器可以用常量值检查时。有关溢出的示例，请参见 26.19_modify4。使用多态过程处理此问题的一种方法是编写一个 #modify 来检查类型，参见 § 26.10 !
+### 6.2.5 - 使用 xx 进行自动类型转换
+当编译器能够推断在某个时刻需要进行哪种类型转换时，可以使用自动类型转换，这通过 **xx** 表示：  
+xx variable;   	// 自动类型转换变量到所需类型  
+示例:   
+`b = xx c;`     // 将 c 自动转换为 b 的类型
 
-### 6.2.5 - Autocasting with xx
-Automatic casting can be used when the compiler can infer what casting has to take place at a certain moment, this is indicated with **xx**:  
-xx variable;   	// autocast variable to whatever type is needed  
-Example:   
-`b = xx c;`     // autocast c to the type of b
-
-But with xx the run-time casting checks are still in place.  
+但使用 xx 时，运行时的类型转换检查仍然有效。  
 `b = xx a;`    
-fails with the same previous error as when doing: cast(u8) a;
+会与执行 cast(u8) a 时出现相同的错误。
 
-In the float to int example, this works but truncates:  
+在浮点数到整数的示例中，这可以工作但会截断：  
 `e = xx pi;`
 
-Use xx to do a quick cast, you can always write the complete cast() when reviewing the code.
+使用 xx 进行快速类型转换，你总可以在审查代码时写出完整的 cast() 表达式。
 
-#### 6.2.5.1 - Cast of bool to int
-bool values can be autocast to ints with xx (see lines (8A-B)):
+#### 6.2.5.1 - bool 到 int 的转换
+bool 值可以通过 xx 进行自动类型转换到 int（参见第 (8A-B) 行）：
 ```jai    
-xx true  returns 1  
-xx false returns 0
+xx true 返回 1  
+xx false 返回 0
 ```
-#### 6.2.5.2 - Cast of int to bool - truthiness
-xx doesn't work here, but a cast(bool) of 0 returns false, and a cast(bool) of any other integer gives true (see line (8C and 8D)).
+#### 6.2.5.2 - int 到 bool 的转换 - 真值性
+xx 在这里不起作用，但将 0 进行 cast(bool) 会返回 false，而将任何其他整数进行 cast(bool) 会返回 true（参见第 (8C 和 8D) 行）。
 
 ```jai 
- // Cast of int to bool:
+ // int 到 bool 的转换：
     b1: bool = cast(bool) 0;
     print("%", b1);       // (8C) => false
-    b1 = cast(bool) -50;  // same for positive integers
+    b1 = cast(bool) -50;  // 正整数也适用
     print("%", b1);       // (8D) => true
 ```
 
-In general:
-* a cast(bool) of a variable will be false if it's value is zero, null or empty. * a cast(bool) of a variable will be true if it contains a real value.  
-This is called the _truthiness_ of a value. This is very useful in branching and looping conditions, see § 14 and § 15. 
+一般来说：
+* 如果变量的值为零、空或 null，则 cast(bool) 会返回 false。* 如果变量包含真实值，则 cast(bool) 会返回 true。  
+这被称为值的 _真值性_。这在分支和循环条件中非常有用，参见 § 14 和 § 15。
 
-### 6.2.6 Complex expressions and precedence
-The same [precedence rules as in C](https://www.tutorialspoint.com/cprogramming/c_operators_precedence.htm) are followed, for example: *, /, and % operators have higher precedence and are by default evaluated first before evaluating + and -  
-But you can override these rules by using parentheses ( ) around the expression(s) that have to be evaluated first.  
-Arbitrarily complex expressions can be formed with boolean and other operators, which can quickly become unreadable. Use parentheses to make the expression more readable.
+### 6.2.6 复杂表达式和运算符优先级
+遵循与 C 相同的 [运算符优先级规则](https://www.tutorialspoint.com/cprogramming/c_operators_precedence.htm)，例如：*, /, 和 % 运算符具有更高的优先级，默认情况下会先于 + 和 - 运算符进行计算。  
+但你可以通过使用括号 ( ) 包围需要优先计算的表达式来覆盖这些规则。  
+可以使用布尔和其他运算符构建任意复杂的表达式，这可能会迅速变得难以阅读。使用括号使表达式更易读。
 
-### 6.2.7 Bitwise operators
-
-#### 6.2.7.1 Using bitwise operators
-See *6.4_bitwise.jai*:
+### 6.2.7 位运算符
+#### 6.2.7.1 使用位运算符
+见 *6.4_bitwise.jai*:
 
 ```jai
 #import "Basic";
 
 main :: () {
-    // Bitwise operators:
+    // 位运算符:
     ab := 0b00_01;
     al := ab << 1;
     print("al is: %\n", al); // => al is: 2
@@ -307,43 +301,43 @@ true
 */
 ```
 
-These are Jai's bitwise operators (they work as in C):
+这些是 Jai 的位运算符（它们的行为与 C 语言相同）：
 
 ```jai
-| - bitwise OR
-& - bitwise AND
-^ - bitwise XOR
-<< - shift left
-<<< - rotate left
->> - shift right
->>> - rotate right
-~ - bitwise NOT (one's complement) (unary)
+| - 位或
+& - 位与
+^ - 位异或
+<< - 左移
+<<< - 左旋转
+>> - 右移
+>>> - 右旋转
+~ - 位取反（一元运算符）
 ```
 
-The code shows some examples of their use. The bitwise operators perform an arithmetic shift, following C's rules.
+代码展示了这些运算符的一些使用示例。位运算符执行算术移位，遵循 C 的规则。
 
-#### 6.2.7.2 Tests on numbers
-Using the % or & operator, the following expressions return true when n is even:	
+#### 6.2.7.2 数字测试
+使用 % 或 & 运算符，当 n 是偶数时，以下表达式返回 true：
 
 ```jai
 n % 2 == 0   
 n & 1 == 0 
 ```
 
-This expression checks that n is a power of 2:
+此表达式检查 n 是否是 2 的幂：
 
 ```jai
 n & (n - 1) == 0
 ```
 
-### 6.2.8 Formatting procs
-See *6.5_formatting.jai*:
+### 6.2.8 格式化过程
+见 *6.5_formatting.jai*:
 
 ```jai
 #import "Basic";
 
 main :: () {
-    // Formatting:
+    // 格式化:
     i := 108;
     print("% ", formatInt(i, minimum_digits=2)); // => 108
     print("% ", formatInt(i, base=16, minimum_digits=2)); // => 6c
@@ -370,74 +364,73 @@ Scientific-notation-formatted float: 1.234235e+10, Decimal value: 12342345234
 */
 ```
 
-These `format` procs give additional functionality for formatting integers and floating numbers. They are defined in _Print.jai_ in the _Basic_ module and return a `Formatter` data structure. The print function knows how to use a Formatter as control structure.
+这些 `format` 过程为整数和浮点数的格式化提供了额外的功能。它们在 _Print.jai_ 模块的 _Basic_ 中定义，并返回一个 `Formatter` 数据结构。print 函数知道如何使用 Formatter 作为控制结构。
 
 **formatInt** :: (value : Any, base := 10, minimum_digits := 1, digits_per_comma : u16 = 0, comma_string := "") -> FormatInt 
 
 **formatFloat** :: (value : Any, width := -1, trailing_width := -1, mode := FormatFloat.Mode.DECIMAL, zero_removal := FormatFloat.Zero_Removal.YES) -> FormatFloat
 
-Additionally, you can use `print_style.default_format_int` and `print_style.default_format_float` from the context, which contains default Formatters (see § 25.8).
-
-### 6.2.9 Random numbers
-See *6.6_random.jai*:
+此外，你还可以从上下文中使用 `print_style.default_format_int` 和 `print_style.default_format_float`，其中包含默认的 Formatter（参见 § 25.8）。
+### 6.2.9 随机数
+参见 *6.6_random.jai*:
 
 ```jai
 #import "Basic";
 #import "Random";
 
 main :: () {
-    // Random numbers: 
-    print("A random integer: %\n", random_get()); // => 1137526400306752306
-    print("A random float between 0 and 1: %\n", random_get_zero_to_one()); // => 0.709799
-    print("A random float between 0 and 100: %\n", random_get_within_range(0, 100)); // => 75.796494
+    // 随机数: 
+    print("一个随机整数: %\n", random_get()); // => 1137526400306752306
+    print("一个0到1之间的随机浮点数: %\n", random_get_zero_to_one()); // => 0.709799
+    print("一个0到100之间的随机浮点数: %\n", random_get_within_range(0, 100)); // => 75.796494
 
     r := random_seed(current_time_monotonic().low); 
     
-    print("\nA random integer: %\n", random_get()); // => 15685560710023859762
-    print("A random float between 0 and 1: %\n", random_get_zero_to_one()); // => 0.571844
-    print("A random float between 0 and 100: %\n", random_get_within_range(0, 100)); // =>  29.475393
+    print("\n一个随机整数: %\n", random_get()); // => 15685560710023859762
+    print("一个0到1之间的随机浮点数: %\n", random_get_zero_to_one()); // => 0.571844
+    print("一个0到100之间的随机浮点数: %\n", random_get_within_range(0, 100)); // =>  29.475393
 
 }
 
 /*
-A random integer: 1137526400306752306
-A random float between 0 and 1: 0.709799
-A random float between 0 and 100: 75.796501
+一个随机整数: 1137526400306752306
+一个0到1之间的随机浮点数: 0.709799
+一个0到100之间的随机浮点数: 75.796501
 
-A random integer: 15685560710023859762
-A random float between 0 and 1: 0.571844
-A random float between 0 and 100: 29.475393
+一个随机整数: 15685560710023859762
+一个0到1之间的随机浮点数: 0.571844
+一个0到100之间的随机浮点数: 29.475393
 */
 ```
 
-The following procedures are defined in the _Random_ module (this is just a file *Random.jai* in the _modules_ folder) which deals with random number generation.    
+以下过程定义在 _Random_ 模块中（这只是 _modules_ 文件夹中的一个文件 *Random.jai*），用于处理随机数生成。    
 ```jai
-// sets the global random seed to the value passed as argument
+// 将全局随机种子设置为传入的参数值
 random_seed :: (new_seed: u32) 
 
-// returns a 32 bit unsigned integer, a random number between 0 and 4,294,967,295
+// 返回一个32位无符号整数，随机数在0到4,294,967,295之间
 random_get :: () -> u64
 
-// returns a 32 bit floating point number within the range of 0.0 and 1.0, like .1358701
+// 返回一个32位浮点数，在0.0和1.0之间，如.1358701
 random_get_zero_to_one :: () -> float
-// returns a 32 bit floating point number within the range of min and max
+// 返回一个32位浮点数，在min和max之间
 random_get_within_range :: (min: float, max: float) -> float
 ```
 
-This is often used with an Apollo time-value (discussed in § 6B) like this:  
+这通常与一个Apollo时间值（在§ 6B中讨论）一起使用，如下所示：  
 `r := random_seed(current_time_monotonic().low);`  
-That way the `random_get` functions start with a new seed (which they retrieve from the Context, see § 25).  
+这样，`random_get` 函数会以一个新的种子开始（它们从Context中获取，见§ 25）。
 
-If you want more sophistication, use the _PCG_ module which contains the same procs.
+如果你想更复杂一些，可以使用 _PCG_ 模块，它包含相同的过程。
 
-### 6.2.10 The Math module
-The _Math_ module deals with mathematical operations with an emphasis on game programming related math, such as multiplying 2x2, 3x3, and 4x4 matrices.
+### 6.2.10 数学模块
+_数学_ 模块处理数学运算，特别强调与游戏编程相关的数学，如乘以2x2、3x3和4x4矩阵。
 
-It contains amongst others:
-* a list of constants like PI, TAU, FLOAT64_MIN, FLOAT64_MAX, FLOAT64_INFINITY, FLOAT64_NAN
-* a set of common mathematical functions, like abs, log2, etc.
-* color utility procedures
-* a set of common mathematical objects, such as Vector2, Vector3, Vector4, Quaternion, Matrix2, Matrix3 and Matrix4, Plane, which are all structs  
+它包含但不限于：
+* 一系列常量，如PI、TAU、FLOAT64_MIN、FLOAT64_MAX、FLOAT64_INFINITY、FLOAT64_NAN
+* 一组常见的数学函数，如abs、log2等
+* 颜色实用过程
+* 一组常见的数学对象，如Vector2、Vector3、Vector4、Quaternion、Matrix2、Matrix3和Matrix4、Plane，它们都是结构体
 
 
-[6B - Times and dates](/jai/02-language/06B_Times_and_dates)   
+[6B - 时间和日期](/jai/02-language/06B_Times_and_dates)

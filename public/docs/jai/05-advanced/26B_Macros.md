@@ -3,28 +3,27 @@ title: 26B Macros
 section: 进阶特性
 ---
 
-# 26B Macros
+# 26B 宏
+## 26.5 宏基础
+宏也是一种在编译期在调用点插入代码的方式，因此它与内联过程类似。  
+与 C/C++ 编程语言中宏可以是任意的有所不同，Jai 的宏更加受控，编译器支持更好，类型检查也更完善。此外，它们也可以使用我们在 § 20 中看到的相同技术进行调试。  
 
-## 26.5 Basics of macros
-A macro is also a way to insert code at compile-time at the call site, so it is similar to an inlined procedure.   
-Unlike the C/C++ programming language in which a macro is completely arbitrary, Jai macros are more controlled, better supported by the compiler, and come with much better typechecking. Moreover, they can be debugged with the same techniques we saw in § 20.
+它们使得某些类型的元编程更容易。如果设计得当，它们允许你通过创建特定于问题领域的自定义小型语言来提高代码抽象层次，然后你可以在该小型语言中解决特定问题。  
 
-They make some kinds of meta-programming easier. If they are well designed, they allow you to raise the level of code abstraction, by creating your own mini-language, specific to the problem space, and then you can solve your particular problem in that mini-language.  
+宏还允许你减少不仅特定操作（过程最适合用于此）的重复，还包括更抽象的构造的重复。然而，如果设计得不好，创建和使用宏会导致难以维护的混乱（难以阅读、理解、调试）。  
+因此，你只应在程序上下文中确实有意义时才使用宏：它们是一种“最后手段”的工具。
 
-Macros also allow you to cut down the repetition of not only specific actions (procedures are best for that), but of more abstract constructs.   When they are not well designed, however, creating and using macros, results in unmaintainable messes (hard to read, to understand, to debug).  
-So you should only resort to macros when it really makes sense in your program's context: they are a 'last-resort' thing to use.
+Jai 的宏被称为 _卫生的_：
+- 它们不会导致任何意外捕获环境中的标识符；
+- 它们只在显式允许时才修改变量；
 
-Jai's macros are so called _hygienic_:
-- they do not cause any accidental captures of identifiers from the environment;
-- they modify variables only when explicitly allowed;
-
-Syntactically, macros resemble a procedure: they are defined by adding the **#expand** directive to the end of the proc declaration before the curly brackets.   
-Let's see this in *26.7A_macros_intro.jai*:
+从语法上看，宏类似于一个过程：它们通过在过程声明的花括号前添加 **#expand** 指令来定义。  
+让我们在 *26.7A_macros_intro.jai* 中看看这个例子：
 ```jai
 #import "Basic";
 
-// proc1 :: ()         {      // (1)  procedure
-proc1 :: () #expand {      // (2)  macro
+// proc1 :: ()         {      // (1)  过程
+proc1 :: () #expand {      // (2)  宏
     print("You are in proc1!");
 }   
 
@@ -33,15 +32,15 @@ main :: () {
 }
 ```
 
-`proc1` in this code is originally a procedure (line (1)). If you add `#expand` before its body (or uncomment it), it becomes a macro (line (2)). The way of calling them is the same, their output is the same.
+这段代码中的 `proc1` 最初是一个过程（行 (1)）。如果你在它的主体前添加 `#expand`（或取消注释），它就变成了一个宏（行 (2)）。调用它们的方式相同，输出也相同。
 
-Expand in `#expand` means that the macro-code is processed, transformed to real code, that is then inserted at the call-site of the macro.
+`#expand` 中的 Expand 表示宏代码被处理，转换为真实代码，然后插入到宏的调用点。
 
-The following examples in this section are meant to show the basic syntax, they do not show a useful application of macros, where you would prefer them above procs.
+本节中的以下示例旨在展示基本语法，它们并不展示宏的有用应用，其中你更倾向于使用宏而不是过程。
 
-The syntax is shown in `macro0` defined in line (1) below, which does nothing. A macro is called like any proc: `macro0()`.
+语法在下面的行 (1) 中定义的 `macro0` 中展示，它什么也不做。宏的调用方式与任何过程相同：`macro0()`。
 
-See *26.7B_macros_basics.jai*:
+查看 *26.7B_macros_basics.jai*：
 ```jai
 #import "Basic";
 #import "Math";
@@ -151,38 +150,36 @@ factorial of 5 = 120
 In maxfunc just before calling macron
 Defer inside macron
 Backtick return macro
-{1, 2, 3} - {1, 2, 3} - {1, 2, 3} -
+{1, 2, 3} - {1, 2, 3} - {1, 2, 3} - 
 */
 ```
+`macro1` 做了新事情：它将外层作用域中第(3)行找到的变量 `a` 的值加 10：在 `a` 前面的反引号表示 `a` 必须存在于外层作用域中。当 `macro1` 在 main() 中被调用时，确实如此。我们在第(4B)行看到 `a` 的值为 10，这是通过执行 `macro1` 实现的。第(1B)行的 `a` 只是一个局部变量（属于宏），不会污染外层作用域。
 
-`macro1` does something new: it adds 10 to the variable `a` found in the outer scope in line (3): the backtick in front of a (`a) denotes that `a` must exist in the outer scope. When `macro1` is called in main(), this is indeed the case. We see in line (4B) that `a` has value 10, through the execution of `macro1`. The a in line (1B) is just a local (to the macro) variable, it does not pollute the outer scope.
+> 宏可以有上下文，即如果用反引号表示，它们可以看到外层作用域中的变量。
 
-> Macros can have context, namely if indicated with ` they can see variables in their outer scope.
+如果 `a` 不存在，在第(2)行我们会得到以下错误：`Error: 未声明的标识符 'a'。`  
+在第(3)行得到此消息时：`Info: 在此处展开宏 'macro1' 时...`  
+查找外层变量的机制只在上一层作用域有效。
 
-If `a` does not exist, we get the following error in line (2): `Error: Undeclared identifier 'a'.`
-while getting this message at line (3): `Info: While expanding macro 'macro1' here...`
-The ` mechanism for looking up outer variables only works one level up.
+第(5)行显示宏可以有参数，就像任何 proc 一样。这是为了避免使用反引号语法。  
+第(6)行定义的 `macro2` 引用了两个外层变量 b 和 c。在这种情况下它返回 1，但在离开宏之前，它通过第(6A)行的 `defer` 关键字打印了一些内容。  
+但请注意当我们使用 `defer` 在第(6B)行时：由于反引号的存在，`defer` 现在使用调用者（这里是 main()）的作用域，因此在 main() 结束前打印其消息（请参见两种情况下的完整输出）。
 
-Line (5) shows that a macro can have parameters, just like any proc. This is a way to avoid the backtick syntax.
-`macro2` defined in line (6) refers to two outer variables b and c. In this case it returns 1, but just before leaving the macro, it prints something by using the `defer` keyword in line (6A).  
-But notice what happens when we use `defer` in line (6B): because of the backtick the defer now takes the scope of the caller (main() in this case) as its scope, and prints its message just before main() ending (see the attached complete output in both cases).  
+`macro3` 展示了 _内嵌_ 或 _嵌套_ 宏：一个宏可以包含并调用在其内部定义的宏。但内嵌宏必须在调用前定义。在另一个宏中生成的宏调用也有数量限制。  
+`factorial` 是一个递归宏的例子；这里必须使用 #if（而不是 if），否则会得到以下错误：`Error: 嵌套宏展开次数过多。(限制为 1000 次。)`
 
-`macro3` shows _inner_ or _nested_ macros: a macro can contain and call macros defined inside itself. But the inner macro must be defined before it is called. There is also a limit as to how many macro calls you can generate inside another macro.    
-`factorial` is an example of a recursive macro; #if needs to be used here (instead of if), else you get the following `Error: Too many nested macro expansions. (The limit is 1000.)`  
+`maxfunc` 是一个过程，它调用嵌套宏 `macron`；此过程从 `maxfunc` 返回 "Backtick return macro" 作为返回值。
+### 26.5.1 使用宏与 #insert
+第(9)行的 `macroi` 展示了我们可以在宏中使用 #insert（参见 § 26.4）：它接受一个代码参数，并在主代码中插入 3 次。
 
-`maxfunc` is a procedure which calls a nested macro `macron`; this returns "Backtick return macro" as return value from `maxfunc`.  
+**练习**   
+1) 声明一个值为 42 的变量 n，以及一个类型为 Code 的常量，该常量将此值乘以 3。编写一个宏，插入这行代码 4 次。展示结果（参见 *changer_macro1.jai*）
+2) 编写一个宏，接受 2 个整数参数，并可以访问外部变量 x。x 与第一个参数相乘，然后加上第二个参数。（参见 *changer_macro2.jai*）  
 
-### 26.5.1 Using a macro with #insert
-`macroi` in line (9) illustrates that we can use #insert (see § 26.4) inside a macro: it takes a code argument and inserts it 3 times in the main code.
+### 26.5.2 使用宏与 #insert 展开 for 循环
+有时你可能希望展开循环以优化程序的执行速度，使程序减少分支操作。可以通过 #insert 指令和宏的组合来展开循环。在下面的例子中，我们展开了一个从 0 到 10 的基本 for 循环。
 
-**Exercises**   
-1) Declare a variable n with value 42, and a constant of type Code that multiplies this by 3. Write a macro that inserts this line of code 4 times. Show the result (see *changer_macro1.jai*)
-2) Write a macro that takes 2 integer arguments and can access an outer variable x. x is multiplied with the 1st argument, and the 2nd argument is added to it. (see *changer_macro2.jai*)  
-
-### 26.5.2 Using a macro with #insert to unroll a for loop
-Sometimes you might want to unroll loops to optimize a program's execution speed so that the program does less branching. Loops can be unrolled through a mixture of #insert directives and macros. In the example below, we unroll a basic for loop that counts from 0 to 10.
-
-See *26.14_insert_for_loop.jai*:
+参见 *26.14_insert_for_loop.jai*:
 ```jai
 #import "Basic";
 
@@ -208,13 +205,13 @@ main ::() {
 }
 ```
 
-In this example `unroll_for_loop` is a macro that receives a Code parameter. It uses the `#insert -> string` shortcut (see § 26.4). In fact, it uses multiple inserts, #insert can be run recursively inside another #insert as seen in line (1).  
-When compiling, you can see what is inserted in `.\build\.added_strings_w2`.
+在这个例子中 `unroll_for_loop` 是一个宏，接收一个 Code 参数。它使用了 `#insert -> string` 的快捷方式（参见 § 26.4）。实际上，它使用了多个插入操作，#insert 可以在另一个 #insert 内递归运行，如第(1)行所示。  
+编译时，你可以在 `.\build\.added_strings_w2` 中看到插入的内容。
 
-### 26.5.3 Using a macro for an inner proc
-In § 17.2 we saw that an inner proc cannot access outer variables. A way to circumvent this is to define the inner proc as a macro and use `. The example below is inner_proc() from *17.2_local_procs.jai*, which is now redefined as a macro to be able to change the outer variable x.
+### 26.5.3 使用宏定义内部过程
+在 § 17.2 中我们看到，内部过程无法访问外部变量。一种解决方法是将内部过程定义为宏，并使用 `. 以下示例是来自 *17.2_local_procs.jai* 的 inner_proc()，现在被重新定义为宏，以便能够修改外部变量 x。
 
-See *26.13_local_procs.jai*:
+参见 *26.13_local_procs.jai*:
 ```jai
 #import "Basic";
 
@@ -233,15 +230,14 @@ main :: () {
 }
 ```
 
-Jai does not support closures (also called captures of variables). The technique demonstrated here is a way to emulate a closure.
+Jai 不支持闭包（也称为变量捕获）。此处展示的技术是一种模拟闭包的方法。
 
-> Use a macro to get the functionality of closures in Jai.
+> 使用宏来在 Jai 中实现闭包的功能。
 
-In § 15.1.3 we showed code that iterated over a linked list with a while loop.
-Wouldn't it be nice if we could do this with a for loop?
-
-### 26.5.4 Using a macro with #insert,scope()
-See *26.22_insert_scope.jai*:
+在 § 15.1.3 中我们展示了使用 while 循环遍历链表的代码。  
+如果我们能用 for 循环来做这件事，那不是更好吗？
+### 26.5.4 使用宏与 #insert,scope()
+参见 *26.22_insert_scope.jai*:
 ```jai
 #import "Basic";
 
@@ -250,7 +246,7 @@ bubble_sort :: (arr: [] $T, compare_code: Code) #expand { // (1)
     for i: 1..arr.count-1 {
       a := arr[i-1];
       b := arr[i];
-      if !(#insert,scope() compare_code) { // (2) arr[i-1] > arr[i], so swap them
+      if !(#insert,scope() compare_code) { // (2) arr[i-1] > arr[i], 所以交换它们
         t := arr[i];
         arr[i] = arr[i-1];
         arr[i-1] = t;
@@ -274,17 +270,17 @@ main :: () {
 }
 ```
 
-The macro `bubble_sort` defined in line (1) takes an array and a piece of code to compare subsequent item-pairs of the array. The `#insert,scope()` in (2) (formerly #insert_internal) makes it possible to use the outer macro-variables a and b in compare_code, so it allows code to access variables in the local scope.  
+在行 (1) 中定义的宏 `bubble_sort` 接收一个数组和一段用于比较数组中后续元素对的代码。在 (2) 中的 `#insert,scope()`（以前为 `#insert_internal`）使得可以使用外层宏变量 a 和 b 在 compare_code 中，因此允许代码访问局部作用域中的变量。
 
-It lets you specify the scope into which to insert the target Code or string, by saying #insert,scope(target). 'target' is a Code that must be constant at compile-time.
+它让你可以指定将目标 Code 或字符串插入到哪个作用域中，通过说明 `#insert,scope(target)`。'target' 必须是一个在编译期为常量的 Code。
 
-The scope where the Code lives is used as the enclosing scope for the #insert (which determines how identifiers inside the inserted code are resolved).   
-If they are not in order, they are swapped.
-`#insert,scope() compare_code` inserts a comparison code (a <= b) into a bubble sort. The inserted code acts like a comparison function, except without the drawbacks of function pointer callback performance cost.
-This example also shows that a macro can be polymorphic.
+Code 所在的作用域被用作 #insert 的封闭作用域（这决定了插入代码中标识符的解析方式）。
+如果它们的顺序不对，就会被交换。
+`#insert,scope() compare_code` 将比较代码 (a <= b) 插入到冒泡排序中。插入的代码起到比较函数的作用，但没有函数指针回调的性能开销。
+这个例子也展示了宏可以是多态的。
 
-### 26.5.5 Using a macro for swapping values
-See *26.28_swap_macro.jai*:
+### 26.5.5 使用宏进行值交换
+参见 *26.28_swap_macro.jai*:
 ```jai
 #import "Basic";
 
@@ -307,12 +303,11 @@ Post-swap: a is 5, b is 3
 */
 ```
 
-This macro uses Code arguments and #insert to insert the values. It also provides type-checking: a and b must be of the same type. 
+这个宏使用 Code 参数和 #insert 来插入值。它还提供了类型检查：a 和 b 必须是相同类型。
+### 26.5.6 使用宏测量性能
+记得 § 6B.2 中我们使用 get_time() 来测量一个过程的性能（参见 6B.2_get_time.jai）吗？我们也可以使用一个宏 `perf_measure` 来实现：
 
-### 26.5.6 Measuring performance with a macro
-Remember § 6B.2 where we used get_time() to measure performance of a procedure (see 6B.2_get_time.jai) ? We can also do this with a macro `perf_measure`:
-
-See *26.33_measure_performance.jai*:
+参见 *26.33_measure_performance.jai*:
 ```jai
 #import "Basic";
 
@@ -337,14 +332,12 @@ main :: () {
 }
 ```
 
-Why use a macro? Because you want to #insert at compile-time the piece of code of which you want to measure the performance. This happens in line (1).
+为什么使用宏？因为你想在编译期插入你想要测量性能的代码片段。这发生在行 (1) 中。
+## 26.6 使用 for-expansion 宏定义一个 for 循环
+像对数组进行 for 循环一样简单，但这对于其他复合数据结构，如我们在 § 12.6 中讨论的链表来说并未定义。Jai 有一个巧妙的机制，使得为自定义数据容器编写自定义迭代器变得非常容易。
+这可以通过一个宏来实现，通过定义一个所谓的 *for_expansion*：
 
-
-## 26.6 Using a for-expansion macro to define a for loop
-As easy as it is to for-loop over an array, this is not defined for other composite data-structures, such as the linked list we discussed in § 12.6. Jai has a slick mechanism, which makes writing a custom iterator for a custom data container very easy.
-This can be done with a macro, by defining a so-called *for_expansion*:
-
-See *26.8_linked_list_for_expansion.jai*:
+参见 *26.8_linked_list_for_expansion.jai*:
 ```jai
 #import "Basic";
 
@@ -354,7 +347,7 @@ LinkedList :: struct {
 }
 
 main :: () {
-    lst := New(LinkedList); // lst is of type *LinkedList
+    lst := New(LinkedList); // lst 是 *LinkedList 类型
     lst.data = 0;
 
     a :=  New(LinkedList); 
@@ -373,7 +366,7 @@ main :: () {
 
     print("List printed in a for loop: \n");
     print("The list starts with a %\n", lst.data);
-    // version (1)
+    // 版本 (1)
     for_expansion :: (list: *LinkedList, body: Code, flags: For_Flags) #expand {  // (1)
         iter := list;   // (2)
         i := 0;
@@ -391,7 +384,7 @@ main :: () {
         print("List item % is %\n", it_index, it);  // (10)
     }
 
-    // Version (2):
+    // 版本 (2):
     for_expansion :: (list: *LinkedList, body: Code, flags: For_Flags) #expand {  
         `it := list;        
         `it_index := 0;
@@ -416,45 +409,44 @@ main :: () {
 }
 ```
 
-We take the linked-list example from § 12.6, the same struct ListNode and *ListNode variable lst.  
-A for-expansion macro is a special kind of macro that uses `i` as counter and `iter` as iteration variable (defined in line (2)).  
-The macro is defined in line (1) with the signature:  
+我们使用了 § 12.6 中的链表示例，相同的 struct ListNode 和 *ListNode 变量 lst。
+一个 for-expansion 宏是一种特殊的宏，它使用 `i` 作为计数器，`iter` 作为迭代变量（在第 (2) 行定义）。
+该宏在第 (1) 行定义，其签名是：  
 `for_expansion :: (list: *ListNode, body: Code, flags: For_Flags) #expand`   
-`for_expansion` takes in three parameters: a pointer to the data structure one wants to use the for loop on, a `Code` datatype, and a `For_Flags` flags.    
-It uses the same while loop as in § 15.1.3. Line (4) assures we break out of the loop if iter gets the null value: break when iter is empty (if this would not be here, the program would crash, try it out!).  
+`for_expansion` 接收三个参数：一个指向想要使用 for 循环的数据结构的指针，一个 `Code` 类型的数据，以及一个 `For_Flags` 标志。
+它使用了与 § 15.1.3 中相同的 while 循环。第 (4) 行确保如果 iter 得到 null 值，我们会跳出循环：当 iter 为空时 break（如果没有这一行，程序将会崩溃，可以尝试一下）。
 
-Because we emulate a for-loop, we must give values for the variables  
-`it_index`  : which is of course the counter `i` (line (6))  
-and `it`    : which is `iter.data` (line (5))
-They both have to be prefixed with a back-tick, because they are outer variables to the macro.  
+因为我们模拟了一个 for 循环，我们必须为变量  
+`it_index`  : 显然是计数器 `i`（第 (6) 行）  
+和 `it`    : 是 `iter.data`（第 (5) 行）  
+它们都需要以反引号开头，因为它们是宏外部的变量。
+第(7)行的`#insert body;`负责打印数据。`body`是第二个参数，类型为Code。`body`表示for循环的主体，并被插入到展开的代码中。其内容是第(10)行的`print`语句。  
+因此，`#insert`在宏中用于在展开时插入代码。  
+（还有一种变体指令**#insert,scope()**，允许你在宏本身中插入代码。  
+宏通常接受一个合适命名的参数`body: Code`，然后在展开时使用：`#insert body`。）
 
-The `#insert body;` in line (7) is responsible for printing out the data. `body` is the 2nd argument, and is of type Code. `body` denotes the body of the for-loop, and it is substituted into the expanded code. Its content is the `print` statement in line (10).  
-So `#insert` is used inside macros to insert code in the expansion.  
-(There is also a variant directive **#insert,scope()**, which allows you to insert code in the macro itself.  
-A macro often takes an argument suitably named `body: Code`, which is then used to insert in the expansion: `#insert body`.)
-
-The `For_Flags` enum_flags is found in module *Preload_.jai* with the following definition:
+`For_Flags`枚举标志位于模块*Preload_.jai*中，定义如下：
 ```jai
 For_Flags :: enum_flags u32 {
-  POINTER :: 0x1; // this for-loop is done by pointer.
-  REVERSE :: 0x2; // this for-loop is a reverse for loop.
+  POINTER :: 0x1; // 该for循环通过指针进行。
+  REVERSE :: 0x2; // 该for循环是反向for循环。
 }
 ```
-Line (8) simply increments our counter variable `i`.  
-Now we can print out the data from a linked list in a for-loop like any other array (see line (9))!
+第(8)行只是递增我们的计数器变量`i`。  
+现在我们可以像处理任何其他数组一样，通过for循环打印链表中的数据（见第(9)行）！
 
-But we can do better! (see for_expansion macro Version 2). Just leave out the temporary variables `iter` and `i` and work only with it and it_index. Also note you only have to backtick the variables the first time you use these. Note that in our actual `for call, we have to print `it.data`.
+但我们还可以做得更好！（参见for_expansion宏版本2）。只需省略临时变量`iter`和`i`，只使用`it`和`it_index`。请注意，你只需在第一次使用这些变量时加上反引号。注意在我们实际的`for调用中，必须打印`it.data`。
 
-> The `for_expansion` may have any other name like `looping`, so that you can define different for_expansions. It is called like this:
+> `for_expansion`可以有其他名称，如`looping`，这样你可以定义不同的for_expansions。它的调用方式如下：
 > `for :looping v, n: data_structure`
-> Also it and it_index can be renamed, like this: 
+> 此外，`it`和`it_index`也可以重命名，例如：
 > `for :looping v, n: data_structure  print("[%] %\n", n, v);`
-> When you have several for_expansions looping1, looping2 and so on, you could have:
+> 当你有多个for_expansions，如looping1、looping2等时，可以这样写：
 > `for :looping1 v, n: data_structure`
 > `for :looping2 v, n: data_structure`
-> Our code would then become:
+> 此时我们的代码会变成：
 
-See *26.8B_linked_list_for_expansion.jai*:
+参见*26.8B_linked_list_for_expansion.jai*:
 ```jai
 #import "Basic";
 
@@ -464,7 +456,7 @@ LinkedList :: struct {
 }
 
 main :: () {
-    lst := New(LinkedList); // lst is of type *LinkedList
+    lst := New(LinkedList); // lst 是 *LinkedList 类型
     lst.data = 0;
 
     a :=  New(LinkedList); 
@@ -519,14 +511,13 @@ main :: () {
     free(a); free(b); free(c); free(lst);
 }
 ```
-> Iterating over data-structures with for was the primary reason for introducing macros in Jai.
+> 使用 for 遍历数据结构是引入 Jai 中宏的主要原因。
 
-Now let's make the same for-loop for a double linked-list:
+现在让我们为一个双向链表编写相同的 for 循环：
+## 26.7 一个双链表的 for-expansion 宏
+我们现在定义一个更通用的链表，它包含一个第一个和一个最后一个节点（见第(1)行），其中节点递归定义（见第(2)行）为包含一个值、一个前一个节点和一个后一个节点。另一个优势是值的类型（以及节点）是多态的，写作 T。
 
-## 26.7 A for-expansion macro for a double linked-list
-Let's now define a more general linked list as having a first and a last Node (see line (1)), whereby Node is recursively defined(see line (2)) as having a value, a previous and a next Node. Another advantage is that the type of the value (and Node) is polymorph written as T.
-
-See *26.9_double_linked_list.jai*:
+见 *26.9_double_linked_list.jai*:
 ```jai
 #import "Basic";
 // Debug :: #import "Debug";
@@ -542,7 +533,7 @@ Node :: struct (T: Type) {          // (2)
     next: *Node(T);
 }
 
-// Version 1:
+// 版本 1:
 for_expansion :: (list: LinkedList, body: Code, flags: For_Flags) #expand {  
     iter := list.first;     
     i := 0;
@@ -557,7 +548,7 @@ for_expansion :: (list: LinkedList, body: Code, flags: For_Flags) #expand {
     }
 }
 
-// Version 2:
+// 版本 2:
 for_expansion :: (list: LinkedList, body: Code, flags: For_Flags) #expand {  
     `it := list.first;     
     `it_index := 0;
@@ -568,7 +559,7 @@ for_expansion :: (list: LinkedList, body: Code, flags: For_Flags) #expand {
     }
 }
 
-// Version 3A:
+// 版本 3A:
 for_expansion :: (list: LinkedList, body: Code, flags: For_Flags) #expand {
     `it := ifx flags == For_Flags.REVERSE   list.last   else    list.first;  // (6)
     `it_index := ifx flags == For_Flags.REVERSE  2  else    0; ;   
@@ -613,62 +604,59 @@ main :: () {
         print("List item % is %\n", it_index, << it);      
     }
 
-    // no need to free the variables a,b and c as in the following line, 
-    // because they are allocated on the stack:
+    // 不需要释放变量 a,b 和 c，如下面的行所示， 
+    // 因为它们是在栈上分配的：
     // free(*a); free(*b); free(*c); free(*list);
-    // if they were create with New(), then the line above would be necessary
+    // 如果它们是用 New() 创建的，那么上面的行是必要的
 
 }
 
-/* Version 1:
+/* 版本 1:
 List printed in a for loop: 
 List item 0 is 10
 List item 1 is 20
 List item 2 is 30
 */
 
-/* Version 2:
+/* 版本 2:
 List printed in a for loop: 
 List item 0 is {10, null, 9c_e92f_f990}
 List item 1 is {20, 9c_e92f_f9a8, 9c_e92f_f978}
 List item 2 is {30, 9c_e92f_f990, null}
 */
 
-/* Version 3A:
+/* 版本 3A:
 List item 2 is {30, d5_6fd4_fcb0, null}
 List item 1 is {20, d5_6fd4_fcc8, d5_6fd4_fc98}
 List item 0 is {10, null, d5_6fd4_fcb0}
 */
 ```
+在第(3)行及之后，我们定义了三个节点 a、b 和 c，给它们赋值，将它们连接在一起，然后将一个 LinkedList lst 连接到它们。我们没有使用 New，因此这些节点是栈分配的。
 
-In lines (3) and following we define three Nodes a, b and c, give them values, link them together, and then link a LinkedList lst to them. We don't use New, so these Nodes are stack-allocated.   
+现在我们希望能够像(9)中的那样编写一个 for 循环，打印出节点的位置和其值。如果我们编译这段代码，会得到错误 `Error: Undeclared identifier 'for_expansion'`。因此 Jai 告诉我们需要编写一个 for_expansion 宏来实现这个功能。
 
-Now we want to be able to write a for-loop like the one in (9), printing out the node position and its value. If we compile this, we get the `Error: Undeclared identifier 'for_expansion'`. So Jai tells us we need to write a for_expansion macro to accomplish this.    
+这可以通过与示例 26.8 几乎完全相同的代码来实现（由于结构不同，我们需要移动我们的 break 语句）。从第(4)行开始的循环遍历所有节点。
 
-This can be done with almost exactly the same code as in example 26.8 (because of the different structure, we need to move our break statement). The loop starting in (4) iterates over all the nodes.  
+这个示例也表明 for_expansion 宏可以位于 main() 之外。事实上，你可以为它创建一个模块并导入它！
+如果你想体验如何轻松地调试宏，只需取消注释以 // 开头的行，并调试直到到达 `iter` 变成指向 null 的指针时的 break（在这里，这是对于 c.next 的情况）。
 
-This example also shows that the for_expansion macro can be outside of main(). In fact, you could make a module for it and import that!  
-If you want to experience how easy it is to debug a macro, just uncomment the lines that start with // Debug, and debug until you reach the break when `iter` has become a pointer with value null (here this is the case for c.next).  
+但我们还可以做得更好！（参见 for_expansion 宏的版本 2）。只需省略临时变量 `iter` 和 `i`，只使用它和它_index。  
+另外请注意，你只需在第一次使用这些变量时加上反引号。版本 2 还会打印出指针，因此我们可以看到 a 的 prev 是 null，而 c 的 next 也是 null。
 
-But we can do better! (see for_expansion macro Version 2). Just leave out the temporary variables `iter` and `i` and work only with it and it_index.  
-Also note you only have to backtick the variables the first time you use these. Version 2 also prints out the pointers, so we see that a has a prev which is null, and c has a next that is null.
+假设我们想像第(5)行那样打印列表的逆序，即 `for < list`。那么我们需要 `For_flags`，这是在模块 _Preload_ 中定义的一个枚举，有两个可能的值：POINTER（1）和 REVERSE（2）。
+这在版本 3A 中实现：
+我们通过测试 For_Flags.REVERSE 来决定从 list.first 或 list.last 开始。使用 ifx，我们可以将 if 或 else 的值赋给 \`it。（但我们不知道节点的数量，因此我们硬编码了最后一个位置为 2）。
+我们在 while 循环中也做了同样的事情，向 next 或 prev 移动，并递增或递减 `it_index`。使用版本 3A，正常 for 和 for < 有一个编译版本。
 
-Suppose we want to print out list backwards, like in line (5):  `for < list`
-Then we need `For_flags`, this is an enum defined in module _Preload_ with 2 possible values, POINTER (1) and REVERSE(2).  
-This is done in Version 3A:
-We test on For_Flags.REVERSE to either start with list.first or list.last. Using ifx, we can assign the if or else value to \`it. (But we don't know the nodes count, so we hardcoded the last position as 2).  
-We do the same in the while loop, going to next or prev and incrementing or decrementing `it_index`. With version 3A there is one compiled version for the normal for and the for <.
+**练习**  
+使用 #if 代替 ifx（参见 for_expansion_version3B.jai），这样你将得到两个不同的编译版本，一个用于 for，一个用于逆序 for（<）。
+使用 if 代替 #ifx 时，你会有多少个编译版本？
 
-**Exercise**  
-Use #if instead of ifx  (see for_expansion_version3B.jai) so that you get 2 different compiled versions, one for the for, and one for the reversed for (<).
-How many compiled versions do you have when using if instead of #ifx? 
+另请参见 [Named Custom for Expansion](https://jai.community/docs?topic=176)，了解一个用于树结构的 for_expansion 示例。
+## 26.8 一个用于数组的 for-expansion 宏
+这似乎完全没必要，因为数组已经有了内置的 for 循环！但是当 for 循环需要做额外的事情时，这可能会很有用，此时将它定义为一个 for_expansion 宏在一处定义，而不是在每个数组的 for 循环中重复编写额外操作会更有益。
 
-See also [Named Custom for Expansion](https://jai.community/docs?topic=176) for an example of a for_expansion for a Tree structure.
-
-## 26.8 A for-expansion macro for an array
-This seems totally unnecessary, because a for-loop is built-in for arrays! But it could be useful in case the for-loop has to do something additional, in which case it is beneficial to define it in one place as a for_expansion macro, instead of writing the addition in every for loop on your array.
-
-See *26.34_abstracting_loop.jai*:
+参见 *26.34_abstracting_loop.jai*:
 ```jai
 #import "Basic";
 
@@ -716,7 +704,7 @@ main :: () {
     Player is {"John", 75}
     */
 
-    // This uses the for_expansion macro
+    // 这使用了 for_expansion 宏
     for :for_expansion   player: players {                         // (5)
          print("Player is %\n", player);
     }
@@ -727,7 +715,7 @@ main :: () {
     Player is {"John", 75}
     */
 
-     // This uses the player_loop macro
+     // 这使用了 player_loop 宏
     for :player_loop   player, ix: players {                       // (6)
          print("Player % is %\n", ix, player);
     }
@@ -741,30 +729,29 @@ main :: () {
 
 ```
 
-In the code above we have an array `players` of type `Player`. In lines (3) and (4) we call familiar for-loops on this array. In line (1) we have defined a for_expansion macro, that does something additional (printing, logging, checking, and so on). To call it, we have to write:  
+在上面的代码中我们有一个类型为 `Player` 的数组 `players`。在第 (3) 和 (4) 行中我们对这个数组调用了熟悉的 for 循环。在第 (1) 行中我们定义了一个 for_expansion 宏，它会做一些额外的操作（如打印、日志记录、检查等）。要调用它，我们必须编写：  
 ` for :for_expansion {}`  
-as in line (5).  
-We can of course give it another name like `player_loop`, and/or use the index besides the value, and/or make different for_expansion routines. This we can write like in line (6):  
+如第 (5) 行所示。  
+我们当然可以给它起另一个名字，比如 `player_loop`，并/或使用索引和值，以及/或创建不同的 for_expansion 过程。这可以像第 (6) 行那样编写：  
 ` for :player_loop   player, ix: players {}`
 
-**Exercise**
-Here is a definition of a polymorphic struct:  
+**练习**
+这里是一个多态结构体的定义：  
 ```jai
 FixedVector :: struct($T: Type, N: int) {
   values : [N]T;
-  count : int; // number of items already stored in values
+  count : int; // 已存储在 values 中的项目数量
 }
 ```
 
-Make an instantiation of this struct for int items and N == 10.
-Write a `push` proc add a new value to this struct. Then write a `for_expansion` macro to loop over it and print out the values.
-Write a 2nd version that skips values equal to 5.
-(See *for_expansion_fixed_vector.jai*)
+为 int 类型的项目和 N == 10 创建这个结构体的一个实例。
+编写一个 `push` 过程，将新值添加到该结构体中。然后编写一个 `for_expansion` 宏来遍历它并打印出这些值。
+编写一个第二版本，跳过值等于 5 的值。
+（参见 *for_expansion_fixed_vector.jai*）
+## 26.9 使用步长迭代范围
+这也可以通过 for_expansion 宏轻松实现，如下例所示：
 
-## 26.9 Iterating over a range with a step
-This is also easily done with a for_expansion macro, as shown in the following example:
-
-See *26.40_step_iterator.jai*:
+参见 *26.40_step_iterator.jai*:
 ```jai
 #import "Basic";
 
@@ -797,22 +784,21 @@ main :: () {
     }
 }
 ```
+## 26.10 #modify 指令
+**#modify** 指令可用于在过程或结构体的头部和主体之间插入一些代码，以改变多态变量的值，或拒绝某些类型或多变量组合的多态。#modify 允许检查泛型参数类型。它是一段在每次调用该过程时在编译期执行的代码块。
 
-## 26.10 The #modify directive
-The **#modify** directive can be used to insert some code between the header and body of a procedure or struct, to change the values of the polymorph variables, or to reject the polymorph for some types or combination of variables. #modify allows to inspect generic parameter types. It is a block of code that is executed at compile-time each time a call to that procedure is resolved. 
+它按照以下步骤执行：  
+1) 多态类型（T 等）通过匹配来解析。  
+2) 然后执行 #modify 的主体。在其中，T 的值不是常量；它可以被更改为你想要的任何值。  
+3) 然后 #modify 返回一个布尔值：
+> true: 表示 $T 是一个在编译期被接受的类型：过程将使用该类型编译，或结构体被定义。  
+> false: 会生成编译期错误：过程无法编译，或结构体未被定义。
 
-It is executed following these steps:   
-1) the polymorph types (T, and so on) are resolved by matching.  
-2) then the body of the #modify is run. In there, the value of T is not constant; it can be changed to whatever you want.   
-3) then #modify returns a bool value:
-> true: this signals that $T is a type that is accepted at compile-time: the proc will compile with that type, or the struct is defined.  
-> false: it generates a compile-time error: the proc will not compile, or the struct is not defined.
+以下是一些示例：
+（部分示例来自 how_to/170_modify）
 
-Here are a number of examples:
-(Some are taken from how_to/170_modify)
-
-(1) Suppose we want to force a polymorph type to be a certain concrete type:  
-See *26.16_modify1.jai*:
+(1) 假设我们想强制一个多态类型为某个具体类型：  
+查看 *26.16_modify1.jai*:
 ```jai
 #import "Basic";
 
@@ -837,15 +823,15 @@ main :: () {
     proc1(var_s64);  // => a is 4, of type s64
 
     var_bool: bool = true;
-    // proc1(var_bool);  // (4) Error: Type mismatch. Type wanted: int; type given: bool.
+    // proc1(var_bool);  // (4) 错误：类型不匹配。所需类型：int；给出类型：bool。
     proc1(xx var_bool);  // (5) => a is 1, of type s64
 }
 ```
 
-`proc1` defined in line (1) has a generic type T. When it is called, for example in lines (2) and following, T is resolved respectively to s8, s16, u32 and s64. But before proc1's body is compiled, the body of #modify runs. In it (line (3)), we see that T is set to s64, and true is returned, so proc1 can be compiled for T == s64. When it runs, we see that the type is s64.  
-Converting these types to s64 works implicitly. But what if it does not convert, like for a bool in line (4)? We get a compile error. However, you can put an auto-cast xx on the argument to make it work (see (5)).
+在第 (1) 行定义的 `proc1` 具有一个泛型类型 T。当它被调用时，例如在第 (2) 行及之后，T 分别被解析为 s8、s16、u32 和 s64。但在 `proc1` 的主体被编译之前，会先执行 #modify 的主体。在其中（第 (3) 行），我们看到 T 被设置为 s64，并返回 true，因此 `proc1` 可以用 T == s64 编译。当它运行时，我们看到类型是 s64。  
+将这些类型转换为 s64 是隐式的。但如果无法转换，比如第 (4) 行的 bool 类型，我们会得到一个编译错误。然而，你可以在参数上放置一个自动转换 xx 使其工作（见 (5)）。
 
-(2) Here is an example with multiple generic types, showing how they can be compared and changed:
+(2) 以下是一个具有多个泛型类型的示例，展示了它们如何被比较和更改：
 ```jai
 proc2 :: (a: $A, b: $B, c: $C) 
 #modify {
@@ -855,9 +841,9 @@ proc2 :: (a: $A, b: $B, c: $C)
 { proc body }
 ```
 
-(3) The following example shows how #modify can call a procedure, that has to have this signature: take the polymorph type(s) as parameters and return a bool. It checks whether the resolved type T is an integer, enum or pointer. Only then can `proc` be completely compiled.  
+(3) 以下示例展示了 #modify 如何调用一个过程，该过程必须具有此签名：接受多态类型（s）作为参数并返回一个布尔值。它检查解析后的类型 T 是否为整数、枚举或指针。只有在这种情况下，`proc` 才能完全编译。
 
-See *26.17_modify2.jai*:
+查看 *26.17_modify2.jai*:
 ```jai
 #import "Basic";
 
@@ -881,10 +867,9 @@ main :: () {
     proc(a, 42);   
 }
 ```
+(3B) 下一个示例展示了如何要求一个多态过程（同时也是宏）接受特定类型的参数。
 
-(3B) The next example shows how to require a polymorphic procedure (which is also a macro) to take parameters of a specific type. 
-
-See *26.32_modify_require.jai*:
+参见 *26.32_modify_require.jai*:
 ```jai
 #import "Basic";
 
@@ -901,15 +886,15 @@ SomeEnum :: enum {
 
 main :: () {
     poly_proc(SomeEnum.ASD);  // (3)
-    // poly_proc(123); // (4)  Compile `Error: #modify returned false: T must be ENUM`
+    // poly_proc(123); // (4)  编译错误: #modify 返回 false: T 必须是 ENUM
 }
 ```
 
-`poly_proc` defined in line (2) calls in #modify the routine `ModifyRequire`. This is a macro, defined in line (1). The 1st parameter returned is the boolean condition, the 2nd is a message to be displayed when #modify returns false, as is the case in line (4). Line (3) passes an enum, which is ok.
+`poly_proc` 在第 (2) 行中调用 #modify 的 `ModifyRequire` 过程。这是一个宏，定义在第 (1) 行。第一个返回的参数是布尔条件，第二个是当 #modify 返回 false 时显示的消息，如第 (4) 行所示。第 (3) 行传递了一个枚举，这是可以的。
 
-(4) In this example we define a struct `Holder` with parameters that holds an array of size N of items of type T. But we don't want the size N to be smaller than 8, we can control this in the #modify:
+(4) 在这个示例中，我们定义了一个名为 `Holder` 的结构体，其参数保存了一个大小为 N 的 T 类型数组。但我们不希望 N 小于 8，可以在 #modify 中控制：
 
-See *26.18_modify3.jai*:
+参见 *26.18_modify3.jai*:
 ```jai
 #import "Basic";
 
@@ -927,9 +912,9 @@ main :: () {
 }
 ```
 
-(5) In this example we are going to add all items of numeric type arrays (see line (2) and following) with the `sum` proc, defined in line (1).
+(5) 在这个示例中，我们将添加所有数值类型数组的项，使用 `sum` 过程，定义在第 (1) 行。
 
-See *26.19_modify4.jai*:
+参见 *26.19_modify4.jai*:
 ```jai
 #import "Basic";
 
@@ -971,15 +956,15 @@ main :: () {
 }
 ```
 
-We see in line (3) that there is an overflow problem with the u8 array (285 doesn't fit into a u8).  
-The problem can be solved by we using #modify to generate a return type that is reasonably big if our input type is small, otherwise it leaves the return type the same as the input type.  
+我们在第 (3) 行看到 u8 数组存在溢出问题（285 无法放入 u8 中）。  
+这个问题可以通过使用 #modify 来解决，当输入类型较小时，生成一个合理大小的返回类型，否则保持返回类型与输入类型相同。
 
-This is done in `sum2`:    
-The return type is now R, by default returning T (line (5)), but it can be different. To examine T, we do a cast(*Type_Info) in (6). Then in (7) we get its type and see if it is an integer. If so, we do a `cast(*Type_Info_Integer)` in (8) to get more info, here the runtime_size in (9).   
-If this is smaller than 4 bytes (for example for u8 here), we set R to a 4 byte type s32 or u32 in line (10), depending on whether it is signed or not.  
-Now we get the correct result: see line (11). We needed #modify here to give R a value.
+这在 `sum2` 中实现：  
+返回类型现在是 R，默认返回 T（第 (5) 行），但也可以不同。为了检查 T，我们在 (6) 中进行了 cast(*Type_Info)。然后在 (7) 中获取其类型并查看是否为整数。如果是，则在 (8) 中进行 cast(*Type_Info_Integer) 以获取更多信息，这里查看了 runtime_size（第 (9) 行）。
+如果这个值小于4字节（例如这里的u8），我们在线(10)将R设置为一个4字节的类型s32或u32，具体取决于它是否是带符号的。  
+现在我们得到了正确的结果：见线(11)。我们需要在这里使用#modify来给R赋值。
 
-(6) Here is a #modify within which every numeric type is converted to a 64 bit type:
+(6) 这里是一个#modify，其中每个数值类型都会被转换为64位类型：
 
 ```jai
 #modify {
@@ -987,26 +972,26 @@ if T == {
     case s8;  T = s64;
     case s16; T = s64;
     case s32; T = s64;
-    case s64; // No change!
+    case s64; // 没有变化!
     
     case u8;  T = u64;
     case u16; T = u64;
     case u32; T = u64;
-    case u64; // No change!
+    case u64; // 没有变化!
     
     case float32; T = float64;
-    case float64; // No change!
+    case float64; // 没有变化!
     
     case; return false, "Unsupported argument type to multiply_add.";
     }
 return true;
 }
 ```
-Note how you can append an error message string to the return false case. It will appear like this: `Error: #modify returned false: Unsupported argument type to multiply_add.`
+请注意，你可以在返回false的情况下附加一个错误信息字符串。它会显示为：`Error: #modify returned false: Unsupported argument type to multiply_add.`
 
-(7) Here is an example where a polymorph struct is rejected based on a constraint between multiple variables:
+(7) 这是一个例子，其中多态结构体根据多个变量之间的约束被拒绝：
 
-See *26.20_modify5.jai*:
+参见*26.20_modify5.jai*:
 ```jai
 #import "Basic";
 
@@ -1017,25 +1002,22 @@ Bitmap :: struct (Width: s16, Height: s16)
 }
 
 main :: () {
-    monster: Bitmap(128, 64); // valid Bitmap
-    // gateway: Bitmap(512, 1024); // Error: #modify returned false: Width of a Bitmap must be >= Height.
+    monster: Bitmap(128, 64); // 有效的Bitmap
+    // gateway: Bitmap(512, 1024); // 错误: #modify returned false: Width of a Bitmap must be >= Height.
 }
 ```
 
-A Bitmap struct instance is only valid when Width >= Height.
+一个Bitmap结构体实例只有在Width >= Height时才是有效的。
 
-**Exercises using #modify**  
-(1) Make the call to random() work in Example 2 of _23.7_bake_constants.jai_, by specifying that T is s32 (see random_return_type.jai)  
-(2) Write a proc `square` that squares a variable of a numeric type, but rejects any other type (see square_modify.jai)  
-(3) Write a proc `struct_work` which only accepts a struct as type T when its name starts with "XYZ" (see struct_work.jai)      
-(4) We have two overloads of a proc ``submit_data`:  
+**使用#modify的练习**  
+(1) 在_23.7_bake_constants.jai_的示例2中，通过指定T为s32使调用random()有效（参见random_return_type.jai）  
+(2) 编写一个proc `square`，它对数值类型的变量进行平方运算，但拒绝任何其他类型（参见square_modify.jai）  
+(3) 编写一个proc `struct_work`，它仅在结构体T的名称以"XYZ"开头时才接受（参见struct_work.jai）      
+(4) 我们有两个proc ``submit_data`的重载：  
 submit_data :: (data: $T)   
 submit_data :: (data: [] $T)  
-However because these are polymorphic, the compiler cannot decide when you have an array argument that it must take the 2nd version.  
-You get the error (verify this):
-Error: Procedure call matches multiple possible overloads:  
-Write a #modify on the 1st version so that the compiler can  make the difference between the version of submit_data that accepts a T, and the one that accepts an [] T.
-(see choose_array_overload.jai)
-
-
-
+然而因为这些是多态的，编译器在你有数组参数时无法决定必须使用第二个版本。  
+你会得到错误（请验证）：
+错误: 过程调用匹配多个可能的重载：  
+在第一个版本上编写一个#modify，以便编译器可以区分接受T的submit_data版本和接受[] T的版本。
+（参见choose_array_overload.jai）

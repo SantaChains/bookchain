@@ -3,22 +3,22 @@ title: 29A Interacting with C
 section: 系统编程
 ---
 
-# 29 Interacting with C
-We compared Jai to C/C++ in § 1B - 1.1.2. In § 19.7, we discussed how to work with C strings from Jai, and discussed their differences.
-In this section, we will effectively let C and Jai code work together. Jai can indicate that it will use a C function, or call into C libraries through its Foreign Function Interface (FFI).
+# 29 与 C 交互
+我们曾在 § 1B - 1.1.2 中将 Jai 与 C/C++ 进行了比较。在 § 19.7 中，我们讨论了如何从 Jai 中使用 C 字符串及其差异。
+在本节中，我们将有效地让 C 代码和 Jai 代码协同工作。Jai 可以表明它将使用一个 C 函数，或通过其 Foreign Function Interface (FFI) 调用 C 库。
 
-## 29.1 Why would you call C?
-Calling C is not necessary for performance reasons, benchmarks show that Jai's performance is comparable to C (see § 1B 1.1.1). But of course a whole universe of ready-made C libraries exist, that can be used off the shelf (in game development especially libraries for graphics display, see § 33).  
-C can be useful to speed up the development of a project, so that you don't have to write everything in Jai from the start.  
-Also it can ease the migration of an existing C project to Jai: project parts can be converted to Jai incrementally, and the Jai parts can call into the remaining C modules.
+## 29.1 为什么调用 C？
+调用 C 并不是出于性能原因，基准测试表明 Jai 的性能与 C 相当（参见 § 1B 1.1.1）。但当然，存在一个完整的现成 C 库宇宙，可以开箱即用（尤其是在游戏开发中，有用于图形显示的库，参见 § 33）。
+C 可以用于加速项目的开发，这样你就无需从一开始就全部用 Jai 编写。
+此外，它还可以简化现有 C 项目向 Jai 的迁移：项目部分可以逐步转换为 Jai，而 Jai 部分可以调用剩余的 C 模块。
 
-## 29.2 How to call C? The #foreign directive
-To access a C function, use the **#foreign**  directive after the Jai declaration of the C function. After `#foreign` you must specify the name of the C-library that contains the function. The compiler will then import the C function with the specified name in the Jai code. You can also specify an alternative name for the function as shown in the lz4 examples below.
+## 29.2 如何调用 C？#foreign 指令
+要访问一个 C 函数，请在 Jai 声明的 C 函数之后使用 **#foreign** 指令。在 `#foreign` 之后，必须指定包含该函数的 C 库的名称。编译器随后将在 Jai 代码中导入具有指定名称的 C 函数。你还可以如下面 lz4 示例所示为函数指定一个替代名称。
 
-> #foreign specifies a foreign (C) procedure 
+> #foreign 指定一个外部（C）过程
 
-_Some examples:_
-These statements look for C functions with respectively as names `rand`, `clock`, `strlen`, `array_count` and `printf,  with the same signature as shown, and import them from the C standard library `libc` (on Linux).    
+_一些示例：_
+这些语句分别寻找名为 `rand`、`clock`、`strlen`、`array_count` 和 `printf` 的 C 函数，其签名与所示相同，并从 C 标准库 `libc`（在 Linux 上）导入它们。
 
 `rand :: () -> s64                            #foreign libc;`  
 `clock :: () -> s64                           #foreign libc;`  
@@ -26,38 +26,37 @@ These statements look for C functions with respectively as names `rand`, `clock`
 `array_count := (array: Any [] *) -> int      #foreign libc;`    
 `printf := (s: string, args: ..[] Any) -> int #foreign libc;`    
 
-Since these statements are used in Jai code, the signature must be in Jai syntax, using The corresponding Jai types for the original C types. The C library they come from is in these examples `libc`.  
+由于这些语句用于 Jai 代码，因此签名必须使用 Jai 语法，并使用与原始 C 类型对应的 Jai 类型。这些示例中的 C 库是 `libc`。
 
-Use the **#system_library** directive to specify as a constant an OS system file (library) for foreign functions.  
-For example, declare `libc` as: `libc :: #system_library "libc";`
+使用 **#system_library** 指令来指定一个操作系统系统文件（库）作为常量，用于外部函数。
+例如，声明 `libc` 为：`libc :: #system_library "libc";`
 
-To use the Windows version of the C run time, specify:  `crt :: #system_library "msvcrt";`  
-To use the Windows `kernel32` library, specify:          `kernel32 :: #system_library "kernel32";`  
+要使用 Windows 版本的 C 运行时，请指定：`crt :: #system_library "msvcrt";`  
+要使用 Windows 的 `kernel32` 库，请指定：`kernel32 :: #system_library "kernel32";`  
 
-Linking to the 3D rendering library for DirectX, version number 11 is done as follows:     
+链接到 DirectX 的 3D 渲染库，版本号为 11 的操作如下：     
 `d3d11 :: #system_library "d3d11";`
+## 29.3 映射动态库
+动态库（.dll 或 .so 文件）中的函数也需要指定两个指令。
 
-## 29.3 Mapping a dynamic library
-Functions from a dynamic library (.dll or .so file) also need two directives to be specified.
-
-The **#library** directive specifies a file (library) for foreign functions written in C, Jai or another language.  
-For example, if you want to use the `lz4` fast-compression C library in your Jai code, you specify it as:  
+**#library** 指令指定一个文件（库）用于用 C、Jai 或其他语言编写的外部函数。  
+例如，如果你想在 Jai 代码中使用 `lz4` 快速压缩 C 库，你可以这样指定：  
 `lz4 :: #library "liblz4";`
 
-The path to the foreign library is best expressed as relative to the program file, for example:  
+外部库的路径最好相对于程序文件表达，例如：  
 `FMOD :: #library "../../lib/fmod";`  
 
-> Inside the "" you can write the full path to the library
-> The .dll (or .so) file must be copied next to the Jai .exe 
+> 在 "" 中你可以写入库的完整路径  
+> .dll（或 .so）文件必须复制到 Jai .exe 旁边 
 
-Then you declare the functions (their signatures) from that library you want to use, for example:
+然后你声明从该库中你想要使用的函数（它们的签名），例如：
 ```
 LZ4_compressBound :: (inputSize: s32) -> s32    #foreign lz4;
 LZ4_compress_fast :: (source: *u8, dest: *u8, sourceSize: s32, maxDestSize: s32, acceleration: s32)  
  -> s32  #foreign lz4;
 LZ4_sizeofState :: () -> s32    #foreign lz4;
 ```
-You can also give them another name to use in Jai code like this:
+你也可以给它们在 Jai 代码中使用的新名称，如下所示：
 ```
 compress_bound :: (inputSize: s32) -> s32 #foreign lz4 "LZ4_compressBound";
 compress_fast :: (source: *u8, dest: *u8, sourceSize: s32, maxDestSize: s32, acceleration: s32)  
@@ -65,36 +64,35 @@ compress_fast :: (source: *u8, dest: *u8, sourceSize: s32, maxDestSize: s32, acc
 size_of_state :: () -> s32 #foreign lz4 "LZ4_sizeofState";
 ```
 
-For an example of how to build a dynamic library from Jai source code and call it from another Jai file, see § 30.13.
+有关如何从 Jai 源代码构建动态库并在另一个 Jai 文件中调用它的示例，请参见 § 30.13。
 
-## 29.4 Converting a C header (.h) file
-Jai doesn't use header files, but C header files contain the signatures for the C functions. The following info can be helpful in converting such code:  
+## 29.4 转换 C 头文件（.h）文件
+Jai 不使用头文件，但 C 头文件包含 C 函数的签名。以下信息在转换此类代码时可能有所帮助：  
 
-The conversion steps are:  
-- put in the `::`
-- move the return type to the end 
-- add the `#foreign` library declaration
-- swap the parameter types and names. 
+转换步骤如下：  
+- 放入 `::`  
+- 将返回类型移到最后  
+- 添加 `#foreign` 库声明  
+- 交换参数类型和名称。 
 
-Pay attention to the following points:  
-- a C pointer to char becomes a `*u8`
-- remove extraneous prefixes (i.e. const before parameters, macros, and so on)
-- C references become pointers (i.e. & becomes `*`)
-- almost always specify a 32-bit size for an enum, for example:  
-   `IL_Result :: enum s32`, or `D3DCOMPILE_FLAGS :: enum_flags u32`.
-- the size of int and float may be hard to determine; if you can't work it out from the code, comments or documentation then go for 32-bit versions; if your data comes out mangled you try a different-size type.
-- rename any C parameter/variable which happens to coincide with a Jai keyword: for example: context -> ctx.
-- when the code compiles and runs, check the data that's being passed back and forth from the library: incorrect values will likely indicate incorrectly sized struct members, variables, constants, or parameters.
-
-## 29.5 Examples on Linux 
-See *29.1_call_c_linux.jai*:
+请注意以下几点：  
+- C 中的 char 指针变为 `*u8`  
+- 删除多余的前缀（即参数前的 const、宏等）  
+- C 引用变为指针（即 & 变为 `*`）  
+- 几乎总是为枚举指定 32 位大小，例如：  
+   `IL_Result :: enum s32`，或 `D3DCOMPILE_FLAGS :: enum_flags u32`。  
+- int 和 float 的大小可能难以确定；如果你无法从代码、注释或文档中推断出来，就使用 32 位版本；如果数据出现错误，尝试使用不同大小的类型。  
+- 重命名任何与 Jai 关键字相同的 C 参数/变量：例如：context -> ctx。  
+- 当代码编译并运行时，检查传递给库的数据：错误的值很可能表明结构体成员、变量、常量或参数的大小不正确。
+## 29.5 Linux 示例 
+参见 *29.1_call_c_linux.jai*:
 ```jai
-// This program only works on Linux!
+// 该程序仅在 Linux 上运行！
 #import "Basic";
 
 libc :: #system_library "libc";                 // (1)
 
-// C-functions:                                 // (2)
+// C 函数:                                 // (2)
 rand :: () -> s64                                #foreign libc;
 clock :: () -> s64                               #foreign libc;
 strlen :: (s: string) -> int                     #foreign libc;
@@ -106,20 +104,20 @@ main :: () {
 }
 ```
 
-In line (1) we declare the Linux C standard library `libc`, lines (2) and following declare some C functions from that library. In lines (3) and following, we call some of these C functions from Jai.
+在行 (1) 中我们声明了 Linux C 标准库 `libc`，行 (2) 及其后的内容声明了该库中的某些 C 函数。在行 (3) 及其后的内容中，我们从 Jai 调用了这些 C 函数中的部分。
 
-## 29.6 Examples on Windows 
-### 29.6.1 Calling system library functions
-See *29.2_call_c_windows.jai*:
+## 29.6 Windows 示例 
+### 29.6.1 调用系统库函数
+参见 *29.2_call_c_windows.jai*:
 ```jai
-// This program only works on Windows!
+// 该程序仅在 Windows 上运行！
 #import "Basic";
 
-// C library:
+// C 库:
 crt      :: #system_library "msvcrt";            // (1)
 kernel32 :: #system_library "kernel32";
 
-// C-functions:                                  // (2)
+// C 函数:                                  // (2)
 rand :: () -> s64              #foreign crt;
 clock :: () -> s64             #foreign crt;
 strlen :: (s: string) -> int   #foreign crt;
@@ -135,14 +133,13 @@ main :: () {
 }
 ```
 
-In line (1) we declare the Windows C standard library `crt`, lines (2) and following declare some C functions from that library. In lines (3) and following, we call some of these C functions from Jai. The length of str is 1, because C only sees a pointer to the first byte.
+在行 (1) 中我们声明了 Windows C 标准库 `crt`，行 (2) 及其后的内容声明了该库中的某些 C 函数。在行 (3) 及其后的内容中，我们从 Jai 调用了这些 C 函数中的部分。str 的长度为 1，因为 C 只看到指向第一个字节的指针。
+### 29.6.2 调用用户定义的库函数
+（此示例的源代码位于 _examples/29/mylib_，显示在 Windows 上，但步骤在 Linux 上相同。）
 
-### 29.6.2 Calling user-defined library functions
-(The source code for this example is in _examples/29/mylib_, it is shown on Windows, but the steps are the same on Linux.)
-
-**STEPS**  
-_1) Write your C source code_   
-Suppose we have some useful C functions (here they are not especially useful but deliberately kept simple) gathered in a file called *my.c*:
+**步骤**  
+_1) 编写你的 C 源代码_   
+假设我们有一些有用的 C 函数（此处它们并不特别有用，但故意保持简单）存放在名为 *my.c* 的文件中：
 
 ```jai
 int add_int(int a, int b) {                 // (1)
@@ -154,11 +151,11 @@ double add_double(double a, double b) {     // (2)
 }
 ```
 
-We want to call these functions from within Jai code.
+我们希望在 Jai 代码中调用这些函数。
 
-_2) Write your Jai source code_  
+_2) 编写你的 Jai 源代码_  
 
-See *29.5_callc.jai*:
+参见 *29.5_callc.jai*:
 ```jai
 #import "Basic";
 
@@ -172,56 +169,53 @@ main :: () {
 }
 ```
 
-In lines (3A-B), we have translated the C headers of the functions in Jai, and we say that they are defined in a #foreign library called `my`. In line (4), we
-tell Jai that the real library name is `libmy`. Then we can call these C functions as in lines (5A-B).
+在行 (3A-B) 中，我们把 C 函数的头文件转换为 Jai，并说明它们定义在一个名为 `my` 的 #foreign 库中。在行 (4) 中，我们告诉 Jai 实际的库名为 `libmy`。然后我们就可以像行 (5A-B) 中那样调用这些 C 函数。
 
-At this stage, this of course doesn't work. Compiling this program with `jai 29.5_callc.jai` gives:  
-`Error: D:/Jai/The_Way_to_Jai/examples/29/mylib/libmy.dll: Dynamic library load failed. Error code 126, message: The specified module could not be found, on line (4).`    
-We see that Jai looks for a dynamic library file _libmy.dll_ , which doesn't exist yet!
+此时当然还不能运行。使用 `jai 29.5_callc.jai` 编译这个程序会得到：  
+`Error: D:/Jai/The_Way_to_Jai/examples/29/mylib/libmy.dll: 动态库加载失败。错误代码 126，信息：找不到指定的模块，行 (4)。`  
+我们看到 Jai 正在寻找一个动态库文件 _libmy.dll_，但该文件还不存在！
 
-_3) Compile your C source code_  
-Run the following command in a terminal window (we use [gcc](https://winlibs.com/) here):  
+_3) 编译你的 C 源代码_  
+在终端窗口运行以下命令（我们使用 [gcc](https://winlibs.com/)）：  
 `gcc -c my.c`  
-This creates an object file `my.o`, containing machine code.
+这会创建一个对象文件 `my.o`，包含机器码。
 
-_4) Make a C dynamic library (.dll or .so)_  
-This is done with the -shared option, setting the output file with -o to `libmy.dll`:  
+_4) 创建 C 动态库 (.dll 或 .so)_  
+使用 -shared 选项，并使用 -o 设置输出文件为 `libmy.dll`：  
 `gcc -shared -o libmy.dll my.c`
-This creates a dynamic library `libmy.dll` (size: 89.650 bytes)
+这会创建一个动态库 `libmy.dll`（大小：89.650 字节）
 
-If we now compile our Jai program, we don't get a compiler error anymore.  
-But we do get a linker error:  
-`Running linker: ... D:/Jai/The_Way_to_Jai/examples/29/mylib/libmy.lib ...
-LINK : fatal error LNK1181: cannot open input file 'D:\Jai\The_Way_to_Jai\examples\29\mylib\libmy.lib'`
+如果我们现在编译我们的 Jai 程序，就不会再出现编译错误了。  
+但会出现链接错误：  
+`运行链接器: ... D:/Jai/The_Way_to_Jai/examples/29/mylib/libmy.lib ...
+LINK : fatal error LNK1181: 无法打开输入文件 'D:\Jai\The_Way_to_Jai\examples\29\mylib\libmy.lib'`
 
-It seems the linker needs an import library `libmy.lib`, indeed we cut out mentioning this filename in the giant linker command between ...
+看起来链接器需要一个导入库 `libmy.lib`，确实我们在巨大的链接命令中省略了这个文件名...
 
-_5) Make a C import library (.lib)_  
-This can be done with the `ar` tool from the gcc toolchain and we need the result from step 3 here. Issue the command:  
+_5) 创建 C 导入库 (.lib)_  
+这可以通过 gcc 工具链中的 `ar` 工具完成，我们需要使用步骤 3 的结果。执行命令：  
 `ar rcs libmy.lib my.o`  
-This creates an import library `libmy.lib` (size: 976 bytes)
+这会创建一个导入库 `libmy.lib`（大小：976 字节）
 
-A dll on Windows needs an import library (a .lib) to link it in. This import library contains only the things used during linking; it’s a smaller file because it does not contain actual code. The normal static library (also .lib) containing the full library code is much bigger and is not needed for linking. 
+Windows 上的 dll 需要一个导入库（.lib）来进行链接。这个导入库只包含链接时使用的内容；它是一个更小的文件，因为它不包含实际的代码。包含完整库代码的普通静态库（也是 .lib）要大得多，链接时并不需要它。
+6) 编译第2步的 Jai 代码  
+运行命令：`jai 29.5_callc.jai`  
+编译和链接现在工作正常。生成了一个可执行文件（此处为 `29.exe`）。
 
-_6) Compile the Jai code from step 2_  
-Run the command: `jai 29.5_callc.jai`  
-Compiling and linking works perfect now. An executable (here `29.exe`) is produced.
-
-_7) Run the executable from the preceding step_  
-Type `29` in a terminal. This displays:
+7) 运行前一步生成的可执行文件  
+在终端中输入 `29`。这会显示：
 ```
 11
 121.8
 ```
-Splendid!
+非常棒！
+## 29.7 回调与 #c_call 指令  
+**#c_call** 指令用于指示一个过程遵循 C ABI 规范：它使该过程使用 C 调用约定。它用于与用 C 语言编写的库进行交互。
 
-## 29.7 Callbacks and the #c_call directive 
-The **#c_call** directive is used to indicate that a procedure follows C ABI conventions: it makes the procedure use the C calling convention. It is used for interacting with libraries written in C.
+**#type** 指令让我们可以指定回调的预期参数，而不仅仅是使用 *void。  
+`IL_Logger_Callback` 是一个具有这两个指令的回调函数示例。
 
-The **#type** directive lets us specify the expected parameters of the callback, rather than just using a *void.
-`IL_Logger_Callback` is an example of a callback-function which has both directives.
-
-See *29.3_c_call.jai*:
+参见 *29.3_c_call.jai*:
 ```jai
 #import "Basic";
 
@@ -231,8 +225,7 @@ IL_Logger_Callback :: #type(level: IL_LoggingLevel, text: *u8, ctx: *void) -> vo
 logger_callback :: (level: IL_LoggingLevel, text: *u8, ctx: *void) #c_call {  // (2)
     new_context: Context;  
     // print("I am in logger callback"); // (2B)
-    // => Error: Cannot call into a native procedure, 
-    // from a #c_call procedure, without using push_context.
+    // => 错误: 不能在 #c_call 过程中调用原生过程，除非使用 push_context。
 
     push_context new_context {
         log("%", to_string(text));
@@ -247,18 +240,17 @@ main :: () {
 }
 ```
 
-In line (1) we declare a proc called `IL_Logger_Callback` as having the signature type that follows and as following the #c_call conventions. If it doesn't return anything, `void` needs to be specified.
-This is the Jai version of this C signature from a header file:
+在行 (1) 中，我们声明一个名为 `IL_Logger_Callback` 的过程，其类型签名遵循并遵循 #c_call 规范。如果它不返回任何值，必须指定 `void`。  
+这是 Jai 对来自头文件的 C 签名的实现：
 `typedef void(*IL_Logger_Callback)(IL_LoggingLevel level, const char* text, void* context);`
 
-Then we define a concrete proc `logger_callback` which has the exact same type as `IL_Logger_Callback`. This proc creates a temporary new Context called `new_context`, and calls the proc `log` in this context to log a string `text`. This is of type `*u8`, so it could be a C string.     
-When we write an actual callback procedure to use with our definition, we need to push a new context inside it. In line (2B) we see that `print` cannot be called inside a #c_call routine, but it can be called inside the `push_context` section.  
-(See https://jai.community/docs?topic=137 for a more thorough discussion of this case.)
+然后我们定义一个具体的过程 `logger_callback`，其类型与 `IL_Logger_Callback` 完全相同。该过程创建了一个名为 `new_context` 的临时新 Context，并在此上下文中调用 `log` 过程来记录字符串 `text`。此类型为 `*u8`，因此它可能是一个 C 字符串。  
+当我们编写一个实际的回调过程以与我们的定义一起使用时，我们需要在其中推送一个新的上下文。在行 (2B) 中，我们看到在 #c_call 过程中不能调用 `print`，但在 `push_context` 部分可以调用。  
+（参见 https://jai.community/docs?topic=137 以更深入地讨论此情况。）
+## 29.8 获取计算机名称：使用 #if、OS 和 C 交互
+（示例改编自 */how_to/095_static_if.jai*）
 
-## 29.8 Getting the computer name: using #if, OS and C interaction
-(Example adapted from */how_to/095_static_if.jai*)
-
-See *29.4_get_computer_name.jai*:
+查看 *29.4_get_computer_name.jai*:
 ```jai
 #import "Basic";
 
@@ -299,7 +291,7 @@ alloc_string :: (data: *u8, bytes_excluding_zero: s64) -> string {
         return alloc_string(buffer.data, c_style_strlen(buffer.data));
     }
 } else {
-    // Fall back to some other default processing
+    // 回退到其他默认处理
     get_computer_name :: () -> string {
         return copy_string("unknown");
     }
@@ -310,22 +302,21 @@ main :: () {
     name := get_computer_name();                // (3)
     defer free(name);   
     print("The computer name is: '%'\n", name); // (4)
-    // On Windows:
+    // 在 Windows 上：
     // => OS is Windows
     // => The computer name is: 'DESKTOP-KN14QQK'
-    // On Ubuntu 21:
+    // 在 Ubuntu 21 上：
     // OS is Linux
     // => The computer name is: 'ivo-B460MDS3H'
 }
 ```
 
-Because the way to get to that info is OS dependent, we need to write (at least) two different `get_computer_name` procs. This is easily managed with #if (see lines (1) and (2)). We also need a platform independent routine to allocate a string; `alloc_string`.  
-In Windows, we use the `GetComputerNameA` proc from the kernel32 system-library   (1B).   
-In Linux, we use the `gethostname` proc from the libc system-library (2B).
+由于获取该信息的方式依赖于操作系统，我们需要编写（至少）两个不同的 `get_computer_name` 函数。这可以通过 #if 轻松管理（参见行 (1) 和 (2))。我们还需要一个平台无关的字符串分配函数；`alloc_string`。  
+在 Windows 上，我们使用来自 kernel32 系统库的 `GetComputerNameA` 函数 (1B)。  
+在 Linux 上，我们使用来自 libc 系统库的 `gethostname` 函数 (2B)。
 
-Due to the #if, only the code specified for the current OS will be compiled: ine line (3), the OS-specific version of `get_computer_name` is called. In line (4), we see the different computer names that happen to be the names of my Windows- and Ubuntu machines.
-
-## 29.9 The Bindings_Generator module
-When you want to use a C/C++ library in your Jai project, getting Jai to work with it implies writing Jai signatures for all definitions in C++ .h header files. This is often an immense and painstaking work if you need to do this manually.  
-Luckily, the standard distribution comes with a *Bindings_Generator* module, which automates this work by generating Jai wrappers (FFI bindings) from the C/C++ source files. This might perhaps not generate all you need. Considering most languages don’t even have a bindings generator, you'll be quite happy to use it.       
-To understand how this works, we first must learn how a build file is made (see § 30). Then we will apply this for a simple for a simple example Cpp library in § 30B - 30.16.
+由于 #if 的作用，只有当前操作系统指定的代码会被编译：在行 (3)，调用了操作系统特定的 `get_computer_name` 函数。在行 (4)，我们看到了不同计算机名称，恰好是我的 Windows 和 Ubuntu 机器的名称。
+## 29.9 Bindings_Generator 模块  
+当你希望在 Jai 项目中使用 C/C++ 库时，让 Jai 与之配合工作意味着为 C++ .h 头文件中的所有定义编写 Jai 签名。如果你需要手动完成这项工作，这通常是一项巨大且繁琐的任务。  
+幸运的是，标准发行版附带了一个 *Bindings_Generator* 模块，它通过从 C/C++ 源文件生成 Jai 包装器（FFI 绑定）来自动化这项工作。这或许无法生成你所需的所有内容。考虑到大多数语言甚至都没有绑定生成器，使用它会让你感到相当满意。  
+为了理解它是如何工作的，我们首先必须了解如何创建构建文件（参见 § 30）。然后我们将在 § 30B - 30.16 中以一个简单的 Cpp 库为例应用这一过程。

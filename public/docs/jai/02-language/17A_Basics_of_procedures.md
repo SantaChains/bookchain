@@ -3,16 +3,15 @@ title: 17A Basics of procedures
 section: 语言基础
 ---
 
-# Chapter 17 - Basics of procedures
+# 第17章 - 过程基础
 
-Until now we've only used the `main :: ()` proc in our own code, but we already used a lot of procedures from the standard modules library. In this section, we'll start defining our own procedures and explore all functionality to do so.
-We know that we can create local code blocks (see § 7.1.2), and that we can repeat a code block within a for loop. But it is also very useful to be able to call a code block by name, which is exactly what a **procedure** or **proc** (more often called **functions** in other languages) is.   
-Another definition could be: a proc is a callable set of statements that together perform a task, with optional parameters and return value(s).
+到目前为止，我们只在自己的代码中使用了 `main :: ()` 过程，但我们已经使用了标准模块库中的许多过程。在本节中，我们将开始定义我们自己的过程，并探索所有相关功能。
+我们知道可以创建局部代码块（参见 § 7.1.2），并且可以在 for 循环中重复代码块。但能够通过名称调用代码块也是非常有用的，这正是 **过程** 或 **proc**（在其他语言中更常称为 **函数**）的作用。
+另一个定义可能是：过程是一组可调用的语句，它们一起执行一项任务，可选地带有参数和返回值。
+## 17.1 声明和调用一个 proc
+一个被多次调用的代码块是封装在 proc 中的良好候选。这可以减少代码重复并增强代码可读性。
 
-## 17.1 Declaring and calling a proc
-A block of code that is called several times is a good candidate to be wrapped up inside a proc. This reduces code duplication and can enhance code readability.
-
-See *17.1_proc_definitions.jai*:
+参见 *17.1_proc_definitions.jai*:
 
 ```jai
 #import "Basic";
@@ -27,20 +26,20 @@ sum :: (x: int, y: int, z: int) -> int  {                 // (3)
 lam :: (a, b) => a + b;   //  (9)
 
 main :: () {
-    // calling the proc
+    // 调用 proc
     print("Sum: %\n", sum(1, 2, 3));  // => Sum: 6 
     // sum(1.0, 3.14, 5);                // (4)
     c := 3.0;
     a := square(c);   
     print("a is %\n", a); // => a is 9
 
-    a2 := square(x = c);    // (5) using a named argument
+    a2 := square(x = c);    // (5) 使用命名参数
     print("a2 is %\n", a2); // => a2 is 9
     
     print("b is %\n", mult(a, a2)); // (6) => 81
     print("% \n", lam(1, 2)); // => 3
 
-    // The address in memory of the 'sum' proc is:
+    // 'sum' proc 在内存中的地址是:
     print("%\n", sum); // (7) => procedure 0x7ff7_a9c3_e1b0
     print("0x%\n", cast(*void) sum);  // => 0x7ff7_a9c3_e1b0
     print("Its type is: %\n", type_of(sum));  // (8)
@@ -54,90 +53,88 @@ main :: () {
 
 ```
 
-In lines (1) - (3) we define three proc's in global scope: square, mult and sum. These are one-liners, so you could write them as such. The procs need not be defined before `main`; the order doesn't matter.
+在行 (1) - (3) 中，我们定义了三个在全局作用域中的 proc：square、mult 和 sum。这些是单行代码，因此可以这样写。proc 不需要在 `main` 之前定义，顺序无关紧要。
    
-But a proc call causes a change in the execution flow, so it's inherently slower. Unless for documentation/readability reasons, you should only use a proc for multiple lines. As often, Jai offers a solution for this redirection problem with the keyword **inline** (see § 17.7).
+但是，proc 调用会导致执行流程的变化，因此本质上更慢。除非出于文档/可读性原因，否则应仅在多行代码时使用 proc。如往常一样，Jai 提供了关键字 **inline** 来解决这个问题（见 § 17.7）。
 
-We see that the declaration of a procedure looks like this:
+我们看到 proc 的声明看起来像这样：
 
 ```jai
 proc_name :: (arg1: type1, arg2: type2) -> return_type {
-    // proc body code
+    // proc 体代码
     return …;
 }
 ```
 
-Line (9) also shows a typical functional language syntax for one-line procs or **lambdas**:  `lam :: (a, b) => a + b;` (note that types are absent here).  
-Proc names are written the same way as variable names. They are followed by a **::**, which indicates they are constants.  
-A proc can use global variables and also receive data from where it is called through its _argument_ list (arg1: type1, arg2: type2). Each argument has to be given a type separately.
-There can be no arguments like with main :: (), or one or more arguments.
+行 (9) 也展示了典型函数式语言语法用于单行 proc 或 **lambda**：`lam :: (a, b) => a + b;`（注意此处没有类型）。  
+proc 名的写法与变量名相同。它们后面跟着一个 **::**，表示它们是常量。  
+proc 可以使用全局变量，也可以通过其 _参数_ 列表（arg1: type1, arg2: type2）从调用处接收数据。每个参数都需要单独指定类型。
+参数可以没有，如 main :: ()，或者一个或多个参数。
 
-A proc can change global variables. It can also return values. This is indicated by `->` followed by the type(s) of the value(s) it returns. 
-Inside the body, the data is returned by using the keyword **return**, like `return variable(s)`.
-If a proc doesn't return anything (like main :: ()), it returns void. Then you can leave -> out, or you could write `-> void` if you wanted to.  
-There can be no return values (returns void, like main), or one or several.  
-Procs do not return tuple object values as in Rust or Go, but rather return the values in registers.
+proc 可以改变全局变量。它也可以返回值。这通过 `->` 后跟返回值的类型来表示。
+在体内，使用关键字 **return** 返回数据，如 `return variable(s)`。
+如果 proc 不返回任何值（如 main :: ()），则返回 void。此时可以省略 ->，或者如果你想写成 `-> void` 也可以。  
+返回值可以没有（返回 void，如 main），或者一个或多个。
+过程不像 Rust 或 Go 那样返回元组对象值，而是将值返回到寄存器中。
+### 17.1.1 通过 return 退出 proc
+`return` 会跳出所有作用域到调用该 proc 的位置，因此此后的语句不会被执行。
+`return` 可以将一个或多个值返回给调用位置，但它也可以单独使用，表示 proc 的结束。
 
-### 17.1.1 Exiting from a proc with return
-`return` breaks out of all scopes to the call site of the proc, so statements after this won’t be executed.
-`return` can pass back one or more values to the calling site, but it can also stand on its own to mean just the end of the proc. 
+接着，用 { } 包裹的是 proc 的主体。
 
-Then, enclosed in { } comes the proc's body.
+该 proc 被调用为 `proc_name(par1, par2)`；
+此处 par1 和 par2 是按顺序替换到参数 arg1 和 arg2 的参数，它们必须是所指定的类型 type1 和 type2，否则会出现错误，例如：
+_Error: 数值类型不匹配。所需类型：int；给出类型：float32._ （参见第 (4) 行，自行编译以查看消息有多清晰：指出调用中参数的位置和参数列表中参数出错的位置）。  
+参数和参数的数量必须相同，除非有默认参数，参见 § 17.4。
 
-The proc is called as  	 `proc_name(par1, par2)`;
-Here par1 and par2 are the parameters that are substituted in order into the arguments arg1 and arg2, they have to be of the indicated type type1 and type2, otherwise you get an error such as:
-_Error: Number mismatch. Type wanted: int; type given: float32._ (see line (4), compile this for yourself and see how clear the message is: indicating the parameter in the call and the argument in the args list where it went wrong).  
-The number of parameters and arguments must be the same, except when there are default arguments, see § 17.4.
+如我们在第 (5) 行所见，总是可以通过参数名传递参数值：`square(x = c)`。
+这使得可以以不同于声明的顺序调用参数，同时也提供了更清晰的风格。
+第 (6) 行显示参数可以是另一个 proc 调用。
 
-As we see in line (5), it is always possible to pass the parameter value through its argument name: `square(x = c)`.  
-This enables to call the arguments in a different order than declared, but also a more-documented style.    
-Line (6) shows that a parameter can just be another proc call.
-
-### 17.1.2 Getting the type and address of a proc
-Line (7) shows that a proc is an address (often called a **function pointer**), it points to where the code starts in memory. § 22.4 and 22.6 show examples where this function pointer is used as a parameter to another procedure.  
-Line (8) tells us the **type** of the `sum` proc:
+### 17.1.2 获取 proc 的类型和地址
+第 (7) 行显示 proc 是一个地址（通常称为 **函数指针**），它指向内存中代码的起始位置。 § 22.4 和 22.6 展示了该函数指针作为另一个过程的参数使用的例子。
+第 (8) 行告诉我们 `sum` proc 的 **类型**：
 `procedure (s64, s64, s64) -> s64`
-So the **header** or **signature** of a proc (its arguments and return-values list) is its type.
-In line (10) we declare a proc variable `p_ptr` with the same signature as sum, and we assign sum to it. (10B) shows that this also works with type inference. This allows us to call `sum` with this new name (line (11)).
+因此，proc 的 **头** 或 **签名**（其参数和返回值列表）是其类型。
+在第 (10) 行中，我们声明了一个与 sum 具有相同签名的 proc 变量 `p_ptr`，并将 sum 赋值给它。 (10B) 显示这也可以使用类型推断。这允许我们使用这个新名称调用 `sum`（第 (11) 行）。
 
-**Exercises**  
-(1) Write a proc with no arguments that prints "Hello, world!"   (see display.jai). Make the proc run at compile time.  
-(2)	Write a proc that prints a new line (see newline.jai).  
-(3) Rewrite ex 15.2_squares.jai from § 15 using a proc square  (see proc_square.jai) and test it.  
-(4) Write a proc that tests whether a character is a digit (see is_digit.jai)  
-(5) Jai has its own assert built-in, but let us write our own assert proc that takes a condition and does nothing if this is true, else it prints an error message “ASSERTION FAILED” (see assert.jai).   
+**练习**  
+(1) 编写一个没有参数的 proc，打印 "Hello, world!"  （参见 display.jai）。使该 proc 在编译期执行。  
+(2) 编写一个打印新行的 proc （参见 newline.jai）。  
+(3) 用 proc square 重写 § 15 中的 ex 15.2_squares.jai （参见 proc_square.jai）并测试它。  
+(4) 编写一个 proc，测试一个字符是否为数字 （参见 is_digit.jai）  
+(5) Jai 有自己的 assert 内置函数，但让我们编写一个自己的 assert proc，它接受一个条件，如果条件为真则什么也不做，否则打印错误信息 “ASSERTION FAILED” （参见 assert.jai）。
+## 17.2 局部过程
+在 main 的同一顶层定义的过程称为全局过程。它们可以被 main 调用，也可以互相调用。例如下面代码中的 `proc` 和 `proc2`：
 
-## 17.2 Local procs
-Procedures defined at the same top-level as main are called global procs. They can be called by main and can also call each other. Examples are `proc` and `proc2` in the following code:
-
-See *17.2_local_procs.jai*:
+查看 *17.2_local_procs.jai*:
 
 ```jai
 #import "Basic";
 
 main :: () {
-    // calling a global proc:
+    // 调用一个全局过程:
     proc();
     proc2(); 
 
-    // local procs:
+    // 局部过程:
     add :: (x: int, y: int) -> int { return x + y; };   // (1)
 
     display :: (arg1: string, arg2: string) {           // (2)
         print("arg1 is % and arg2 is %\n", arg1, arg2); 
     }
 
-    // calling the procs:
+    // 调用这些过程:
     print("%\n", add(1, 2));        // (3) => 3
     display("Jonathan", "Blow");    // (4) => arg1 is Jonathan and arg2 is Blow
 }
 
-// global proc:
+// 全局过程:
 proc :: () {
     inner_proc :: () {
             print("This is an inner proc\n"); // => This is an inner proc
-            //  Error: Attempt to use a variable from an outer stack frame. (Closures are not supported.)
-            // x = 42; // (5) this does not work! cannot access variable of inner_proc scope!
+            //  错误: 尝试使用外层栈帧中的变量。(不支持闭包)
+            // x = 42; // (5) 这行不工作! 无法访问 inner_proc 作用域中的变量!
     }
 
     x := 1;
@@ -147,7 +144,7 @@ proc :: () {
 
 proc2 :: () {
     print("Jonathan Blow\n");  // => Jonathan Blow
-    // display("Jonathan", "Blow"); // (6) => Error: Undeclared identifier 'display'.
+    // display("Jonathan", "Blow"); // (6) => 错误: 未声明的标识符 'display'.
 }
 
 /*
@@ -159,17 +156,16 @@ arg1 is Jonathan and arg2 is Blow
 */
 ```
 
-Any proc, in particular main, can contain _local_ procs (also called _inner_ or _nested_ procs), like add and display in lines (1) and (2). They can be called from within the enclosing proc, as lines (3)-(4) show. The same goes for `inner_proc` inside procedure `proc`.  
-Here are some limitation:   
-* an inner proc cannot access outer variables! If we uncomment line (5), we get the:  **Error: Attempt to use a variable from an outer stack frame. (Closures are not supported.)**  
-* also a procedure doesn't even see the inner procs defined inside other procs (see line (6)).
-* `inner_proc` must be defined before it is called, you cannot forward-reference constant declarations inside procedure bodies.
-> A local proc is only known in the procedure where it is defined, it lives inside the scope of that proc. If you call it from outside its scope (like in proc2) you get the error: Error: Undeclared identifier
-### What is the purpose and advantage of local procs?
-Using local procs for things like helper functions promotes code hygiene: there are less global procs to worry about. Only make procs global when they are really used in several places.
-
-## 17.3 Difference between passing a copy and passing a pointer
-See *17.3_passing.jai*:
+任何过程，特别是 main，都可以包含 _局部_ 过程（也称为 _内部_ 或 _嵌套_ 过程），如 (1) 和 (2) 行中的 add 和 display。它们可以在包含过程内部被调用，如 (3)-(4) 行所示。`proc` 过程内部的 `inner_proc` 也是如此。  
+以下是一些限制：   
+* 内部过程不能访问外层变量！如果我们取消注释 (5) 行，会得到错误：**错误: 尝试使用外层栈帧中的变量。(不支持闭包)**  
+* 此外，一个过程甚至看不到其他过程内部定义的内部过程（参见 (6) 行）。  
+* `inner_proc` 必须在调用前定义，你不能在过程体内对常量声明进行前向引用。  
+> 一个局部过程只在定义它的过程中已知，它存在于该过程的作用域内。如果你从其作用域之外调用它（如在 proc2 中），会得到错误：错误: 未声明的标识符  
+### 局部过程的用途和优势是什么？
+使用局部过程来实现类似帮助函数的功能有助于代码整洁：需要关注的全局过程更少。只有在多个地方真正使用时才将过程设为全局。
+## 17.3 传递副本与传递指针的区别
+见 *17.3_passing.jai*:
 
 ```jai
 #import "Basic";
@@ -202,19 +198,18 @@ main :: () {
 }
 ```
 
-Passing a copy (by value) of the variable n in (1) only changes the local variable m, which is a copy of n. The initial variable n is not changed when its copy changes in the proc.   
-Passing a pointer to n in (2) allows the proc `passing_pointer` to change the value pointed to by dereferencing the pointer (m also has the address of n, as does *n). In lines (3) and following, we see the same mechanism applied to a struct variable.
+在(1)中传递变量n的副本（按值传递）只会改变局部变量m，它是一个n的副本。当副本改变时，初始变量n不会被改变。  
+在(2)中传递n的指针允许过程`passing_pointer`通过解引用指针来改变所指向的值（m也拥有n的地址，*n也是如此）。在(3)及后续行中，我们看到了同样的机制应用于结构体变量。
 
-> To change a variable inside a proc, you need to pass a pointer to that variable as parameter to the proc.
+> 要在过程中修改变量，你需要将该变量的指针作为参数传递给该过程。
 
-**What happens if you don't pass by pointer explicitly?**  
-Arguments of size <= 8 bytes (basic types such as s64, u8, Type, any pointer, or any enum) are always passed by value (copy).  
-Bigger sized values which is any type > 8 bytes, including Any, string, struct, and so on, are most probably passed by reference (pointer), but anyhow they cannot be changed. To change their data, make a local copy and change that.
-(We say 'probably', because it is up to the compiler to decide pass by value or pass by reference, for better optimization.) 
-To ensure you get a pointer for some reason (for example to modify the contents of the struct) you can explicitly pass a pointer.
-
-## 17.4 Default values for arguments
-See *17.4_default_args.jai*:
+**如果你没有显式地传递指针会发生什么？**  
+大小不超过8字节的参数（如s64、u8、Type、任何指针或任何枚举等基本类型）总是按值传递（副本）。  
+更大的值，即任何大于8字节的类型（包括Any、字符串、结构体等），很可能按引用传递（指针），但无论如何它们都不能被修改。要修改它们的数据，可以创建一个局部副本并修改该副本。  
+（我们说“很可能”，因为是否按值传递或按引用传递取决于编译器，以实现更好的优化。）  
+如果你想确保获得一个指针（例如为了修改结构体的内容），可以显式地传递一个指针。
+## 17.4 参数的默认值
+见 *17.4_default_args.jai*:
 
 ```jai
 #import "Basic";
@@ -238,39 +233,37 @@ main :: () {
 }
 ```
 
-This is simply done by assigning a value to one or more of the arguments of a procedure in the argument list itself. Now we can use type inference in the definition of the arguments.   
+通过在参数列表中为一个或多个参数赋值，就可以简单地设置默认值。现在我们可以在参数定义中使用类型推断。  
 
-> When the procedure is called and no parameter is specified for an argument with a default value, then that value is taken as the parameters value.
+> 当调用过程时，如果某个具有默认值的参数没有指定参数值，则使用该默认值作为参数值。
 
-In line (1) we see how the argument a in proc1 gets a default value of 0. In the hello proc both arguments a and b get a default value 9:   `hello :: (a := 9, b := 9)`. The lines after marker (3) show the effect of calling hello() with zero, one or two arguments.   
-So you see that with default values, the number of parameters can be smaller than the number of arguments. 
+在行 (1) 中，我们看到 proc1 的参数 a 获得了默认值 0。在 hello 过程中，参数 a 和 b 都获得了默认值 9：`hello :: (a := 9, b := 9)`。标记 (3) 后的行展示了以零个、一个或两个参数调用 hello() 的效果。  
+因此，你可以看到，默认值使得参数的数量可以少于参数的数量。
 
-A default value must not be a literal value, it can be any symbol, like a variable or even another procedure call.
+默认值不能是字面值，它可以是任何符号，如变量甚至另一个过程调用。
 
-## 17.5 Named arguments
-We already saw an example of this in line (5) of *17.1_proc_definitions.jai*:  `a2 := square(x = c);`
-the argument, which is named x, gets the parameter value c in an explicit assignment.  
-Named arguments are useful to enhance readability when you have procs which take many arguments, often of the same type. The feature also exists in Python.  
+## 17.5 命名参数
+我们在 *17.1_proc_definitions.jai* 的行 (5) 中已经看到了一个例子：`a2 := square(x = c);`，其中名为 x 的参数通过显式赋值获得了参数值 c。  
+命名参数在你有多个参数的过程，尤其是参数类型经常相同的情况下，有助于提高可读性。该特性在 Python 中也存在。
 
-When arguments are given default values, it can be even more complicated. In such a case it is possible that the compiler can’t distinguish between them if you pass parameters in the wrong order. Named arguments allow you to specify the parameter values in any order. If you want to pass parameters after the first argument with a default value, you have to pass them with the argument name, as in line (3).  
+当参数具有默认值时，情况可能更加复杂。在这种情况下，如果传递参数的顺序错误，编译器可能无法区分它们。命名参数允许你以任何顺序指定参数值。如果你想在第一个具有默认值的参数之后传递参数，你必须使用参数名来传递，如行 (3) 所示。
 
-Here is another example to illustrate its usefulness:  
- `make_character(name = "Fred", catch_phrase = "Hot damn!", color = BLUE);`  
-Partially naming arguments is allowed, then you have to be very cautious, but Jai carefully checks the parameters. After using named arguments you cannot switch to unnamed ones.
+这里还有一个例子来说明它的用处：  
+`make_character(name = "Fred", catch_phrase = "Hot damn!", color = BLUE);`  
+部分命名参数是允许的，但你必须非常小心，Jai 会仔细检查参数。使用命名参数后，不能切换回未命名参数。
 
-**Exercise**  
-(See named_args.jai)
-Check the proc `hello`. Predict the outcome of the following calls: 
-    hello("fred", "booya"); 
-    hello("booya", "fred"); 
-    hello(phrase = "booya", name = "fred"); 
-    hello("fred", phrase = "booya"); 
-    hello(name = "fred", "booya");
-    hello("fred", 3.14); 
-Then test the program out to see if you were right.
-
-## 17.6 Multiple return values and #must  
-See *17.5_multiple_return.jai*:
+**练习**  
+(参见 named_args.jai)
+检查过程 `hello`。预测以下调用的结果：  
+    hello("fred", "booya");  
+    hello("booya", "fred");  
+    hello(phrase = "booya", name = "fred");  
+    hello("fred", phrase = "booya");  
+    hello(name = "fred", "booya");  
+    hello("fred", 3.14);  
+然后运行程序以验证你的预测是否正确。
+## 17.6 多返回值和 #must  
+见 *17.5_multiple_return.jai*:
 
 ```jai
 #import "Basic";
@@ -320,45 +313,44 @@ main :: () {
 
 ```
 
-As we see in line (1), a procedure can also have two or more return values (like in Go). They are listed after the -> and separated by a `,` If it enhances readability, they may be enclosed between (), like -> (int, int)  
-(These are needed when a proc with multiple return values is used as an argument in another proc).  
+如我们在 (1) 行所见，一个过程也可以有多个返回值（像 Go 一样）。它们在 -> 后列出，并用 `,` 分隔。如果有助于可读性，它们可以用 () 包围，如 -> (int, int)  
+（当一个具有多个返回值的过程作为另一个过程的参数时，这是必需的）。
 
-The returned values are assigned to an equal number of variables in the left-hand side (see line (3)); if necessary these variables could have been declared earlier.  
-It is not necessary to assign all return values, as in (2B) where we ignore the 2nd return value. 
-It is better to return things by value; this avoids having extra stack copies like in C.
+返回值被分配给左侧等数量的变量（见 (3) 行）；如果需要，这些变量可以事先声明。  
+不需要分配所有返回值，如 (2B) 中我们忽略了第二个返回值。  
+最好通过值返回；这避免了像 C 中那样的额外栈拷贝。
 
-**The _ identifier**  
-The name `_` represents values you do not care about. You can use this in cases when you would otherwise make up a temporary junk variable name. _ always exists and does not have to be declared.  
-If you would like to discard one or more of the return values, use `_` instead of a variable as in Go, like this:
+**_ 标识符**  
+_ 表示你不关心的值。你可以在需要临时变量名时使用它，_ 始终存在且不需要声明。  
+如果你想丢弃一个或多个返回值，可以使用 _ 替代变量，像 Go 中一样，例如：  
 `result, ok, _ := to_integer(text);`  
-Here we discard the 3rd return value, which is a `remainder` string in which we are not interested.
+在这里我们丢弃了第三个返回值，它是一个 `remainder` 字符串，我们对此不感兴趣。
 
-Unlike languages such as Rust or Go, procs do not return tuple object values, but rather return the values in registers.  
-
-## 17.6.1 Named and default return values
-You can name the return parameters:		
+与 Rust 或 Go 等语言不同，过程不返回元组对象值，而是将值返回到寄存器中。
+## 17.6.1 命名和默认返回值
+你可以命名返回参数：		
 `proc1 :: () -> n: int, m: int { … }` 
-You can also have default values for return parameters:
+你也可以为返回参数设置默认值：
 `proc1 :: () -> (n: int = 1, m: int = 2) { … }`
-The n and m above are not declared variables, you need to declare them inside the proc and explicitly return them: `return n, m` .
-The default values are returned if the proc does not provide a value for them.
+上面的 n 和 m 不是声明的变量，你需要在 proc 内部声明它们并显式返回它们：`return n, m` .
+如果 proc 没有为它们提供值，则返回默认值。
 
-`proc2` in line (1B) shows named return values. `proc3` in line (1C) shows return values with named default arguments (they have to be named). In the case of a simple return, all return values are automatically returned by default. Lines (2C-D) shows how this works when the proc is called.
+(1B) 行中的 `proc2` 展示了命名返回值。 (1C) 行中的 `proc3` 展示了带有命名默认参数的返回值（它们必须被命名）。在简单返回的情况下，所有返回值都会自动默认返回。 (2C-D) 行展示了当调用该 proc 时这种情况如何运作。
 
-### 17.6.2 The #must directive
-Ignoring return values could be a mistake, so Jai provides the **#must** directive to enforce you to assign all return values (see § 17.6.1) 
-When #must is written after the return values as in line (2),it is not allowed to ignore these: see line (4). The value(s) must be assigned, as in line (5). This prevents a common source of mistakes.
+### 17.6.2 #must 指令
+忽略返回值可能是一个错误，因此 Jai 提供了 **#must** 指令，以强制你分配所有返回值（参见 § 17.6.1） 
+当 #must 写在返回值之后，如 (2) 行所示，不允许忽略这些值：见 (4) 行。必须分配值，如 (5) 行所示。这可以防止常见的错误来源。
 
-> When a return value is annotated with #must, this indicates that it must be received in a variable at the call site, it cannot be ignored.
+> 当一个返回值被注解为 #must 时，这表示它必须在调用点被接收为一个变量，不能被忽略。
 
-### 17.6.3 Example proc: file_open
-As an example of a procedure with named arguments, default values and multiple return values, consider the `file_open` proc, which is defined in module _File_ (a different version exists in windows.jai and unix.jai for these OS's, for performance reasons).
+### 17.6.3 示例 proc：file_open
+作为一个带有命名参数、默认值和多个返回值的程序的示例，考虑 `file_open` proc，它定义在 _File_ 模块中（在 windows.jai 和 unix.jai 中存在不同的版本，出于性能原因）。
 
 `file_open :: (name: string, for_writing := false, keep_existing_content := false, log_errors := false) -> File, bool { ... }`
 
- The argument for_writing, instead of being declared as for_writing: bool, directly receives a boolean value: for_writing := false.
+ for_writing 参数，而不是声明为 for_writing: bool，直接接收一个布尔值：for_writing := false。
 
- Here is an example code snippet for how this proc can be used:
+ 这是该 proc 如何被使用的示例代码片段：
 
  ```jai
 file, success :=  file_open("temp_dir/file1.txt",  for_writing=true, keep_existing_content=true);
@@ -368,112 +360,110 @@ if !success {      // (1)
 }
 ```
 
-By returning a bool which signals success of the file-opening action, we can test as in line (1) on success, and leave the current procedure when there was a problem.
+通过返回一个表示文件打开操作是否成功的布尔值，我们可以像 (1) 行那样测试成功情况，并在出现问题时离开当前程序。
 
-**Exercise**  
-(See return_values.jai)
-Predict the outcome when the proc `fun` is respectively called with argument x equal to 0, 1, 2, 3 and 4. Then compile/run the program and check your answers.
+**练习**  
+（参见 return_values.jai）
+预测当 proc `fun` 分别以参数 x 等于 0、1、2、3 和 4 被调用时的结果。然后编译/运行程序并检查你的答案。
 
 
-## 17.7 Overloading procedures
-Normally variables with the same name cannot exist, but procedures can if they have different arguments.
-## 17.7.1 What are overloading procedures?
-Procedures are said to _overload_ each other when they have the same name, but different argument list. The only things in which they differ are the types of their arguments. Here is an example with two procedures proc1:
+## 17.7 过载程序
+通常，同名的变量不能存在，但程序如果具有不同的参数则可以存在。
+## 17.7.1 什么是过程重载？
+当两个过程具有相同名称但参数列表不同时，它们被称为_重载_。它们唯一不同的是参数的类型。以下是一个包含两个过程 proc1 的示例：
 
-See *17.6_overloading.jai*:
+见 *17.6_overloading.jai*：
 
 ```jai
 #import "Basic";
 
 proc1 :: (n: u8) -> u8 {
-    print("In proc1 - u8 line (1)\n");
+    print("在 proc1 - u8 行 (1)\n");
     return n * 2; 
 }       // (1)
 
 proc1 :: (n: u16) -> u16 {
-    print("In proc1 - u16 line (2)\n");
+    print("在 proc1 - u16 行 (2)\n");
     return n * 2; 
 }     // (2)
 
-proc2 :: (n: u8) { print("In proc2 - u8 line (3)\n"); }            // (3)
+proc2 :: (n: u8) { print("在 proc2 - u8 行 (3)\n"); }            // (3)
 
-proc2 :: (str: string) { print("In proc2 - string line (4)\n"); }  // (4)
+proc2 :: (str: string) { print("在 proc2 - 字符串 行 (4)\n"); }  // (4)
 
 main :: () {
-    a := proc1(12);   // => In proc1 - u8 version (1)
-    b := proc1(256);  // => In proc1 - u16 version (2)
-    print("The results are % and %\n", a, b); 
-    // => The results are 24 and 512
+    a := proc1(12);   // => 在 proc1 - u8 版本 (1)
+    b := proc1(256);  // => 在 proc1 - u16 版本 (2)
+    print("结果是 % 和 %\n", a, b); 
+    // => 结果是 24 和 512
 
     {
-        proc2 :: (n: u16) { print("In proc2 - u16 line (5)\n"); }         // (5)
-        // proc2 :: (n: u8)  { print("In proc2 - u8 line (5B)\n"); }         // (5B)
-        proc2 :: (n: u64) { print("In proc2 - u64 line (6)\n"); }         // (6)  
+        proc2 :: (n: u16) { print("在 proc2 - u16 行 (5)\n"); }         // (5)
+        // proc2 :: (n: u8)  { print("在 proc2 - u8 行 (5B)\n"); }         // (5B)
+        proc2 :: (n: u64) { print("在 proc2 - u64 行 (6)\n"); }         // (6)  
         m: u8 = 8;
         proc2(m);                 // (7) 
-        // with (5B) commented out => In proc2 - u8 line (3)
-        // with (5B) => In proc2 - u8 line (5B)
+        // 在 (5B) 注释掉时 => 在 proc2 - u8 行 (3)
+        // 在 (5B) 未注释时 => 在 proc2 - u8 行 (5B)
         proc2("Hello, JAI!");     // (8)
-        // => In proc2 - string line (4)
+        // => 在 proc2 - 字符串 行 (4)
         n: u16 = 12500;
         proc2(n);                 // (9) 
-        // => In proc2 - u16 line (5))
+        // => 在 proc2 - u16 行 (5))
     }
 }
 ```
 
-Overloading will try to find the smallest and closest fit for overloaded procs, so the first call to proc1 will call version (1), and the second one will call version (2), as proven by the printed output.
-For another example, see § 22.1
+重载会尝试找到最匹配且最接近的重载过程，因此第一个对 proc1 的调用会调用版本 (1)，第二个调用会调用版本 (2)，如打印输出所示。
+另一个示例见 § 22.1
 
-The following error is given when there are two procs with same name and argument lists in the code on the same scope level:
-**Error: Two overloaded definitions of the same procedure can't have identical argument lists.**
+当代码在同一作用域级别中存在两个名称和参数列表完全相同的程序时，会给出以下错误：
+**错误：同一过程的两个重载定义不能具有相同的参数列表。**
 
-**Exercise**
-In *overloading.jai*, predict what the program will display. Then run it to check you were right.
+**练习**
+在 *overloading.jai* 中，预测程序将显示什么内容。然后运行程序以验证你的预测是否正确。
 
-### 17.7.2 Overloading in global and local scope
-Suppose we have overloading procs in global and local scope(s). How will the overloading mechanism then work? Look at the four versions of proc2 in the preceding code.  
-The way the resolution mechanism works is:  
-It looks through all overload versions regardless their scope, and will pick the overload where the argument(s) type fit best. When there is a local proc overload that fits, this well get chosen.
+### 17.7.2 全局和局部作用域中的重载
+假设我们在全局和局部作用域中都有重载过程。重载机制在这种情况下会如何工作？查看前面代码中的四个 proc2 版本。
+解析机制的工作方式是：  
+它会查看所有重载版本，无论其作用域如何，并选择参数类型最匹配的重载。当存在一个局部过程重载且匹配时，它将被选择。
 
-**Problem?**
-You've probably spotted the problem: nearly every procedure will have possibly (many) overloads, differing only in the proc header, the code often stays the same. This promotes code bloat, and a change in logic means changing a number of procs. Lots of programming languages have a solution for this, called generics, templates or parametrization. Jai's solution is called **polymorphic procedures**, which we'll discuss in § 22.
-
-## 17.8 Inlining procs
-See *17.7_inlining.jai*:
+**问题？**
+你可能已经注意到了问题：几乎每个过程都可能有（多个）重载，它们仅在过程头中不同，而代码通常保持不变。这会导致代码膨胀，逻辑更改意味着需要更改多个过程。许多编程语言都有解决此问题的方法，称为泛型、模板或参数化。Jai 的解决方案称为 **多态过程**，我们将在 § 22 中讨论。
+## 17.8 内联过程
+见 *17.7_inlining.jai*:
 
 ```jai
-test_local :: (x: int) { /*... */}
+test_local :: (x: int) { /*...*/ }
 test_local_inline :: inline (x:int) { /*...*/ }
 
 main :: () {
-  test_local(1);        // (1) test_local called as function
-  inline test_local(1); // (2) code of test_local is inlined
+  test_local(1);        // (1) test_local 作为函数调用
+  inline test_local(1); // (2) test_local 的代码被内联
 
-  test_local_inline(2); // (3) code of test_local_inline is inlined
-  no_inline test_local_inline(2); // (4) not inlined
+  test_local_inline(2); // (3) test_local_inline 的代码被内联
+  no_inline test_local_inline(2); // (4) 不被内联
 }
 ```
 
-When you tell the compiler explicitly to **inline** a proc call, it means that the proc body code is inserted at the line where the proc is called (the call site). The proc call is replaced with the actual body of the function, and the parameter values inserted in the right places. So effectively, the proc call is eliminated, thereby saving the overhead of the call and enhancing the performance of the program.  
-The compiler often does this implicitly, without the developer knowing that. But in Jai, the developer can explicitly indicate where to inline (or not line) a proc. This is done with:  
-`:: inline` or `:: no_inline` at the proc declaration
-or:  
-`inline proc_call()` or `no_inline proc_call()` at the call site    
-Inlining forces the compiler to attempt to inline a procedure, it is not a hint.
+当你明确告诉编译器要 **内联** 一个过程调用时，意味着该过程的代码会被插入到调用处（调用点）。过程调用会被替换为函数的实际代码体，并在适当的位置插入参数值。因此，实际上过程调用被消除，从而节省了调用的开销，提高了程序的性能。  
+编译器通常会在没有开发者知晓的情况下隐式地执行此操作。但在 Jai 中，开发者可以显式地指定在哪里内联（或不内联）一个过程。这是通过：  
+`:: inline` 或 `:: no_inline` 在过程声明处  
+或者：  
+`inline proc_call()` 或 `no_inline proc_call()` 在调用点  
+内联强制编译器尝试内联一个过程，它不是一种提示。
 
-In the snippet above you find a concrete example of each of these cases. A proc declared as :: inline by will by default be inlined.  
-(In certain cases it can be that inlining is impossible, for example inside a recursive proc).
+在上面的代码片段中，你找到了每个情况的具体示例。一个被声明为 `:: inline` 的过程默认会被内联。  
+（在某些情况下，内联可能是不可能的，例如在递归过程中）。
 
-> So there are 2 ways to specify inlining:	
->   1) at the proc definition: keyword inline before argument list;
->   2) at the call site: keyword inline before the proc call
+> 因此，有 2 种方式来指定内联：  
+>   1) 在过程定义处：在参数列表前使用关键字 inline；  
+>   2) 在调用点：在过程调用前使用关键字 inline  
 
-**Exercise**
-In *inlining_ex.jai*, at each of the lines (1) - (7), decide whether the call to the proc is inlined or not.
-
-## 17.9 Recursive procs and #this
-See *17.8_recursive.jai*:
+**练习**  
+在 *inlining_ex.jai* 中，对于每一行 (1) - (7)，判断该过程调用是否被内联。
+## 17.9 递归过程和#this
+见 *17.8_recursive.jai*:
 
 ```jai
 # import "Basic";
@@ -489,11 +479,11 @@ factorial2 :: (n: int) -> int {
 }
 
 main :: () {
-    for i: 1..20 {  // correct till i == 20
+    for i: 1..20 {  // 正确直到i == 20
         print("The factorial of % is %\n", i, factorial(i));
     }
 
-    for i: 1..10 {  // correct till i == 20
+    for i: 1..10 {  // 正确直到i == 20
         print("The factorial of % is %\n", i, factorial2(i));
     }
 
@@ -527,11 +517,11 @@ The factorial of 20 is 2432902008176640000
 */
 ```
 
-A recursive procedure is a proc that calls itself in its body.
-In the example above, we have a proc `factorial`, which prints out the factorial of the first 20 integers (for i > 20, the calculation results in overflow of the int type). It uses a for loop to call itself in line (2).  
+递归过程是一个在自身体内调用自身的过程。
+在上面的例子中，我们有一个过程 `factorial`，它打印出前20个整数的阶乘（对于i > 20，计算结果会导致int类型的溢出）。它使用一个for循环在第(2)行调用自身。
 
-Each recursive iteration is put on the stack, and also decrements n, so eventually we arrive at the base case of line (1). Then the stack is unwound in LIFO order, and all calls are calculated.  
-This cannot go on infinitely, once stack memory is depleted (a condition called **stack overflow**), the program crashes: `The program crashed`. (Try this out by changed the end value in the for loop to 10_000, in our case the crash occurred at around recursion 9200). So there has to be a base-case (here n <= 1), where the recursive calling in stopped and the stack starts to unwound. The following code snippet recursive calls indefinitely because it has no base-case to stop:
+每个递归迭代都会被压入栈中，同时n也会递减，最终我们到达第(1)行的基准情况。然后栈按照后进先出的顺序被展开，所有调用都被计算。
+一旦栈内存耗尽（这种情况称为**栈溢出**），程序就会崩溃：`The program crashed`。（尝试通过将for循环的结束值改为10_000来测试，我们的案例中崩溃发生在大约递归9200次时）。因此必须有一个基准情况（此处为n <= 1），在该情况下递归调用停止，栈开始展开。以下代码片段由于没有停止递归的基准情况而无限递归：
 ```
 fibonacci :: () {
   fibonacci();
@@ -539,25 +529,24 @@ fibonacci :: () {
 
 fibonacci();
 ```
-It ends with:  
+它结束时会显示：
 `The program crashed because of a stack overflow.
 Printing the stack trace (this may fail when a stack overflow occurred):`
 
-A recursive solution may be logically the simplest, but it most probably is not the most performant solution, not withstanding its sometimes incorrect and always stack-limited behavior. 
+递归解决方案可能在逻辑上是最简单的，但其性能可能不是最优的，尽管其行为有时不正确且总是受栈限制。
+### 17.9.1 #this 指令
+**#this** 指向包含它的当前过程、结构体类型或数据作用域，作为编译期常量。一个简单的用例是通过 #this 替换递归函数体中的过程名，如在 `factorial2` 中所做的那样。  
+第(4)行中的 #this 指向 `main` 的地址。第(5)和(6)行显示 #this 实际上是一个编译期常量（is_constant 返回 true 并且 :: 只适用于常量）。
 
-### 17.9.1 The #this directive
-**#this** refers to the current procedure, struct type or data scope that contains it, as a compile-time constant. A trivial use-case is to replace the proc name in the body of a recursive function by #this, as was done in `factorial2`.  
-The #this in line (4) points to the address of `main`. Lines (5) and (6) show that #this effectively is a compile-time constant (is_constant returns true and :: only works for constants).
-
-### 17.9.2 Recursive structs and #this
-#this can also be used to declare recursive structs, see *17.16_recursive_this.jai*:
+### 17.9.2 递归结构体和 #this
+#this 也可以用于声明递归结构体，参见 *17.16_recursive_this.jai*:
 
 ```jai
 
 ```
-The highly-recursive struct Self_Referential from (1) can be rewritten as in (2) with #this. At the start, both pointers are null, see (3). When we point both fields to itself, we see in (4) that they have the same address.
-## 17.10 Swapping values
-See *17.9_swap.jai*:
+高度递归的结构体 Self_Referential（第1行）可以使用 #this 重写为第(2)行。开始时，两个指针都是空，见第(3)行。当我们把两个字段都指向自身时，第(4)行显示它们具有相同的地址。
+## 17.10 交换值
+参见 *17.9_swap.jai*:
 
 ```jai
 #import "Basic";
@@ -578,11 +567,11 @@ main :: () {
 }
 ```
 
-Swapping two values through a procedure means returning the values in reverse order. A version for ints is shown in line (1), a version for Any type in line (2).
-In § 22.2.3 we'll discuss a built-in polymorphic version of swap.
+通过过程交换两个值意味着返回值的顺序颠倒。第(1)行展示了一个用于整数的版本，第(2)行展示了一个用于 Any 类型的版本。
+在 § 22.2.3 中我们将讨论 swap 的内置多态版本。
 
-## 17.11 A println procedure
-See *17.10_println.jai*:
+## 17.11 一个 println 过程
+参见 *17.10_println.jai*:
 
 ```jai
 #import "Basic";
@@ -597,7 +586,7 @@ main :: () {
 }
 
 println :: inline (arg: Any) {                 // (1)
-    print("%\n", arg); // print knows the type of arg
+    print("%\n", arg); // print 知道 arg 的类型
 }
 
 println :: inline (msg: string, args: ..Any) {  // (2)
@@ -611,13 +600,12 @@ println :: inline (msg: string, args: ..Any) {  // (2)
 // The end.
 ```
 
-To avoid having to type \n for a new line, you can have your own customized procedure `println`. 
-The code shows two overloaded versions. Both have the keyword **inline**, to avoid a procedure call to `println`, increasing performance.
-- (1) just takes 1 argument of the Any type, and calls the standard print procedure from _Basic_, adding a new-line character, so `println` can also print out variables of any type, in contrast to `print`!  
-- (2) takes a format string msg, and takes a variable (..) number of Any type, it calls `print` with the same arguments, and then prints a \n.
-
-## 17.12 Autocasting a parameter with xx
-See *17.11_autocast.jai*:
+为了避免输入换行符 \n，你可以自定义一个 `println` 过程。  
+代码展示了两个重载版本。两者都有 **inline** 关键字，以避免调用 `println` 过程，提高性能。
+- (1) 只接受一个 Any 类型的参数，并调用 _Basic_ 中的标准 print 过程，添加换行符，因此 `println` 也可以打印任何类型的变量，与 `print` 不同！  
+- (2) 接受一个格式字符串 msg，并接受一个可变数量的 Any 类型参数，它调用 `print` 与相同参数，然后打印一个 \n。
+## 17.12 使用 xx 自动转换参数
+参见 *17.11_autocast.jai*:
 
 ```jai
 #import "Basic";
@@ -628,25 +616,25 @@ test_xx :: (f: float) {
 
 main :: () {
     n: int = 5;
-    // (1) test_xx(n);  // Error: Number mismatch. Type wanted: float; type given: int. 
+    // (1) test_xx(n);  // 错误：数值类型不匹配。所需类型：float；给出类型：int。 
     test_xx(xx n);   // (2) => f is 5
 }
 ```
 
-In the call in line (1) a Type mismatch error occurs. This can be solved by prefixing the parameter with xx as in line (2): then the parameter is casted to the argument type.
+在第(1)行的调用中会出现类型不匹配错误。可以通过在参数前加上 xx 来解决，如第(2)行所示：这样参数会被转换为参数类型。
 
-**Exercise**
-Define your own version of a 2D vector, and write a function make_vec2D that receives 2 floats and returns a 2D Vector.
-The struct literal notation is much shorter than the 'constructor'-like proc, but it has a limitation:   
-Why doesn't this work?      `v := Vec2D.{x, y};`
-(See *make_vector2.jai*) 
+**练习**
+定义你自己的二维向量版本，并编写一个名为 make_vec2D 的函数，该函数接收两个浮点数并返回一个二维向量。
+结构体字面量表示法比类似构造函数的函数要简短得多，但它有一个限制：
+为什么这行代码不起作用？`v := Vec2D.{x, y};`
+（参见 *make_vector2.jai*）
 
 
-## 17.13 Structs and procs
-Just like with any other types, we can pass struct variables or pointers to them to a procedure.
+## 17.13 结构体和函数
+与任何其他类型一样，我们可以将结构体变量或指向它们的指针传递给一个过程。
 
-## 17.13.1 Using the namespace of a struct in procedures
-See *17.11_using_structs_procs.jai*:
+## 17.13.1 在过程中使用结构体的命名空间
+参见 *17.11_using_structs_procs.jai*:
 
 ```jai
 #import "Basic";
@@ -688,14 +676,13 @@ main :: () {
 }
 ```
 
-In the code above we have 4 versions of a `print_position_` proc, which take an argument of type *Entity:  
-- version a: here the complete path to print the positions is used: `entity.position.x`    
-- version b: because of the `using entity`, which is effectively using the namespace of the struct, we can now call the position with `position.x`  
-- version c: same as b, but we can call the using directly on the argument
-- version d: if we do `using entity.position;` x and y can be reached without any qualification.
-
-## 17.13.2 The #as directive in proc arguments
-See *17.13_using_as_structs.jai*:
+在上面的代码中，我们有四个 `print_position_` 函数版本，它们接收类型为 *Entity 的参数：
+- 版本 a：这里使用了完整的路径来打印位置：`entity.position.x`
+- 版本 b：由于使用了 `using entity`，即有效地使用了结构体的命名空间，我们现在可以使用 `position.x` 来调用位置
+- 版本 c：与版本 b 相同，但可以直接在参数上调用 using
+- 版本 d：如果执行 `using entity.position;`，则 x 和 y 可以无需任何限定符直接访问。
+## 17.13.2 proc 参数中的 #as 指令
+参见 *17.13_using_as_structs.jai*:
 
 ```jai
 #import "Basic";
@@ -726,13 +713,13 @@ main :: () {
 }
 ```
 
-In § 12.8 we discussed the usage of the #as directive to implicitly cast a subtype to a supertype. In the above example in line (1) this is declared for B as a subtype of A.  
-Line (2) shows how an instance of B can pass seamlessly for an instance of A. In line (3) we see that the same is true when using the namespace.  
+在 § 12.8 中我们讨论了 #as 指令的使用，用于隐式地将子类型转换为父类型。在上面的例子中，第 (1) 行声明了 B 是 A 的子类型。  
+第 (2) 行展示了 B 的实例如何无缝地作为 A 的实例传递。第 (3) 行显示了在使用命名空间时同样的情况也成立。
 
-## 17.13.3 Struct arguments are immutable
-You cannot change struct arguments to a procedure. This is shown in line (2) in the following example:
+## 17.13.3 结构体参数是不可变的
+你不能更改传递给过程的结构体参数。这在下面的例子第 (2) 行中有所展示：
 
-See *17.19_parameter_reference.jai*:
+参见 *17.19_parameter_reference.jai*:
 ```jai
 #import "Basic";
 #import "Math";
@@ -751,22 +738,21 @@ main :: () {
 }
 ```
 
-Instead, you can work with temporary copies like in (1), which can be changed and then returned.
+相反，你可以使用临时副本，如 (1) 中所示，这些副本可以被修改然后返回。
 
-**Exercises**  
-(1) Use struct Person from § 17.3. Add fields name and location, which is a Vector2 used from module _Math_. Define a proc `move_person`, which can change a person's location. Test it out!
-(see structs_and_procs.jai)
+**练习**  
+(1) 使用 § 17.3 中的 struct Person。添加字段 name 和 location，其中 location 是从 _Math_ 模块中使用的 Vector2。定义一个 proc `move_person`，它可以更改一个人的位置。测试一下！
+(见 structs_and_procs.jai)
 
-In the solution in line (1) you see that a simple . notation is enough to access the fields (unlike in C/C++), even when the variable is actually a pointer to the struct.
+在解决方案的第 (1) 行中，你看到使用简单的 . 符号就足以访问字段（不同于 C/C++），即使变量实际上是指向结构体的指针。
 
-(2) Wrap the code from which decides whether a variable is of type Complex into a is_complex_number procedure (see is_complex_number.jai)
+(2) 将决定变量是否为 Complex 类型的代码封装到一个 is_complex_number 过程中（见 is_complex_number.jai）
 
-## 17.14 Reflection on procedures
-As we did in § 16 with structs and enums, we can also get reflection info on a procedure, mainly its argument types and return types:
+## 17.14 对过程的反射
+正如我们在 § 16 中对结构体和枚举所做的那样，我们也可以获取对过程的反射信息，主要是其参数类型和返回类型：
+## 17.14.1 获取参数和返回类型
 
-## 17.14.1 Getting the argument and return types
-
-See *17.14_reflection_procedure.jai*:
+参见 *17.14_reflection_procedure.jai*:
 
 ```jai
 #import "Basic";
@@ -790,12 +776,12 @@ main :: () {
 }
 ```
 
-In line (1) we take the `type_of` the `add` procedure. From that type we get the `type_info` and cast it to a *Type_Info_Procedure. From that, we see that the `info.type` is a PROCEDURE (line (2)). We can loop over the arrays of argument types and return types in lines (3) and (4). Because these are pointers, we must dereference them.
-The complete output shows the signature of the `add` procedure, obtained by reflection:
+在行 (1) 中，我们获取 `add` 过程的 `type_of`。从该类型中我们获取 `type_info` 并将其转换为 *Type_Info_Procedure。从这里我们可以看到 `info.type` 是一个 PROCEDURE（行 (2)）。我们可以在行 (3) 和 (4) 中遍历参数类型和返回类型的数组。因为这些是指针，我们必须对其进行解引用。
+完整的输出显示了通过反射获得的 `add` 过程的签名：
 `PROCEDURE ({INTEGER, 8} - , {INTEGER, 8} - ) -> {INTEGER, 8} - `
 
-## 17.14.2 The #procedure_name directive
-This directive returns the statically-known at-compile-time name of a procedure, See *17.15_procedure_name.jai*:
+## 17.14.2 #procedure_name 指令
+此指令返回在编译时静态已知的过程名称。参见 *17.15_procedure_name.jai*:
 
 ```jai
 #import "Basic";
@@ -811,11 +797,11 @@ main :: () {
 }
 ```
 
-## 17.15 The #deprecated directive
-You can mark a function as deprecated with the **#deprecated** directive. Calling a deprecated function leads to a compiler warning.  
-You can add string messages after deprecated procedures as warnings to tell someone to use a different procedure or different set of instructions to accomplish what you want.
+## 17.15 #deprecated 指令
+你可以使用 **#deprecated** 指令标记一个函数为已弃用。调用一个已弃用的函数会导致编译器警告。
+你可以在弃用的过程后添加字符串消息作为警告，以告诉某人使用不同的过程或不同的指令集来实现你想要的功能。
 
-See *17.18_deprecated.jai*:
+参见 *17.18_deprecated.jai*:
 ```jai
 #import "Basic";
 
@@ -828,16 +814,14 @@ main :: ()  {
     old_function(); 
     // => Warning: This procedure is deprecated. Note: "please use new_function :: () instead"
 }
-
 ```
 
-The purpose is to indicate to a developer using your code(or yourself):  
-Look, this is an older version of this function, and in a short time this function will no longer exist. You can continue to use this function for now, but you should replace it with this new_function.
+目的是向使用你代码的开发者（或你自己）表明：
+看，这是这个函数的旧版本，不久之后这个函数将不再存在。你现在可以继续使用这个函数，但你应该用这个 new_function 替换它。
+## 17.16 匿名过程
+我们之前遇到的所有过程都有名字，它们被称为命名过程。但在某些情况下，使用无名过程，也就是所谓的**匿名函数**或**lambda**会很有用。
 
-## 17.16 Anonymous procs
-All procedures that we have encountered until now had a name, they were named procs. But in certain cases it can be useful to work with unnamed procs, so-called **anonymous functions** or **lambdas**. 
-
-See *17.17_anonymous_procs.jai*:
+查看 *17.17_anonymous_procs.jai*:
 ```jai
 #import "Basic";
 
@@ -884,7 +868,7 @@ main :: () {
 }
 ```
 
-In line (1) an anonymous proc is defined that takes no parameters and has no return value. Because it has no name, it can be called like in (1B), with () immediately after the definition. Alternatively, we can sort of give it a name like in (1C), and call it with that 'name' as in (1D).  
-We can also assign the return value to a variable, like in (2) which is an anonymous proc with a return value, again called as in (2B). Line (3) works the same way, but takes in an int parameter s.
+在(1)行中定义了一个无参且无返回值的匿名过程。由于它没有名字，可以像(1B)那样在定义后立即用()调用。或者，我们也可以像(1C)那样给它一个名字，并像(1D)那样用这个名字调用。  
+我们还可以将返回值赋给变量，如(2)行所示，这是一个有返回值的匿名过程，同样如(2B)那样调用。第(3)行的工作方式相同，但接收一个int类型的参数s。
 
-The lambda notation ( => ) discussed in § 22.3 is especially elegant for writing anonymous functions.
+在§ 22.3中讨论的lambda符号（ => ）对于编写匿名函数特别优雅。

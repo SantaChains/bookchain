@@ -3,18 +3,18 @@ title: Reflection and Run-Time Type Information
 section: Primer 专题
 ---
 
-Jai stores a table of all type information in the data segment of each compiled program. It can be examined like this:
+Jai 将所有类型信息存储在每个编译程序的数据段中。可以像这样查看：
 
 ```cpp
 for _type_table {
-    // it is the iterator, it is the Type being examined. it_index is the iteration index, it is an integer
+    // 它是一个迭代器，正在检查的类型。it_index 是迭代索引，it 是一个整数
     print("%:\n", it_index);
     print("  name: %\n", it.name);
-    print("  type: %\n", it.type); // type is an enum, INTEGER, FLOAT, BOOL, STRUCT, etc
+    print("  type: %\n", it.type); // type 是一个枚举，如 INTEGER, FLOAT, BOOL, STRUCT 等
 }
 ```
 
-Full introspection data is available for all structs, functions, and enums. For example, a procedure may look something like this:
+所有结构体、函数和枚举都提供了完整的内省数据。例如，一个过程可能看起来像这样：
 
 ```cpp
 print("% (", info_procedure.name);
@@ -26,7 +26,7 @@ print(") ->");
 print_type(info_procedure.return_type);
 ```
 
-The preceding code could print something like `get_name(id : uint32) -> string`. An enum can be examined like this:
+前面的代码可能打印出类似 `get_name(id : uint32) -> string` 的内容。一个枚举可以像这样查看：
 
 ```cpp
 Hello :: enum u16 {
@@ -41,4 +41,4 @@ for Hello.names {
 }
 ```
 
-Reflection data such as this can be used to write serialization procedures, commonly used e.g. in network replication of entities and save game data. Current C/C++ methods for this involve heavy use of operator overloading and preprocessor directives.
+此类反射数据可用于编写序列化过程，例如在网络实体复制和存档数据中常用。目前 C/C++ 的实现方法涉及大量运算符重载和预处理器指令。

@@ -3,21 +3,20 @@ title: 25A Context
 section: 进阶特性
 ---
 
-# 25 Context
+# 25 上下文
+## 25.1 什么是上下文？
+Jai 中的一个核心概念是 **上下文**。  
+上下文专门设计用来指导程序的不同部分使用你所希望的任何服务。默认的上下文包含很多默认设置，但你可以根据需要进行更改。它通过建立一些约定来帮助程序和模块协调，以执行各种任务。
 
-## 25.1 What is the context?
-A central concept in Jai is the **context**.  
-The context is specifically made to guide different parts of your program to use whatever services you desire. The default context comes with great defaults, but you can change them as needed. It helps programs and modules to coordinate, by establishing conventions they can use to perform various tasks.
+上下文包含以下一些功能：
+1 - 默认内存分配器
+2 - 日志函数和样式
+3 - 临时分配器
+4 - 跨平台堆栈跟踪
+5 - 断言处理程序
+6 - 线程索引
 
-Here are some of the features the context contains:
-1 - default memory allocator
-2 - logging functions and style
-3 - temporary allocator
-4 - cross-platform stack trace
-5 - assertion handler
-6 - thread index
-
-The `context` struct is defined in module _Preload_ as:  
+`context` 结构体在模块 _Preload_ 中定义为：  
 ```jai
 Context_Base :: struct {
     context_info:  *Type_Info_Struct;
@@ -40,33 +39,34 @@ Context_Base :: struct {
 }
 ```
 
-The context is available at runtime and is globally known in the code. In most cases it will be contained completely in cache memory.
-It contains memory allocation ((1)) (so it is also a common shared piece of memory), logging functionality (2), assertion handler (what procedure you will call on a failed assert), thread index, maintains the indexes in dynamic arrays, hashes, and so on.   
-It also contains temporary storage (3), so you can add things yourself to it.
+上下文在运行时可用，并且在代码中是全局已知的。在大多数情况下，它完全存储在缓存内存中。
+它包含内存分配 ((1))（因此它也是常见的共享内存部分），日志功能 (2)，断言处理程序（在断言失败时调用的程序），线程索引，维护动态数组、哈希表等的索引。
+它还包含临时存储 (3)，因此你可以自行向其中添加内容。
 
-In Jai, each procedure takes a context-based allocation scheme in which the memory allocator is implicitly passed to all procs (unless otherwise specified with **#c_call**). The basic `alloc` procedure calls `context.allocator` to get its memory. The context can be overloaded with a custom allocator. This allows memory management to be coordinated between the compiler and the developer.
-You change the way memory is allocated or logging is done (for example when calling a library) by passing a different context to the function, as we'll see in the next example. 
+在 Jai 中，每个过程都采用基于上下文的内存分配方案，在其中内存分配器会隐式传递给所有过程（除非另有指定使用 **#c_call**）。基本的 `alloc` 过程调用 `context.allocator` 来获取其内存。上下文可以被重载为自定义分配器。这允许编译器和开发者之间协调内存管理。
+你通过传递不同的上下文给函数来改变内存分配方式或日志处理方式（例如在调用库时），如我们在下一个示例中将看到的。
 
-> Some procs and types are annotated with the directive 
->  **#runtime_support**, indicating they are defined in module Runtime_Support.)
+> 一些过程和类型带有指令 
+>  **#runtime_support**，表示它们在模块 Runtime_Support 中定义。)
 
-See *25.1_context.jai*:
+参见 *25.1_context.jai*：
+
 ```jai
 #import "Basic";
 
 #add_context this_is_the_way := true;   // (1)
 
 my_allocator_proc :: (mode: Allocator_Mode, size: s64, old_size: s64, old_memory_pointer: *void, proc_data: *void) -> *void {
-    // allocator specific code
+    // 分配器特定代码
     result := context.default_allocator.proc(mode, size, old_size, old_memory_pointer, proc_data);
     return result;
 }                                                                   
 main :: () {
     str := "Hello, Sailor!";
-    print("The context is %\n", context); // => see below between /* */
+    print("The context is %\n", context); // => 详见下方 /* */
 
-    // if this_is_the_way  print("This is the way to do it!");
-    // => Error: Undeclared identifier 'this_is_the_way'.
+    // 如果 this_is_the_way  print("This is the way to do it!");
+    // => 错误：未声明的标识符 'this_is_the_way'.
     if context.this_is_the_way  print("This is the way to do it!\n");
     // => This is the way to do it!
     
@@ -75,13 +75,13 @@ main :: () {
     // new_context.allocator = my_arena_allocator;  // (2C) 
     new_context.allocator.data = null; 
 
-    // change the logger:
+    // 修改日志器：
     // new_context.logger = my_cool_logger;         // (2D)
     // new_context.logger_data = my_logger_data; 
 
     push_context new_context {          // (3)
-        // Do things within this new context, which can have 
-        // its  own allocator and logger
+        // 在这个新上下文中执行操作，该上下文可以拥有
+        // 自己的分配器和日志器
         push_allocator(temp);           // (4)
         // call_subroutine();
     } // (4B)
@@ -124,45 +124,43 @@ indentation_depth = 2; log_runtime_errors = true; }, true}
 */
 ```
 
-In the same way, you can plug in your own assertion_handler and logger (see modules/Basic/examples/basic.jai)
+同样，你可以插入自己的 assertion_handler 和 logger（参见 modules/Basic/examples/basic.jai）
 
-The directive **#add_context** adds a declaration to a context.
-
+指令 **#add_context** 向一个上下文中添加一个声明。
 ## 25.2 push_context
-The current context can be assigned to a variable like in (2). If you want you can change the procedure used for allocating memory, like in line (2B).  
-In line (2C) we changed it to an arena allocator (no implementation given here). Similarly in line (2D), we could change the logger.  
-Then we can use the `push_context` proc like in (3) to do something within this new context. `push_context lets you push an entire fresh Context, changing the operational context for the duration of the code block that starts in (3). 
+当前上下文可以像（2）中那样赋值给一个变量。如果你想，也可以像（2B）中那样更改用于内存分配的程序。  
+在（2C）行中，我们将其更改为一个arena分配器（此处未给出实现）。同样地，在（2D）行中，我们也可以更改日志记录器。  
+然后我们可以像（3）中那样使用`push_context`过程，在这个新的上下文中执行某些操作。`push_context`允许你推送一个全新的Context，改变代码块（从（3）开始）期间的操作上下文。
 
-For example you could just declare a memory arena (see for example the Pool discussed in § 34.3) and use push_context to use it. All code in the push_context block (so also any subroutine() called) now allocates with the arena, and you can free the arena memory whenever you want.  
-The new context stops after the closing } (line (4B)), and the initial context is restored.
+例如，你可以声明一个内存arena（例如参见第34.3节讨论的Pool），并使用`push_context`来使用它。`push_context`块中的所有代码（包括任何被调用的子程序）现在都使用该arena进行分配，你可以在任何时候释放arena内存。  
+新的上下文在闭合的}（（4B）行）之后停止，并恢复初始上下文。
 
 ## 25.3 push_allocator
-The `push_allocator` macro changes the allocator in the current context in the current scope.
-After the current scope exits, the previous allocator is restored. 
-For example: to temporarily switch-over to Temporary Storage, do:
-`push_allocator(temp);` as done in line (4). This is especially useful in a `push_context` block, but it can be done always. 
+`push_allocator`宏在当前作用域内更改当前上下文的分配器。
+当前作用域退出后，之前的分配器会被恢复。
+例如：要临时切换到临时存储，可以执行：
+`push_allocator(temp);` 如（4）行所示。这在`push_context`块中尤其有用，但也可以随时使用。
 
-## 25.4 What does **#no_context** mean?
-A lot of procs like write_string() and debug_break() defined in _Preload_ are marked with this directive: it tells the compiler that this proc does not use the context. 
+## 25.4 **#no_context**是什么意思？
+很多像`write_string()`和`debug_break()`这样的过程在_Preload_中被标记有这个指令：它告诉编译器该过程不使用上下文。
 
-## 25.5 Logging
-The `log()` proc from module _Basic_ used in line (5) formats a message, then sends it to `context.logger` (it automatically does a newline).
-You can pass flags, a source_identifier and data gets copied from context.
-Here is its signature:  
+## 25.5 日志记录
+在（5）行中使用的来自模块_Basic_的`log()`过程会格式化一条消息，然后发送到`context.logger`（它会自动换行）。
+你可以传递标志、源标识符，数据从上下文中复制。
+以下是它的签名：
 `log :: (format_string: string, args: .. Any, loc := #caller_location, flags := Log_Flags.NONE, user_flags : u32 = 0)`
-Log_Flags is an enum defined in module _Preload_
+`Log_Flags`是在模块_Preload_中定义的枚举。
 
-A full example of defining and using a custom logger can be found in how_to/350_logging.
+定义和使用自定义日志记录器的完整示例可以在how_to/350_logging中找到。
 
-## 25.6 Temporary storage
-Back in § 21.3.3 we saw that Temporary storage characteristics are stored in the context, namely in `context.temporary_storage`  
-In line (6) we print out a number of its properties: its size = 32 Kb,
+## 25.6 临时存储
+回到第21.3.3节，我们看到临时存储的特性存储在上下文中，即在`context.temporary_storage`中  
+在（6）行中，我们打印出它的若干属性：其大小为32 Kb，
+## 25.7 调用栈
+在 `Context_Base` 的代码第 (4) 行中，我们看到一个名为 `stack_trace` 的字段。它的作用是什么？  
+调用栈也被称为程序的 **函数调用栈**，这是一个更准确的描述，即：它是在程序执行过程中某个时间点的活动栈帧报告。它跨平台工作，并记录了所有函数调用及其在程序中的发生位置。你经常会在程序崩溃的输出中看到调用栈，它们用于调试目的。
 
-## 25.7 The stack trace
-In line (4) of the code of `Context_Base`, we see a field called `stack_trace`. What is its purpose?  
-The stack trace is also called the program's **function call stack**, which is a better description, namely: it is a report of the active stack frames at a certain point in time during the execution of a program. It works cross-platform and contains a logging of all function calls, and where they occurred in the program. You'll often see stack traces in the output of program crashes, and they are used for debugging purposes.
-
-See *25.2_stack_trace.jai*:
+查看 *25.2_stack_trace.jai*:
 ```jai
 #import "Basic";
 
@@ -194,7 +192,7 @@ main :: () {
 }
 
 /*
-/* Calling line 2B: */
+/* 调用第 2B 行: */
 x is 3
 x is 2
 x is 1
@@ -204,7 +202,7 @@ x is 0
 [proc1] at d:/Jai/The_Way_to_Jai/examples/25/25.2_stack_trace.jai:21. call depth 2
 [main] at d:/Jai/The_Way_to_Jai/examples/25/25.2_stack_trace.jai:25. call depth 1
 
-/* Calling line 2C: */
+/* 调用第 2C 行: */
 x is 3
 x is 2
 x is 1
@@ -214,7 +212,7 @@ x is 0
 'proc1' at d:/Jai/The_Way_to_Jai/examples/25/25.2_stack_trace.jai:22
 'main' at d:/Jai/The_Way_to_Jai/examples/25/25.2_stack_trace.jai:26
 
-/* with my_print_stack_trace: */
+/* 使用 my_print_stack_trace: */
 x is 3
 x is 2
 x is 1
@@ -226,19 +224,17 @@ x is 0
 */
 ```
 
-_25.2_stack_trace.jai* is an example of an example of a recursive procedure `proc1` (see line (2)), that calls itself 3 times, starting in line (3). When x gets the value 0, the proc `my_print_stack_trace` from line (1) is called, with the active `context.stack_trace` as argument. This iterates through the nodes of the stack trace, until node becomes `null`. When there is info, we print the procedure's name, the source file and line number where it is called, and the call depth, that is: how 'deep' the recursion is.  
+*25.2_stack_trace.jai* 是一个递归过程 `proc1` 的示例（见第 (2) 行），它从第 (3) 行开始调用自身 3 次。当 x 的值变为 0 时，会调用第 (1) 行的 `my_print_stack_trace` 过程，其参数是当前的 `context.stack_trace`。该过程遍历调用栈的节点，直到 node 变为 `null`。如果有信息，我们会打印过程的名称、调用时的源文件和行号，以及调用深度，即递归的深度。
+此信息非常有用，事实上在模块 _Basic_ 中有一个名为 `print_stack_trace` 的 proc，它几乎完全相同，我们在第 (2C) 行调用它。
 
-This info is so useful that there is in fact a proc `print_stack_trace` in module _Basic_, which is almost identical and which we call in line (2C).
+你也可以通过 `context.stack_trace.info.procedure_address` 获取当前 proc 的地址。  
+还有一个名为 `pack_stack_trace()` 的 proc，它可以复制一个栈跟踪，你可以将其存储在数据结构中以便进一步检查或处理。
 
-You can also get the address of the current proc through: `context.stack_trace.info.procedure_address`.  
-There is also a proc called `pack_stack_trace()`, which makes a copy of the stack trace that you can store on a data structure for further examination/processing.
+在 § 30.4.5 中我们将看到，还有一个名为 `build_options.stack_trace` 的编译选项，默认值为 true，用于在程序错误/崩溃时检查栈跟踪。启用此选项后，每次调用一个 proc 时，都会生成代码在栈上输出一个 Stack_Trace_Node 并将其链接起来，在 proc 返回时将其解除链接。如有必要，可以将其用作调试的辅助工具。
 
-In § 30.4.5 we'll see that there is also a compile option called `build_options.stack_trace`, which is by default true to examine stack traces on program errors/crashes. With this option enabled, every time a procedure is called, code is generated to output a Stack_Trace_Node on the stack and link it up, and unlink it when the procedure returns. Use it as an aid in debugging if necessary.
-
-Stack traces are useful for writing instrumentation code such as a profiler or memory debugger. `Stack_Trace_Node` and related code are defined in module _Preload_.
-
-## 25.8 The print style
-See *25.3_print_style.jai*:
+栈跟踪对于编写诸如性能分析器或内存调试器之类的 instrumentation 代码非常有用。`Stack_Trace_Node` 及相关代码定义在模块 _Preload_ 中。
+## 25.8 输出样式
+参见 *25.3_print_style.jai*:
 ```jai
 #import "Basic";
 
@@ -248,7 +244,7 @@ main :: () {
     new_context := context;
     push_context new_context {  
         format_int := *context.print_style.default_format_int;  // (1)
-        // default is:  format_int.base = 10;
+        // 默认值为: format_int.base = 10;
         for NUMBERS print("% / ", it); // => 1 / 69105 / 1491625 / 
         print("\n");
         format_int.base = 16;          // (2)
@@ -262,16 +258,15 @@ main :: () {
 }
 ```
 
-Context also contains a member called `print_style`, which contains default Formatters (see § 6.2.8) that are used in combination with `print`. Print_Style is a struct defined in _Basic/Print.jai_ and, and a variable `print_style` pointing to it is added to the Context.  
-In line (1) we take the `default_format_int` from the Context. In lines (2) and following we change the number base, and print some numbers out with that base in the new context working in a `push_context` block. As we see in line (3), once we leave that block we return to the normal defaults.
-Analogous things can be done for formatting floats, structs and arrays in a specific context.
+Context 还包含一个名为 `print_style` 的成员，它包含默认的格式化器（参见 § 6.2.8），这些格式化器与 `print` 一起使用。Print_Style 是在 _Basic/Print.jai_ 中定义的结构体，并且在 Context 中添加了一个指向它的变量 `print_style`。  
+在行 (1) 中，我们从 Context 中获取 `default_format_int`。在行 (2) 及后续行中，我们更改数字的进制，并在新的上下文中使用 `push_context` 块打印这些数字。如我们在行 (3) 中所见，一旦离开该块，我们就会回到正常的默认值。  
+类似的操作也可以用于特定上下文中格式化浮点数、结构体和数组。
+## 25.9 判断一个变量是否在栈上
+（示例取自 Jai 社区维基）
 
-## 25.9 Check if a variable is on the stack
-(Example taken from Jai Community Wiki)
+这是一个巧妙的方法，利用栈中后续变量地址递减的特性，来判断一个变量是分配在栈上还是堆上。
 
-This is a nice trick to determine whether a variable is allocated on the stack or on a heap, using the fact that subsequent variables in the stack get addresses that decrement.
-
-See *25.4_check_stack.jai*:
+查看 *25.4_check_stack.jai*:
 ```jai
 #import "Basic";
 
@@ -300,7 +295,7 @@ main :: () {
 }
 ```
 
-We first add a pointer variable `stack_base` to the context. We initialize this in line (2) by creating a `stack_value` variable, and storing this in `context.stack_base`: this serves as the lower bound for comparing addresses.  
-Then we declare `value`. We compare its address (which is *value) to a local variable `stack_value` and `context.stack_base`. If it is in the interval of these values, we conclude that the variable `value` is allocated on the stack. 
-The variable `external` on line (3) is declared with New, so is allocated on the heap. Indeed, the `is_in_stack` proc returns false.  
-If you start a new thread you need to call `init_stack_checker()` on that thread, because each thread has its own stack.
+我们首先向 context 中添加一个指针变量 `stack_base`。我们在第 (2) 行中通过创建一个 `stack_value` 变量，并将其存储在 `context.stack_base` 中来初始化它：这作为地址比较的下界。  
+然后我们声明 `value`。我们将它的地址（即 *value）与局部变量 `stack_value` 和 `context.stack_base` 进行比较。如果它处于这两个值的区间内，我们得出结论：变量 `value` 是分配在栈上的。  
+第 (3) 行中的变量 `external` 是使用 New 声明的，因此是分配在堆上的。确实，`is_in_stack` 函数返回 false。  
+如果你启动一个新线程，你需要在该线程上调用 `init_stack_checker()`，因为每个线程都有自己的栈。

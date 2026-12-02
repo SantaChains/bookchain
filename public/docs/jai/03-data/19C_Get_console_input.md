@@ -3,11 +3,11 @@ title: 19C Get console input
 section: 数组与字符串
 ---
 
-## 19C - Getting console input
-(The code in this section comes from the Jai Community Wiki.)  
-Getting string input from a user at a console (terminal) window is quite straightforward on a Linux platform:  
+## 19C - 获取控制台输入
+（本节中的代码来自 Jai 社区维基。）  
+在 Linux 平台上，从控制台（终端）窗口获取字符串输入非常简单：  
 
-See *19.7_linux_input.jai*:
+查看 *19.7_linux_input.jai*:
 ```jai
 #import "Basic";
 #import "POSIX";
@@ -15,20 +15,20 @@ See *19.7_linux_input.jai*:
 main :: () {
   buffer: [4096] u8;
   bytes_read := read(STDIN_FILENO, buffer.data, buffer.count-1);  // (1)
-  // <= This is my input!
+  // <= 这是我的输入!
   str := to_string(buffer.data, bytes_read);                      // (2)
-  print("Here is the string from console input: %\n", str);
-  // => Here is the string from console input: This is my input!
+  print("这里是从控制台输入的字符串: %\n", str);
+  // => 这里是从控制台输入的字符串: This is my input!
 }
 ```
 
-In line (1) the `read` from module _POSIX_ waits for user input. The characters the user enters until pressing the ENTER key are stored in the `buffer` array. The `to_string` proc in line (2) (discussed in § 19.7) converts this into a string `str`. `read` is in fact a C function from libc.  
-(See § 50 for another example where `read` is used.)
+在行 (1) 中，来自 _POSIX_ 模块的 `read` 函数等待用户输入。用户按下 ENTER 键前输入的字符会被存储在 `buffer` 数组中。行 (2) 中的 `to_string` 函数（在 § 19.7 中讨论）将这些字符转换为字符串 `str`。实际上，`read` 是 libc 中的 C 函数。  
+（参见 § 50 中另一个使用 `read` 的示例。）
 
 
-On Windows we can directly use the Windows APIs (namely the `ReadConsoleA` function from the Windows kernel32 system library), which makes our code a bit more complex: 
+在 Windows 平台上，我们可以直接使用 Windows API（即 Windows 内核32 系统库中的 `ReadConsoleA` 函数），这使我们的代码稍微复杂一些： 
 
-See *19.8_windows_input.jai*. 
+查看 *19.8_windows_input.jai*.
 ```jai
 #import "Basic";
 #import "Windows";
@@ -62,10 +62,10 @@ input :: () -> string {
 
 main :: () {
     stdin = GetStdHandle( STD_INPUT_HANDLE );
-    str := input();   // (1) <= This is my input!
-    print("You gave this input: %\n", str);
-    // => You gave this input: This is my input!
+    str := input();   // (1) <= 这是我的输入!
+    print("你输入的是: %\n", str);
+    // => 你输入的是: This is my input!
 }
 ```
 
-Again the input is read into a []u8 buffer `temp` and then copied with `memcpy` to the `result` string.
+同样，输入被读取到 []u8 缓冲区 `temp` 中，然后通过 `memcpy` 复制到 `result` 字符串中。

@@ -3,28 +3,27 @@ title: 26A Metaprogramming
 section: 进阶特性
 ---
 
-# 26 Metaprogramming
+# 26 元编程
 
-A 'meta-program' is a piece of code that alters (or 'programs') an existing program (another piece of code).
-In Jai, this takes place solely at compile-time. The compiler gives you the source code in AST format (Abstract Syntax Tree) for you to modify.
+一个“元程序”是一段可以修改（或“编程”）现有程序（另一段代码）的代码。
+在 Jai 中，这仅在编译期发生。编译器会将源代码以 AST 格式（抽象语法树）提供给你进行修改。
 
-> Jai offers arbitrary compile-time execution, with powerful meta-programming features to modify your code in whatever way you want, but all meta-programming is limited strictly to compile-time execution. This capability is one of the main pillars of the language.
-> One could even argue that Jai introduces another programming paradigm: "Meta-programming oriented programming" or "Compiler oriented programming".
-> In short it's about maximizing code generation at compile time with a nice tool-set: macros, types as first class values, polymorphic procedures and data structures, built-in build system, understanding of AST and so on.
+> Jai 提供了任意的编译期执行能力，拥有强大的元编程特性，可以按你想要的方式修改代码，但所有的元编程都严格限定在编译期执行。这种能力是该语言的主要支柱之一。
+> 有人甚至可以认为 Jai 引入了另一种编程范式：“以元编程为导向的编程”或“以编译器为导向的编程”。
+> 简而言之，它就是通过一个良好的工具集在编译期最大化代码生成：宏、类型作为一等值、多态过程和数据结构、内置构建系统、对 AST 的理解等等。
 
-This functionality has been built into the language from the start. Meta-programs can modify the program in arbitrarily complex ways easily. 
+这种功能从语言一开始就被构建在内。元程序可以轻松地以任意复杂的方式修改程序。
 
-In order to do meta-programming, full type-information is needed. Jai has that available at compile-time (see § 5.1.4, § 9, § 16),  but also retains static type information for every structure available at runtime (see § 26.1).
-In § 13.6 and § 15.4 we discussed some useful reflection methods for enums. In § 15.5 we highlighted useful reflection methods for structs, useful for serialization (see § 15.6).
+为了进行元编程，需要完整的类型信息。Jai 在编译期提供了这种信息（参见 § 5.1.4、§ 9、§ 16），同时也保留了在运行时所有结构的静态类型信息（参见 § 26.1）。
+在 § 13.6 和 § 15.4 中我们讨论了一些用于枚举的有用反射方法。在 § 15.5 中我们强调了用于结构体的有用反射方法，这对序列化很有帮助（参见 § 15.6）。
 
-Using type info to meta-program is also called _reflection_ or _introspection_ in other languages.
+使用类型信息进行元编程在其它语言中也被称为 _反射_ 或 _内省_。
 
-We already talked about running code at compile time as early as § 3.2.4. Jai provides full compile-time code execution, meaning that all Jai code can also be executed while compiling.
+我们早在 § 3.2.4 就已经讨论过在编译期运行代码。Jai 提供了完整的编译期代码执行能力，意味着所有的 Jai 代码也可以在编译时执行。
 
-> Because all of this processing happens at compile-time, there is a natural overlap between this chapter and § 30.
-
-## 26.1 The type table
-See *26.1_type_table.jai*:
+> 因为所有这些处理都在编译期进行，因此本章与 § 30 有自然的重叠。
+## 26.1 类型表
+见 *26.1_type_table.jai*:
 ```jai
 #import "Basic";
 #import "Compiler";
@@ -34,43 +33,42 @@ main :: () {
 
     table := get_type_table();         // (1) 
 
-    print("The type table has % entries: \n", table.count); 
-    // => The type table has 355 entries:
+    print("类型表有 % 个条目: \n", table.count); 
+    // => 类型表有 355 个条目:
     for table {
         print("%: ", it_index);
-        print("  type: % ", it.type); 
-        print("  size: %\n", it.runtime_size); 
+        print("  类型: % ", it.type); 
+        print("  大小: %\n", it.runtime_size); 
     }
 }
 
 /*
-The type table has 355 entries: 
-0:   type: INTEGER   size: 8
-1:   type: INTEGER   size: 2
-2:   type: VARIANT   size: 2
-3:   type: INTEGER   size: 1
+类型表有 355 个条目: 
+0:   类型: INTEGER   大小: 8
+1:   类型: INTEGER   大小: 2
+2:   类型: VARIANT   大小: 2
+3:   类型: INTEGER   大小: 1
 ...
-381:   type: STRUCT   size: 16
-382:   type: PROCEDURE   size: 8
-383:   type: PROCEDURE   size: 8
-384:   type: POINTER   size: 8
-385:   type: ARRAY   size: 16
+381:   类型: STRUCT   大小: 16
+382:   类型: PROCEDURE   大小: 8
+383:   类型: PROCEDURE   大小: 8
+384:   类型: POINTER   大小: 8
+385:   类型: ARRAY   大小: 16
 */
 ```
 
-Full introspection data is available for all structs, functions, and enums at runtime. A structure called **_type_table** contains all variables with their types; this is populated at compile-time. Then this data structure is stored in the data segment of the executable file, making it available at runtime.  
-Requesting type info returns a pointer to an entry in the type table that is a `Type_Info` struct.
-This structure is not directly accessible, you have to use the proc `get_type_table` from module _Compiler_,  as we did in line (1).  
-`table` has as type [] *Type_Info.  
+所有结构体、函数和枚举在运行时都可获取完整的内省数据。一个名为 **_type_table** 的结构体包含所有变量及其类型；该结构体在编译期被填充。然后这个数据结构被存储在可执行文件的数据段中，使其在运行时可用。  
+请求类型信息会返回指向类型表中一个条目的指针，该条目是一个 `Type_Info` 结构体。  
+这个结构体不能直接访问，你必须使用来自模块 _Compiler_ 的过程 `get_type_table`，如我们在 (1) 行所做的那样。  
+`table` 的类型是 [] *Type_Info。  
 
-(See also build option: `runtime_storageless_type_info`  in § 30.4.7 )
+（另请参见构建选项：`runtime_storageless_type_info` 在 § 30.4.7）
+## 26.2 使用 #run 在编译期执行代码
+我们首先在 §3.2.4 中发现了这一点。我们在 §4.2 中讨论了字节码解释器，在 §5.2.2 中看到了如何在编译期计算常量，并在 §20 中了解到如何用于调试目的。  
+我们已经知道，我们需要使用 `#run main()` 来在编译期运行整个程序。  
+事实上，任何代码（一行代码、一段代码或一个过程）都可以使用 **#run** 在编译期运行。#run 会生成一个常量作为结果。
 
-## 26.2 Running code at compile time with #run
-We first discovered that this was possible in §3.2.4. We talked about the bytecode interpreter in § 4.2, saw how constants can be calculated at compile time in §5.2.2, and how this can be used for debugging purposes in § 20.  
-We already know that we need to use `#run main()` to run the whole program at compile-time.
-In fact, any code (a code-line, a block of code or a procedure) can be run at compile time with **#run**. #run produces a constant as result.
-
-See *26.2_run.jai*:
+查看 *26.2_run.jai*:
 ```jai
 #import "Basic";
 #import "Math";
@@ -86,7 +84,7 @@ result := #run proc2();   // (2) => This is proc2 :: ()
 PIA :: #run compute_pi();  // (3)
 
 compute_pi :: () -> float {
-  // calculate pi using the Leibniz formula.
+  // 使用莱布尼茨公式计算 pi。
   n := 1.0;
   s := 1.0;
   pi := 0.0;
@@ -103,13 +101,12 @@ globvar := 0;
 #run { globvar = 108; } // (7A)
 
 main :: () {
-    proc1();        // => This is proc1 :: () - proc1 is called at run-time
+    proc1();        // => This is proc1 :: () - proc1 在运行时被调用
 
     print("result is %\n", result); // => result is 42   
     print("PIA is %\n", PI); // => PIA is 3.141699
 
-    // PIA2 :: compute_pi(); // (3B) Error: Declaration claims to be 
-    // constant, but uses an expression that is not constant.
+    // PIA2 :: compute_pi(); // (3B) 错误：声明声称是常量，但使用了非常量表达式。
     PIA2 := compute_pi();
 
     print("globvar at runtime is: %\n", globvar); 
@@ -131,62 +128,60 @@ main :: () {
     v: Vector3;
     v = .{cast(float) #run sin(R22 * .5), 1, 0};
     TAU :: 6.0;
-    // v2 = .{sin(TAU * .5), 1, 0}; // Error: All values provided in a struct literal must 
-    // be constant, but argument 1 is not.
+    // v2 = .{sin(TAU * .5), 1, 0}; // 错误：结构字面量中提供的所有值必须是常量，但参数 1 不是。
 }
+```
 
-/* Output when compiling:
+/* 编译时输出：
 This is proc1 :: ()
 This is proc2 :: ()
 I am running this block only at compile-time!
 */
 
-/* Output when running:
+/* 运行时输出：
 This is proc1 :: ()
 result is 42
 PI is 3.141699
 a=1000, b=1001
 */
-```
 
-In line (1) we see how to run a procedure: `#run proc1();`
-Line (2) runs a proc and assigns its return value to a variable `result`, so that when the program really starts to run, `result` starts off with the assigned value.  
-This way we can run an expensive proc at compile-time, so that its result can be used in run-time.  
+在行 (1) 中我们看到如何运行一个过程：`#run proc1();`  
+行 (2) 运行一个过程并将它的返回值赋给变量 `result`，这样当程序真正开始运行时，`result` 会带有这个赋值。  
+这样我们可以在编译期运行一个耗时的过程，使其结果可以在运行时使用。  
 
-A more concrete example of this is presented in line (3), where the value of the constant PI is being calculated at compile-time. Notice the error for line (3B): a constant cannot be calculated by a proc, but of course PIA2 := compute_pi(); is ok.   
-In lines (4)-(5) two lambdas are called at compile-time. Line (6) shows the same for a simple code block. Make sure you understand the difference between the two outputs.
+一个更具体的例子是在行 (3)，其中计算常量 PI 的值在编译期进行。注意行 (3B) 的错误：一个常量不能由一个过程计算，但当然 `PIA2 := compute_pi();` 是可以的。  
+在行 (4)-(5) 中，两个 lambda 在编译期被调用。行 (6) 展示了相同的情况，一个简单的代码块。确保你理解两种输出之间的区别。
+#run 可以访问和修改全局变量，默认情况下，当输出可执行文件时，全局变量会重置为原始默认值（见第7A-B行）。如果你不想这样，使用 `#no_reset`（见 § 26.2.2）。
 
-#run can access and modify globals and by default, global variables will be reset back to the original default values when outputting the executable (see lines 7A-B).  If you don't want that, use `#no_reset` (see § 26.2.2).
-
-> Summary: difference between running at compile-time and at runtime:
+> 总结：编译期执行与运行时执行的区别：
 ```jai
 proc1 :: () { ... }
 
-#run proc1();   // (1) running byte-code at compile time
+#run proc1();   // (1) 在编译期运行字节码
 
 main :: () {
-    proc1();    // (2) running native code at runtime
+    proc1();    // (2) 在运行时运行本地代码
 }
 ```
 
-**How does it work?**  
-The code pieces that should run at compile-time are first converted to byte-code, which is then run in an interpreter. It also loads dll's dynamically and looks up in them what is needed. That's why compile-time execution runs a little slower than normal run-time.
+**它是如何工作的？**  
+应该在编译期运行的代码片段首先被转换为字节码，然后在解释器中运行。它还会动态加载 dll 并在其中查找所需内容。这就是为什么编译期执行比正常运行时执行稍慢。
 
-**These are some useful applications:**  
-- Test conditions before compiling:  
-  `#run assert(condition)` will not compile if condition is false.
--  Insert build-time data, for example results of calculations that can be done at compile-time instead of at runtime: 		`srgb_table: [] float = #run generate_linear_srgb();`
-or sometimes called:	_"Bake the data into the program binary"_
-- Run test cases;
-- Do code style checks, run automated code review (house style);
-- Dynamically generate code and insert it to be compiled: this is what meta-programming is all about;
-- Contact a build server and retrieve/send build data
-- Download the OpenGL spec and build the most recent gl.h header file
-But: you can't run FFI (see § 29) during a #run.
+**这些是有用的应用：**  
+- 在编译前测试条件：  
+  `#run assert(condition)` 如果 condition 为 false 将不会编译。
+- 插入构建时数据，例如可以在编译期而不是运行时计算的结果：		`srgb_table: [] float = #run generate_linear_srgb();`
+有时也称为：_"将数据烘焙进程序二进制文件中"_
+- 运行测试用例；
+- 进行代码风格检查，运行自动化代码审查（house style）；
+- 动态生成代码并插入以编译：这就是元编程的核心；
+- 联系构建服务器并获取/发送构建数据
+- 下载 OpenGL 规范并构建最新的 gl.h 头文件
+但：你不能在 #run 中运行 FFI（见 § 29）。
 …
 
-The following program will make the difference between compile-time and run-time even clearer.
-See *26.15_comprun.jai*:
+下面的程序将使编译期和运行时的区别更加清晰。
+参见 *26.15_comprun.jai*:
 ```jai
 #import "Basic";
 
@@ -225,42 +220,41 @@ The value of x is 6, of type u8.
 */
 ```
 
-Here we have a proc `comprun` in which line (1) will run at compile-time (because of #run), and where line (2) will work at run-time.  
-The three lines following (3) only activate the #run 1 time, because all expressions with which it is called are of the same type u8. It only needs to build once. But at runtime the procedure is called and prints out 3 times.In line (4), comprun is called with a new type 'float', so it compiles again, which we can see because #run executes for the 2nd time.  
-Line (5) doesn't trigger a re-compilation, because the parameter is also of type float. But line (6) re-compiles, because now a string is passed. (7) doesn't recompile, because there is already a compiled form for comprun with T == u8.
-Note that the order of the #run's can vary, because compilation works multi-threaded.
+在这里我们有一个 proc `comprun`，其中第 (1) 行会在编译期运行（因为有 #run），而第 (2) 行会在运行时运行。  
+接下来的三行 (3) 只激活 #run 一次，因为所有调用它的表达式都是相同类型 u8。它只需要构建一次。但在运行时，该过程被调用并打印三次。在第 (4) 行，comprun 以新类型 'float' 被调用，因此再次编译，我们可以通过 #run 执行第二次来看到这一点。  
+第 (5) 行不会触发重新编译，因为参数类型也是 float。但第 (6) 行会重新编译，因为现在传递的是字符串。第 (7) 行不会重新编译，因为已经存在 T == u8 的 comprun 编译形式。
+注意 #run 的顺序可能会有所不同，因为编译过程是多线程进行的。
 
-#run can also return basic struct values or multidimensional arrays. Complications can arise because of pointers inside structs, and values that are not retained between compile-time and run-time. In order to modify more complex data structures with #run, the #no_reset directive can be useful (see § 26.2.2).
+#run 也可以返回基本结构体值或多维数组。由于结构体内部的指针以及编译期和运行期之间值不保留的情况，可能会出现复杂情况。为了使用 #run 修改更复杂的数据结构，#no_reset 指令可能会很有用（参见 § 26.2.2）。
+### 26.2.1 #compile_time 指令
+有了这些元编程功能，了解自己是在编译期还是在真正运行时就变得很重要了。幸运的是，有一个 **#compile_time** 指令，在编译期为 true，运行时为 false。但它不能作为常量使用。
 
-### 26.2.1 The #compile_time directive
-With all these meta-programming functionalities, it can be important to know when you are running in compile-time and when you are 'really' running. Luckily there is a **#compile_time** directive, that is true at compile-time, and false at run-time. However it cannot be used as a constant.
-
-See *26.3_ct.jai*:
+见 *26.3_ct.jai*:
 ```jai
 #import "Basic";
 
 main :: () {
-    print("#compile_time is %\n", #compile_time); // => #compile_time is false
+    print("#compile_time 是 %\n", #compile_time); // => #compile_time 是 false
 
     if #compile_time {
-        #run print("compile time.\n");
+        #run print("编译期。\n");
     } else {
-        print("not compile time.\n"); // => not compile time
+        print("不是编译期。\n"); // => 不是编译期
     }
 }
 
-#run main(); // => #compile_time is true
+#run main(); // => #compile_time 是 true
 ```
 
-#compile_time is true when doing #run, comment this out to see it becoming false.
-Use this for example when you want a procedure to do something different at compile_time, as opposed to run-time.
+#compile_time 在执行 #run 时为 true，注释掉此行以看到它变为 false。
+例如，当你希望一个过程在编译期和运行时执行不同的操作时，可以使用此指令。
 
-### 26.2.2 The #no_reset directive
-When variables get values at compile-time, these values are reset (initialized to zeros) before running the program. 
-The `#no_reset` directive tells the compiler that the value of a variable can be retained from compile-time to run-time.
-This is shown in the following program:
+### 26.2.2 #no_reset 指令
+当变量在编译期获得值时，这些值在程序运行前会被重置（初始化为零）。
+`#no_reset` 指令告诉编译器变量的值可以从编译期保留到运行期。
+以下程序展示了这一点：
 
-See *26.4_no_reset.jai*:
+见 *26.4_no_reset.jai*:
 ```jai
 #import "Basic";
 
@@ -282,20 +276,19 @@ array: [4] int;
 }
 
 main :: () {
-    print("globvar at runtime is: %\n", globvar); // (1B) => globvar at runtime is: 108
+    print("globvar 在运行时是: %\n", globvar); // (1B) => globvar 在运行时是: 108
 
     print("%\n", array);   // (4) => [0, 0, 0, 0] 
     print("%\n", arraynr); // (5) => [1, 2, 3, 4]
 }
 ```
-In contrast to what happened in program 26.2_run.jai, because `globvar` is preceded by #no_reset, it retains its value at runtime (see lines 1A-B).  
-As a 2nd example, although both arrays `array` and `arraynr` get values at compile-time in line (3), array has 0 values at runtime (see line (4)). To counter this behavior (see line (5)), prefix the array when defined with the **#no_reset** directive, as we did for `arraynr` in line (2).
+与程序 26.2_run.jai 中的情况不同，因为 `globvar` 前有 #no_reset，它在运行时保留了其值（见行 1A-B）。
+作为第二个例子，虽然数组 `array` 和 `arraynr` 在行 (3) 中都获得了编译期的值，但 `array` 在运行时的值为 0（见行 (4)）。为了抵消这种行为（见行 (5)），在定义数组时前缀 **#no_reset** 指令，如我们在行 (2) 中对 `arraynr` 所做的那样。
+### 26.2.3 在编译期计算结构体并在运行时获取
+以下代码展示了如何在编译期计算一个结构体，然后将其内存表示（存储为[]u8），并在运行时获取它：
+（示例来自 Jai 社区 - Wiki）
 
-### 26.2.3 Computing a struct at compile-time and retrieving at run-time
-The following code shows how to compute a struct at compile-time, then stash its memory representation (into an []u8), and then retrieve it at runtime:
-(example from Jai Community - Wiki)
-
-See *26.30_stash_struct.jai*:
+参见 *26.30_stash_struct.jai*:
 ```jai
 #import "Basic";
  
@@ -307,7 +300,7 @@ st : Stock;
 st_data :: #run store_as_u8(make_struct());   // (1) 
  
 make_struct :: () -> Stock {
-    // compute a struct
+    // 计算一个结构体
     return Stock.{12};
 }
 
@@ -334,18 +327,17 @@ main :: () {
 }
 ```
 
-In line (1), the struct's data are computed and stored as a []u8 with #run at compile time. At run-time, we see in line (2) that the struct is zeroed. But we can restore its data from the []u8 st_data, as shown in line (3). This process is sometimes called "baking a struct".
+在行 (1) 中，结构体的数据在编译期被计算并以 []u8 的形式存储，使用 #run。在运行时，我们在行 (2) 中看到结构体被初始化为零值。但我们可以从 []u8 st_data 中恢复其数据，如行 (3) 所示。这个过程有时被称为“烘焙结构体”。
+## 26.3 使用 #if 条件编译
+if 以及其所有运行时变体在 § 14 中讨论过。if 后面的代码总是被编译进可执行文件中，这是我们想要的：在大多数情况下，条件依赖于一个或多个变量，因此有时为真，有时为假。
+但有时我们希望仅在某个条件为真时编译一段代码。这与 #assert（见 20.2.1）有点相似。
+例如：
+- 当我们在开发或测试环境中运行时，某些代码可能与生产环境不同；
+- 根据我们运行的操作系统，可能需要其他代码；
 
-## 26.3 Compiling conditionally with #if
-if and all its run-time variants where discussed in § 14. The code following an if is always compiled into the executable, and that is what we want: in most cases the condition depends on a variable(s), so one time it is true, the other time it is false.
-But it could be useful to compile a piece of code only when a certain condition is true. This is a bit similar to #assert (see 20.2.1).  
-For example: 
-- when we run in a development- or test-environment, some code could be different than in a production environment;
-- other code could be needed, depending on the operating system on which we run;
+这正是 **#if** 的作用：
 
-This is exactly what **#if** does:
-
-See *26.5_if.jai*:
+参见 *26.5_if.jai*：
 ```jai
 #import "Basic";
 #import "Math";
@@ -400,36 +392,36 @@ main :: () {
 }
 ```
 
-At the start of a program compilation, the operating system on which it runs is stored in the global compiler constant OS (see line (1)). We check in line (2) whether this is ".WINDOWS". Only then line (3) is compiled into the executable. In other words: the 2nd #if-construct for .LINUX is not compiled into the executable when we compile on another OS!  
-In line (4) and following, we use this to test on a CONSTANT defined by our program itself.
-Line (5) shows that #if can also be used inside enums to conditionally define new enum values.  
-The same is true for struct fields, see line (6).
+在程序编译开始时，操作系统信息被存储在全局编译常量 OS 中（见第 (1) 行）。我们在第 (2) 行检查该值是否为 ".WINDOWS"。只有在该条件成立时，第 (3) 行才会被编译进可执行文件。换句话说：当我们在其他操作系统上编译时，第二个 #if 构造用于 .LINUX 的代码不会被编译进可执行文件！
+在第 (4) 行及之后，我们使用它来测试我们程序自身定义的常量。
+第 (5) 行显示 #if 也可以在枚举中使用，以有条件地定义新的枚举值。
+结构体字段也是如此，见第 (6) 行。
 
-Note that the condition after #if must be a compile-time constant (can be checked with `is_constant`, see § 5.2.2). This includes anything calculated with #run. Also all code after #if / else branches must be syntactically correct, and the code blocks after #if / else define no scope of their own (contrary to if / else blocks).  
-#if's can also be nested.
+请注意，#if 后的条件必须是一个编译期常量（可以用 `is_constant` 检查，见 § 5.2.2）。这包括任何通过 #run 计算得到的内容。此外，所有 #if / else 分支之后的代码必须语法正确，且 #if / else 后的代码块不构成自己的作用域（与 if / else 块不同）。
+#if 也可以嵌套。
 
-> #if is tested at compile-time. When its condition returns true, that block of code is compiled, otherwise it is not compiled.
+> #if 在编译期进行测试。当其条件返回 true 时，该代码块会被编译，否则不会被编译。
 
-Summarized:  
-> If the condition that follows is false:
-> if will not execute the block  
-> #if will not compile the block
+总结：
+> 如果后续的条件为假：
+> if 不会执行该代码块
+> #if 不会编译该代码块
 
-Caution: there is no #else, just use else.  
-For one-liners, there is #ifx (see line (7)).
+注意：没有 #else，只需使用 else。  
+对于单行语句，有 #ifx（见第7行）。
 
-Using this feature, code can be conditionally compiled and included in the resulting executable, depending on the target environment (development, test, release) or target platform (different OS's).
+使用此功能，代码可以根据目标环境（开发、测试、发布）或目标平台（不同的操作系统）进行条件编译，并包含在最终的可执行文件中。
 
-Here is a way to use it in debugging to print out info you want to inspect; in production this code will not be compiled, only the else branch:
+以下是在调试时打印你想要检查的信息的一种方式；在生产环境中，这段代码不会被编译，只会执行 else 分支：
 ```
-// define a constant DEBUG :: TRUE; // change to false for production
+// 定义一个常量 DEBUG :: TRUE; // 生产环境改为 false
 #if DEBUG {
     print(debug_info);
 } else {
-    // do normal processing
+    // 执行正常处理
 }
 ```
-This technique is used in the _Basic_ module to load specific code depending on the OS:
+这种技术在 _Basic_ 模块中用于根据操作系统加载特定代码：
 ```jai
 #if OS == .WINDOWS {
     #load "windows.jai";
@@ -443,9 +435,9 @@ This technique is used in the _Basic_ module to load specific code depending on 
     #load "osx.jai";
 }
 ```
-There is a nice illustration of this in example § 29.8.
+在示例 § 29.8 中有对此的详细说明。
 
-The same idea works for importing modules, for example:  
+同样的思路也适用于导入模块，例如：  
 ```jai
 #import "Basic";
 #import "Compiler";
@@ -464,13 +456,12 @@ The same idea works for importing modules, for example:
 }
 ```
 
-See also jai\examples\system_info for how to display info of your OS and the hardware on which it runs.
+另请参见 jai\examples\system_info，了解如何显示你所运行的操作系统及其硬件信息。
+## 26.4 使用 #insert 插入代码
+**#insert** 指令允许你插入代码。它将一段编译期生成的代码（以字符串形式表示，或以其他方式表示为数据）插入到一个过程或结构体中。
 
-## 26.4 Inserting code with #insert
-The **#insert** directive lets you insert code. It inserts a piece of compile-time generated code represented as a string (or code that has been represented as data in some other way) into a procedure or a struct.
-
-### 26.4.1 Inserting code strings with #insert
-See *26.6_insert.jai*:
+### 26.4.1 使用 #insert 插入代码字符串
+参见 *26.6_insert.jai*：
 ```jai
 #import "Basic";
 
@@ -497,19 +488,19 @@ main :: () {
 }
 ```
 
-This is illustrated in line (1): there `#insert` takes a string containing a line of code, and inserts it as code at that location in the source. Line (2) shows that it also can be used at an expression level.  Line (3) shows how a multi-line string can be inserted as a piece of code.  
-And of course the string that you #insert is checked that it is valid Jai code while compiling.
+这在第(1)行中有所体现：此时 `#insert` 接收一个包含一行代码的字符串，并在源代码的该位置插入该代码。第(2)行展示了它也可以在表达式层面使用。第(3)行展示了如何将一个多行字符串作为代码插入。  
+当然，你通过 `#insert` 插入的字符串在编译时会被检查是否为有效的 Jai 代码。
 
-### 26.4.2 Inserting compile-time generated strings with #insert
-Now we are going to combine #insert with #run:
+### 26.4.2 使用 #insert 插入编译期生成的字符串
+现在我们将 `#insert` 与 `#run` 结合使用：
 
-See *26.35_insert_string_from_proc.jai*:
+参见 *26.35_insert_string_from_proc.jai*：
 ```jai
 #import "Basic";
 
-// helper proc to generate a string that represents code
+// 帮助过程生成表示代码的字符串
 gen_code :: (v: int) -> string {
-  // compile-time string alloc and format!
+  // 编译期字符串分配和格式化!
   return tprint("x *= %;", v);
 }
 
@@ -523,25 +514,24 @@ main :: () {
     #insert "x *= 3;";          // (1)
     print("%\n", x); // => 9
 
-    // generate and insert x *= 3;
+    // 生成并插入 x *= 3;
     #insert #run gen_code(3);   // (2)
-    print("%\n", x); // prints 27
+    print("%\n", x); // 输出 27
 
-    // compile-time run factorial(3) to produce 6
-    // insert code x *= 6
+    // 在编译期运行 factorial(3) 以生成 6
+    // 插入代码 x *= 6
     #insert #run gen_code(factorial(3));
-    print("%\n", x); // print 54
+    print("%\n", x); // 输出 54
 }
 ```
 
-In line (1) we just insert the statement `x *= 3;`.
-In line (2) we do the same, but now the string used by #insert is generated by the helper procedure `gen_code`.    
-Then we let a call to factorial(3) supply the argument for `gen_code`.  
-So at compile-time we can execute arbitrary Jai code that generates and inserts strings!
-
-### 26.4.3 Using #insert with multi-line strings
-Here is a more useful example, where #insert is used with multi-line strings:  
-See *26.24_insert_multi.jai*:
+在第(1)行中，我们直接插入语句 `x *= 3;`。
+在第(2)行中，我们同样进行插入，但此时 `#insert` 使用的字符串由帮助过程 `gen_code` 生成。
+然后我们让对 `factorial(3)` 的调用为 `gen_code` 提供参数。
+因此，在编译期我们可以执行任意的 Jai 代码，以生成并插入字符串!
+### 26.4.3 使用 #insert 与多行字符串
+下面是一个更有用的例子，其中使用 #insert 与多行字符串：  
+参见 *26.24_insert_multi.jai*:
 ```jai
 #import "Basic";
 
@@ -582,22 +572,21 @@ End of the report - count is: 5.
 */
 ```
 
-You can see that it is real code, because variable `count` is incremented. Header, body, and footer are known at compile-time because of the $'s, so we can #insert them. This gives you some flexibility for constructing code.
-
-### 26.4.4 Using #insert -> string
-Even the entire contents of a struct can be made through a `#insert -> string` construction. This takes the form:
+你可以看到这是真实代码，因为变量 `count` 被递增了。由于使用了 $ 符号，header、body 和 footer 在编译期已知，因此可以 #insert 它们。这为你构造代码提供了一些灵活性。
+### 26.4.4 使用 #insert -> string
+甚至结构体的全部内容也可以通过 `#insert -> string` 构造来实现。其形式为：
 ```jai
 A_Type :: struct( ... ) {
     #insert -> string { ... }
 }
 ``` 
-The `#insert -> string` is in fact a short (lambda) form for:  
+实际上 `#insert -> string` 是一种简写（lambda）形式，等价于：
 `#insert #run () -> string {  ...  }();`
-`() -> string` is the declaration of the lambda, { ... } is its code, and it is called with the last () pair like this: `{  ...  }()`
-Instead of an anonymous proc, this form can also take a named procedure, like:  `#insert #run set_diagonals_to_1(N)`.  
-Here is an example where this is used to make an identity matrix (example taken from how_to/600):
+`() -> string` 是 lambda 的声明，{ ... } 是其代码，最后的 () 对是这样调用的：`{  ...  }()`
+除了匿名过程，这种形式也可以使用命名过程，例如：`#insert #run set_diagonals_to_1(N)`。  
+以下是一个使用该方式生成单位矩阵的例子（例子取自 how_to/600）：
 
-See *26.25_insert_ident_matrix.jai*:
+参见 *26.25_insert_ident_matrix.jai*:
 ```jai
 #import "Basic";
 
@@ -635,33 +624,32 @@ The matrix contains:
 */
 ```
 
-`Matrix` is a struct with parameter N, which defines the size of the `items` array, which is initialized to all zeros (0) in line (1). In line (2) the matrix is transformed to an identity matrix, using `#insert #run proc()`, where the concrete proc here returns a string. Remember you can view the generated string in the .build/.added_strings_w2.jai file.
+`Matrix` 是一个带有参数 N 的结构体，它定义了 `items` 数组的大小，该数组在第 (1) 行初始化为全零（0）。在第 (2) 行，使用 `#insert #run proc()` 将矩阵转换为单位矩阵，其中具体的过程返回一个字符串。请记住，你可以查看生成的字符串内容，路径为 .build/.added_strings_w2.jai 文件。
 
-(This mechanism is also applied in the unroll for loop in § 26.5.2, and in the construction of an SOA struct, see § 26.10.2).
+（此机制也应用于 § 26.5.2 中的展开循环，以及 § 26.10.2 中的 SOA 结构体构造。）
 
-The code we write in the string might not be valid
-
-### 26.4.5 Type Code and #code
-Instead of using #insert with strings, we can also let it work directly with Code, which is better for type safety.  
-A variable of type Code can be constructed by using the **#code** directive:  
-`#code { // a code block }`, like `#code { x += 7 }`   
-This can also be one line, as follows:  
+我们在字符串中编写的代码可能无效
+### 26.4.5 类型代码和 #code
+而不是使用 #insert 与字符串，我们也可以让它直接与 Code 工作，这在类型安全方面更好。  
+一个类型为 Code 的变量可以通过使用 **#code** 指令来构造：  
+`#code { // 一个代码块 }`，例如 `#code { x += 7 }`   
+这也可以是一行，如下所示：  
 `code :: #code a := Vector3.{1,2,3};`  
-or:  
+或：  
 `#code (a < b)`  
-All these expressions have type Code.
-See an example of use in § 26.5.2
+所有这些表达式都有类型 Code。
+参见 § 26.5.2 中的使用示例
 
-You can convert a #code during compile-time execution back-and-forth to the syntax tree structures (AST) defined in Compiler. Also you can take a Code, convert it to the tree, manipulate around with the tree, and resubmit the changed tree.
+你可以在编译期执行期间将 #code 转换为 Compiler 中定义的语法树结构（AST），也可以将 Code 转换为树，对树进行操作，然后重新提交修改后的树。
 
-Here are some use-cases :
-See *26.26_insert_code.jai*:
+以下是一些使用场景：
+参见 *26.26_insert_code.jai*:
 ```jai
 #import "Basic";
 
 what_type :: ($c: Code) {                   // (2)
     T :: c.type;
-    print("T is %\n", T);
+    print("T 是 %\n", T);
 }
 
 main :: () {
@@ -673,18 +661,18 @@ main :: () {
     #insert -> Code {                       // (1)
         return #code x = (x * 10) + 3495;
     }
-    print("x is %\n", x); // => x is 69105
+    print("x 是 %\n", x); // => x 是 69105
     assert(x == 69105);
 
-    what_type(2 + 3 + 4);           // (3A) => T is s64
-    what_type("Hello, Sailor!");    // (3B) => T is string
+    what_type(2 + 3 + 4);           // (3A) => T 是 s64
+    what_type("Hello, Sailor!");    // (3B) => T 是 string
 }
 ```
-In line (0) we make a variable c of type Code with the same code. 
-In the same way as you can do a #insert -> string (see previous §), you can make a `#insert -> Code {  return #code  ...   }` (see line (1)).
-`#insert` can also take a variable c of type Code, e.g.: `#insert(c: Code);`.  
+在行 (0) 我们创建了一个类型为 Code 的变量 c，其代码相同。  
+与你可以在 #insert -> string（参见前一节）中做的方式相同，你也可以创建一个 `#insert -> Code {  return #code  ...   }`（参见行 (1)）。  
+`#insert` 也可以接受一个类型为 Code 的变量 c，例如：`#insert(c: Code);`。  
 
-It is also often used in the body of a macro like this:  
+它也经常用于宏的主体中，如下所示：  
 ```jai 
 some_macro :: (body: Code) #expand {
     ...
@@ -693,11 +681,11 @@ some_macro :: (body: Code) #expand {
 }
 ```
 
-In lines (3A-B) we call a proc `what_type` (defined in line (1)) with a constant Code argument. The $c ensures that it is constant (see § 22.6)
-Making `what_type` a macro would also ensure that c is constant.  
-For non-constant code arguments, you can use the proc `get_root_type` from the _Compiler_ module (see examples/code_type.jai).
+在行 (3A-B) 中，我们调用一个名为 `what_type` 的过程（在行 (1) 中定义），并传入一个常量 Code 参数。$c 确保其为常量（参见 § 22.6）  
+将 `what_type` 定义为宏也可以确保 c 是常量。  
+对于非常量的代码参数，你可以使用 _Compiler_ 模块中的 `get_root_type` 过程（参见 examples/code_type.jai）。
 
-(See also § 26.5 Macros, specifically `macroi` in the first example.)
+（参见 § 26.5 宏，特别是第一个示例中的 `macroi`）
 
-**Some wise words**
-Excessive compile-time code is more complex and harder to understand. With great power comes great responsibility.
+**一些明智的话**
+过多的编译期代码更加复杂且难以理解。权责相配。

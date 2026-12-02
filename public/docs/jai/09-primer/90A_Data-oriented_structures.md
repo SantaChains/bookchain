@@ -3,9 +3,9 @@ title: Data-Oriented Structures
 section: Primer 专题
 ---
 
-**SOA AND AOS**
+**SOA 和 AOS**
 
-Modern processors and memory models are much faster when spatial locality is adhered to. This means that grouping together data that is modified at the same time is advantageous for performance. So changing a struct from an array of structures (AoS) style:
+现代处理器和内存模型在遵循空间局部性时速度会显著提升。这意味着将同时被修改的数据组合在一起对性能是有利的。因此，将结构体从数组的结构（AoS）风格：
 
 ```cpp
 struct Entity {
@@ -14,7 +14,7 @@ struct Entity {
     // ... many other members here
 };
 
-Entity all_entities[1024]; // An array of structures
+Entity all_entities[1024]; // 一个结构体数组
 
 for (int k = 0; k < 1024; k++)
     update_position(&all_entities[k].position);
@@ -23,7 +23,7 @@ for (int k = 0; k < 1024; k++)
     update_orientation(&all_entities[k].orientation);
 ```
 
-to a structure of arrays (SoA) style:
+转换为结构体数组（SoA）风格：
 
 ```cpp
 struct Entity {
@@ -32,7 +32,7 @@ struct Entity {
     // ... many other members here
 };
 
-Entity all_entities; // A structure of arrays
+Entity all_entities; // 一个结构体数组
 
 for (int k = 0; k < 1024; k++)
     update_position(&all_entities.positions[k]);
@@ -41,9 +41,9 @@ for (int k = 0; k < 1024; k++)
     update_orientation(&all_entities.orientations[k]);
 ```
 
-can improve performance a great deal because of fewer cache misses.
+可以显著提升性能，因为缓存缺失会减少。
 
-However, as programs get larger, it becomes much more difficult to reorganize the data. Testing whether a single, simple change has any effect on performance can take the developer a long time, because once the data structures must change, all of the code that acts on that data structure breaks. So Jai provides mechanisms for automatically transitioning between SoA and AoS without breaking the supporting code. For example:
+然而，随着程序规模变大，重新组织数据变得越来越困难。测试一个简单更改是否对性能有影响可能需要开发者花费很长时间，因为一旦数据结构发生变化，所有操作该数据结构的代码都会出错。因此，Jai 提供了机制，可以在不破坏支持代码的情况下自动在 SoA 和 AoS 之间切换。例如：
 
 ```cpp
 Vector3 :: struct {
@@ -52,7 +52,7 @@ Vector3 :: struct {
     z: float = 9;
 }
 
-v1 : [4] Vector3;     // Memory will contain: 1 4 9 1 4 9 1 4 9 1 4 9
+v1 : [4] Vector3;     // 内存将包含：1 4 9 1 4 9 1 4 9 1 4 9
 
 Vector3SOA :: struct SOA {
     x: float = 1;
@@ -60,10 +60,10 @@ Vector3SOA :: struct SOA {
     z: float = 9;
 }
 
-v2 : [4] Vector3SOA;  // Memory will contain: 1 1 1 1 4 4 4 4 9 9 9 9
+v2 : [4] Vector3SOA;  // 内存将包含：1 1 1 1 4 4 4 4 9 9 9 9
 ```
 
-Getting back to our previous example, in Jai:
+回到我们之前的例子，在 Jai 中：
 
 ```cpp
 Entity :: struct SOA {
@@ -81,4 +81,4 @@ for k : 0..all_entities.count-1
     update_orientation(&all_entities[k].orientation);
 ```
 
-Now the only thing that needs to be changed to convert between SoA and AoS is to insert or remove the `SOA` keyword at the struct definition site, and Jai will work behind the scenes to make everything else work as expected.
+现在，只需在结构体定义处插入或删除 `SOA` 关键字，就可以在 SoA 和 AoS 之间进行转换，Jai 会在后台自动处理其余部分，使其按预期工作。

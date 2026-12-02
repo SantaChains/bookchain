@@ -3,15 +3,14 @@ title: 27A Working with Files
 section: 系统编程
 ---
 
-# 27 Working with Files
+# 27 文件操作
 
-Manipulation of files is a common requirement for every type of program. Jai has a _File_ module which takes care of that, so we have to import it in code that needs this functionality (see line (1) in code below). There are also the following modules: _File_Utilities_, _File_Async_  and _File_Watcher_  
-Because of the OS differences, there is often a Windows variant and a Unix variant of the File procedures.
+文件操作是每种程序的常见需求。Jai 有一个 _File_ 模块来处理这些操作，因此在需要此功能的代码中，我们必须导入该模块（见下方代码中的 (1) 行）。还有以下模块：_File_Utilities_、_File_Async_ 和 _File_Watcher_  
+由于操作系统差异，文件操作通常有 Windows 版本和 Unix 版本。
 
-Here are some examples of the most common operations:
-
-## 27.1 Basic file operations
-See *27.1_working_with_files.jai*:
+以下是一些最常见的操作示例：
+## 27.1 基本文件操作
+查看 *27.1_working_with_files.jai*:
 ```jai
 #import "Basic";
 #import "File";               // (1)
@@ -112,65 +111,64 @@ Sailor!
 */
 ```
 
-If you need to create a folder from code, do it as in line (2). Similarly, you have delete_directory to remove a folder.  
-To test whether a file already exists, use `file_exists` as in line (3).  
-Use `write_entire_file` (see line (4)) to write a string to a file, creating the file when it does not exist.   
-This proc can also take a `*builder`, where `builder` is a String Builder.  
-`read_entire_file` (line (5)) reads the contents of a file and returns it as a string. The filename can also be stored in a variable instead of a constant.   
-Whenever a proc returns a bool variable indicating the success of the operation, you can test on it like this:
+如果需要从代码中创建一个文件夹，可以像第(2)行那样操作。同样，你可以使用 `delete_directory` 来删除一个文件夹。  
+要测试文件是否已经存在，可以使用 `file_exists`，如第(3)行所示。  
+使用 `write_entire_file`（见第(4)行）将字符串写入文件，当文件不存在时会创建该文件。   
+此过程还可以接受一个 `*builder`，其中 `builder` 是一个字符串构建器。  
+`read_entire_file`（第(5)行）读取文件内容并将其返回为字符串。文件名也可以存储在变量中而不是常量中。
+每当一个 proc 返回一个表示操作是否成功的 bool 变量时，你可以这样测试它：
 * if success {  }
   else {  }
 * if !success return;
 * assert(success);
 
-If the file read returns an error, the program outputs a message like:
+如果文件读取返回错误，程序会输出类似以下的信息：
 ```
-Could not open file "assets/example.txt": code 2, The system cannot find the file specified.
-d:/Jai/The_Way_to_Jai/examples/27/27.1_working_with_files.jai:34,5: Assertion failed: 
-Error. Cannot read file.
+无法打开文件 "assets/example.txt": 代码 2, 系统找不到指定的文件。
+d:/Jai/The_Way_to_Jai/examples/27/27.1_working_with_files.jai:34,5: 断言失败： 
+错误。无法读取文件。
 
-Stack trace:
+堆栈跟踪：
 c:/jai/modules/Preload.jai:350: default_assertion_failed
 c:/jai/modules/Basic/module.jai:72: assert
 d:/Jai/The_Way_to_Jai/examples/27/27.1_working_with_files.jai:34: main
-A breakpoint was hit, but no debugger is attached.
+触发了断点，但未连接调试器。
 ```
 
-The `file_open` operation (line (6)) has the following signature:  
+`file_open` 操作（第 6 行）具有以下签名：  
 `file_open :: (name: string, for_writing := false, keep_existing_content := false, log_errors := true) -> File, bool`  
-Its first return value is a file handle on Windows or a pointer to a file in Unix, of type `File` (defined in windows.jai / unix.jai).  
-If we want to add data to the file, we must first know its length, and then advance the cursor to that position in the file: lines (7) and following.
+它的第一个返回值是 Windows 上的文件句柄或 Unix 上的文件指针，类型为 `File`（在 windows.jai / unix.jai 中定义）。  
+如果我们想向文件中添加数据，必须首先知道其长度，然后将光标移动到文件的该位置：第 7 行及后续行。
 
-In line (8), we add another string to the file; make sure in line (9) to close the file after this write to disk.
+在第 8 行，我们向文件中添加另一个字符串；确保在第 9 行在此写入磁盘后关闭文件。
 
-**Use defer to close a file**  
-If you open a file, you can use `defer file_close(*file);` as in line (10B) immediately after the success check. 
+**使用 defer 关闭文件**  
+如果你打开一个文件，可以在成功检查后立即使用 `defer file_close(*file);`（如第 10B 行所示）。
 
-We then read the entire contents back in line (11).
-`file_read` has the following signature:  
+然后我们在第 11 行读取整个内容回。
+`file_read` 具有以下签名：  
 `file_read :: (f: File, vdata: *void, bytes_to_read: s64) -> (success: bool, bytes_read: s64)`  
-so first we define a `buffer` to read into.
-In line (12) we construct a string with the buffer data and then print it out. 
+因此，我们首先定义一个 `buffer` 来读取数据。
+在第 12 行，我们使用缓冲区数据构造一个字符串，然后打印它。
 
-To rename a file, use `file_move`, to remove a file `file_delete`.  
-Search in module _File_ for other variants of the above procedures.
-
-## 27.2 Working with CSV files
-In assets/people.csv we have a CSV text file, which contains 10 person records. Each record is a line on its own, separated by a newline from the previous and following records. Every record contains data for the following fields in this order:  
+要重命名文件，使用 `file_move`，要删除文件使用 `file_delete`。  
+在 _File_ 模块中搜索以上过程的其他变体。
+## 27.2 处理 CSV 文件
+在 assets/people.csv 中我们有一个 CSV 文本文件，其中包含 10 条人员记录。每条记录单独一行，与前后记录由换行符分隔。每条记录包含以下字段的数据，顺序如下：  
 _Index,User Id,First Name,Last Name,Sex,Email,Phone,Date of birth,Job Title_  
-Usually this is the header line in the CSV file.
-These data fields are separated by comma's (,) on each line, for example here are the first 3 records:  
+通常这是 CSV 文件中的标题行。
+这些数据字段在每行中由逗号 (,) 分隔，例如这里前 3 条记录如下：  
 ```
 Index,User Id,First Name,Last Name,Sex,Email,Phone,Date of birth,Job Title
 1,88F7B33d2bcf9f5,Shelby,Terrell,Male,elijah57@example.net,001-084-906-7849x73518,1945-10-26,Games developer
 2,f90cD3E76f1A9b9,Phillip,Summers,Female,bethany14@example.com,214.112.6044x4913,1910-03-24,Phytotherapist
 3,DbeAb8CcdfeFC2c,Kristine,Travis,Male,bthompson@example.com,277.609.7938,1992-07-02,Homeopath
 ```
-(To limit the output we have only 10 person records, but that number doesn't matter, the code stays the same.)
+(为了限制输出我们只包含 10 条人员记录，但这个数字并不重要，代码保持不变。)
 
-Our program will read in the CSV file, and process each person record. It will extract the fields and put these in a Person struct variable. 
+我们的程序将读取 CSV 文件，并处理每条人员记录。它将提取字段并将这些数据放入 Person 结构体变量中。
 
-See *27.2_working_with_csv.jai*:
+见 *27.2_working_with_csv.jai*:
 ```jai
 #import "Basic";
 #import "String";
@@ -220,11 +218,11 @@ main :: () {
     }
     defer array_free(lines);
 
-    persons: [..] Person;   // array of structs
+    persons: [..] Person;   // 数组的结构体
     defer array_free(persons);
 
     for lines {
-        if it_index == 0    continue;  // header line 
+        if it_index == 0    continue;  // 标题行 
         pers_info := split(it, ",");
         p := New(Person);
         defer free(p);
@@ -242,11 +240,11 @@ main :: () {
 
     print("The persons array of structs is: \n");
     for persons     print("%\n", it);
-    // => see in /* */ after program
+    // => 看在 /* */ 之后
 
-    // turning into SOA:
+    // 转换为 SOA:
     soa_persons: SOA(Person, 10);       
-    // transferring data from persons (AOS) to soa_persons (SOA):
+    // 将数据从 persons (AOS) 转移到 soa_persons (SOA):
     for 0..persons.count - 1 {
         soa_persons.index[it] = persons[it].index;
         soa_persons.user_id[it] = persons[it].user_id;
@@ -260,7 +258,7 @@ main :: () {
     }
     print("\n");
     print("The soa_persons struct of arrays is: \n");
-     // => see in /* */ after program
+     // => 看在 /* */ 之后
 
     for i: 0..soa_persons.count-1 {    
         print("Person[%]: first_name= %, last_name= %, job_title= %\n", 
@@ -295,12 +293,11 @@ Person[10]: first_name= Isaiah, last_name= Downs, job_title= "Engineer
 */
 ```
 
-Then we add each of these Person structs to a dynamic array persons, so that we now have an array of structs.
+然后我们将每个 Person 结构体添加到一个动态数组 persons 中，这样我们现在有了一个结构体数组。
 
-We turn this into an SOA (struct of arrays), by using the technique explained in § 26.10.2
-
-## 27.3 How to copy some files from one folder to another
-This is very easy to do, see *27.3_copy_files.jai*:  
+我们通过 § 26.10.2 中解释的技术，将此转换为 SOA（结构体数组）。
+## 27.3 如何从一个文件夹复制一些文件到另一个文件夹
+这非常容易做到，参见 *27.3_copy_files.jai*：  
 ```jai
 #import "Basic";
 #import "File_Utilities";
@@ -318,10 +315,10 @@ main :: () {
 }
 ```
 
-## 27.4 Deleting sub-folders
-The following program provides a way to recursively delete directories with a specific name.
+## 27.4 删除子文件夹
+以下程序提供了一种递归删除特定名称目录的方法。
 
-See *27.4_del_dirs.jai*:
+参见 *27.4_del_dirs.jai*:
 ```jai
 #import "Basic";
 #import "File";
@@ -368,11 +365,11 @@ main :: () {
 }
 ```
 
-The `File_Visit_Info` struct as well as the `visit_files` proc are defined in module *File_Utilities*.  
-In line (1) we get the current folder with `get_working_directory()`.
-`delete_proc` is the procedure that effectively does the delete, `visit_files` takes this proc as 4th argument.  
+`File_Visit_Info` 结构体以及 `visit_files` 过程在模块 *File_Utilities* 中定义。  
+在行 (1) 中，我们使用 `get_working_directory()` 获取当前文件夹。  
+`delete_proc` 是实际执行删除的过程，`visit_files` 将此过程作为第四个参数传递。  
 
-Here are some invocations of the program and their output:  
+以下是该程序的一些调用及其输出：  
 ```
 D:\Jai\testing>deldirs
 Usage: deldirs [to-be-deleted_directory] [start_directory]
@@ -383,9 +380,8 @@ Working directory: D:\Jai\testing
 Removing directories named '.build'...
 Removed all directories named '.build' from D:\Jai\testing!
 ```
-
-## 27.5 Working with Paths
-See *27.5_paths.jai*:
+## 27.5 处理路径
+查看 *27.5_paths.jai*:
 ```jai
 #import "Basic";
 #import "String";
@@ -404,10 +400,10 @@ main :: () {
 }
 ```
 
-The path of the compiled executable can be obtained with `get_path_of_running_executable` from module _System_ (see line (1)).  
-To only retain the path, use `path_strip_filename` from module _String_. This module contains many `path` routines for example to extract the filename or extension, and a proc `is_absolute_path` to check if you have a complete system path.  
-The proc `set_working_directory` (line (3)) comes from module _Basic_, which also contains `get_working_directory`.
+获取编译后的可执行文件路径可以使用 _System_ 模块中的 `get_path_of_running_executable`（见行 (1)）。  
+若仅保留路径，可以使用 _String_ 模块中的 `path_strip_filename`。该模块包含许多 `path` 相关函数，例如提取文件名或扩展名，以及一个用于检查是否为完整系统路径的函数 `is_absolute_path`。  
+`set_working_directory`（行 (3)）来自 _Basic_ 模块，该模块也包含 `get_working_directory`。
 
-*File_Utilities* also contains all kinds of procs for working with paths.
+*File_Utilities* 还包含各种用于处理路径的函数。
 
-Look also at jai/examples/beta_key_mailer for more examples on how to work with files.
+也可查看 jai/examples/beta_key_mailer 以获得更多关于如何处理文件的示例。

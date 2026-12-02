@@ -3,13 +3,13 @@ title: 32A Working with processes
 section: 系统编程
 ---
 
-# 32 Working with processes
+# 32 与进程交互
 
-Here we discuss module _Process_, which deals with starting, ending, writing to, and reading from processes. Obviously you need a `#import "Process";` if you want to use this functionality.
+在这里我们讨论模块 _Process_，它处理启动、结束、向进程写入和从进程读取。显然如果你想使用这个功能，需要一个 `#import "Process";`。
 
 
-## 32.1 Running a process within a program
-The procedure that starts a process from within a program is named `run_command`. Arguments are passed to the function through the args parameter.
+## 32.1 在程序中运行一个进程
+从程序中启动一个进程的程序名为 `run_command`。参数通过 args 参数传递给该函数。
 
 ```
 run_command :: (args: .. string, working_directory := "", capture_and_return_output := false,  
@@ -18,40 +18,41 @@ arg_quoting := Process_Argument_Quoting.QUOTE_IF_NEEDED) ->
 (process_result: Process_Result, output_string := "", error_string := "", timeout_reached := false);
 ```
 
-A complicated signature, but except the 1st one, all arguments have default values and need not be supplied, and you don't need to capture the return values.
+一个复杂的签名，但除了第一个参数外，所有参数都有默认值，不需要提供，你也不需要捕获返回值。
 
-We have used this procedure before as   
+我们之前使用过这个程序作为  
 `run_command(target_options.output_executable_name);`  
-where only the 1st ..string argument is supplied.
-( see § 30.7 in program `30.6_build_and_run.jai` / § 30.8 in program `30.7_build_and_run2.jai` / §31.2 in program `31.2_build_threads.jai`) 
+其中只提供了第一个 ..string 参数。
+( 参见程序 `30.6_build_and_run.jai` 的 § 30.7 / 程序 `30.7_build_and_run2.jai` 的 § 30.8 / 程序 `31.2_build_threads.jai` 的 §31.2)
 
-## 32.2 Creating a process
-This is done with the procedure:  
+
+## 32.2 创建一个进程
+这是通过以下程序完成的：  
 ```
 create_process :: (process: *Process, args: .. string, working_directory := "",  
 capture_and_return_output := false, arg_quoting := Process_Argument_Quoting.QUOTE_IF_NEEDED,  
 kill_process_if_parent_exits := true) -> success: bool;
 ```
 
-Because of the returned bool value, you can use it as follows:
+由于返回了 bool 值，你可以这样使用它：
 ```jai
 if create_process(process1) {
-    // further processing
+    // 进一步处理
 } else {
-    print("Error creating process, exiting...");
+    print("创建进程出错，退出...");
     exit(-1);
 }
 ```
 
-## 32.3 Writing to a process
-This is done with the following procedure, which writes an array of bytes to a process:
+## 32.3 向进程写入
+这是通过以下程序完成的，该程序将字节数组写入进程：
 
 ```
 write_to_process :: (process: *Process, data: [] u8) -> success: bool, bytes_written: int;
 ```
 
-## 32.4 Reading from a process
-This is done with the following procedure, which reads an array of bytes from a process:
+## 32.4 从进程读取
+这是通过以下程序完成的，该程序从进程读取字节数组：
   
 ```
 read_from_process :: (process: *Process, output_buffer: [] u8, error_buffer: [] u8, timeout_ms := -1)

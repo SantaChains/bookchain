@@ -3,22 +3,22 @@ title: 24A Operator Overloading
 section: 进阶特性
 ---
 
-# 24 Operator overloading
+# 24 运算符重载
 
-## 24.1 Operators and operator overloading
-Operators are in-built procedures like + (addition of numbers) or the index operator [] (array[i]).
-It can be useful in certain cases when you need this kind of operations a lot to be able to define let's say a `+` and `*` operation for Vectors. In § 24.1 we show 2 overloaded operators for Vector3, which are in fact defined in module _Math_.
-In a sense, it's like overloading a procedure (see § 17.7), but now you overload an operator. 
-Jai even has a keyword **operator** specifically for that purpose.
-It is used like this (note the resemblance with a procedure):  
+## 24.1 运算符与运算符重载
+运算符是内置的过程，例如 +（数字相加）或索引运算符 []（array[i]）。
+在某些情况下，当你需要频繁使用这种操作时，能够定义例如向量的 `+` 和 `*` 操作会很有用。在 § 24.1 中，我们展示了为 Vector3 重载的两个运算符，它们实际上定义在模块 _Math_ 中。
+从某种意义上说，这类似于重载一个过程（参见 § 17.7），但现在你重载的是一个运算符。
+Jai 甚至有一个专门用于此目的的关键词 **operator**。
+它的使用方式如下（注意与过程的相似性）：  
 `operator token :: (argument list) ->  (return-type list)`    
-where: token can be:     +, -, *, /, +=, -=, *=, ==, !=, <<, >>, &, |, [], %, ^, <<<, >>> 
-The following operators cannot be overloaded: = and New.
+其中：token 可以是：     +, -, *, /, +=, -=, *=, ==, !=, <<, >>, &, |, [], %, ^, <<<, >>> 
+以下运算符不能被重载： = 和 New。
 
-> Operator overloading allows the programmer to define implementations for the fundamental operators like +, -, and so on, that can be used on custom-defined data types.
+> 运算符重载允许程序员为像 +、- 这样的基本运算符定义实现，这些运算符可以用于自定义数据类型。
 
-## 24.2 Vector operators
-See *24.1_overloading_vec.jai*:
+## 24.2 向量运算符
+参见 *24.1_overloading_vec.jai*:
 ```jai
 #import "Basic";
 #import "Math";
@@ -44,26 +44,25 @@ main :: () {
 }
 ```
 
-In this code we use the + and * overloaded operators for the Vector3 type from module _Math_.
+在这段代码中，我们使用了来自模块 _Math_ 的 Vector3 类型的 + 和 * 重载运算符。
 
-In lines (1)-(2) we use + with two Vector3 arguments.
-`+` for Vector3 is defined with this signature:    
+在行 (1)-(2) 中，我们使用 + 运算符并传入两个 Vector3 参数。
+`+` 对于 Vector3 的定义如下：    
 `operator + :: (a: Vector3, b: Vector3) -> Vector3`  
-followed by how the returned Vector3 value is calculated.
-(look it up in Math\module.jai)
-Line 2B shows that you can explicitly call an operator overload, like `operator-(a, b)` or `Basic.operator-(a, b)`.
+接着是计算返回的 Vector3 值的方式。
+（查看 Math\module.jai）
+行 2B 显示你可以显式调用一个运算符重载，例如 `operator-(a, b)` 或 `Basic.operator-(a, b)`。
 
-In lines (3)-(4) we use * with a Vector3 and a float.
-`*` for Vector3 and float is defined with this signature:    
+在行 (3)-(4) 中，我们使用 * 运算符并传入一个 Vector3 和一个浮点数。
+`*` 对于 Vector3 和浮点数的定义如下：    
 `operator * :: (a: Vector3, k: float) -> Vector3  #symmetric`  
-followed by how the returned Vector3 value is calculated.
-(look it up in Math\module.jai)  
-The **#symmetric** directive tells us that a Vector3 * a float (like in (3)) or a float * a Vector3 (like in (4)) both give the same result.
+接着是计算返回的 Vector3 值的方式。
+（查看 Math\module.jai）  
+**#symmetric** 指令告诉我们，Vector3 * 浮点数（如 (3) 中所示）或浮点数 * Vector3（如 (4) 中所示）都会产生相同的结果。
+## 24.3 对象运算符
+在本节中我们将自己实现几个运算符重载。
 
-## 24.3 Object operators
-In this section we make a few operator overloadings ourselves.
-
-See *24.2_overloading_object.jai*:
+查看 *24.2_overloading_object.jai*:
 ```jai
 #import "Basic";
 
@@ -85,7 +84,7 @@ operator *[] :: (obj: *Obj, i: int) -> *int {    // (3)
 
 operator *= :: (obj: *Obj, scalar: int) {        // (4) 
     for obj.array  obj.array[it] *= scalar;
-// alternative:
+// 替代方式：
 //     for *a: obj.array  { <<a *= scalar; }
 }
 
@@ -109,29 +108,27 @@ main :: () {
 }
 ```
 
-Suppose we have an object obj which has an `array` field. Instead of doing `obj.array[i]` we would like to shorten this to `obj[i]`. We can do this by overloading the `[]` operator as in line (1), which is applied in line (1B).
+假设我们有一个对象 obj，它有一个 `array` 字段。我们希望将 `obj.array[i]` 简化为 `obj[i]`。我们可以通过重载 `[]` 运算符来实现，如第 (1) 行所示，该运算符在第 (1B) 行被应用。
 
-In line (2) we overload the operator []= , which allows us to set each any member array item to a new value. This doesn't just enable the raw '=' operator; it enables all the assignment operators, like +=, *=, /=, ^=, and so on, to work.
+在第 (2) 行中，我们重载了 `[]=` 运算符，允许我们设置数组中任意一个成员的值。这不仅使原始的 `=` 运算符可用，还使所有赋值运算符（如 +=, *=, /=, ^= 等）都能正常工作。
 
-In line (3) we overload the operator *[], which allows us to get a pointer to any member array item. This also allows to change these items, see line (3B) and following.
+在第 (3) 行中，我们重载了 `*[]` 运算符，允许我们获取数组中任意一个成员的指针。这也允许我们修改这些成员，参见第 (3B) 行及之后的内容。
 
-In line (4) we overload `*=` for an Object and a integer, to mean that every item of the array is multiplied by the integer. This is used in line (4B).
+在第 (4) 行中，我们重载了 `*=` 运算符，用于对象和整数，表示数组中的每个元素都乘以该整数。这在第 (4B) 行被使用。
 
-**Exercise** 
-1) Define a struct type Complex for complex numbers, together with two operators for + and *. Test out (see complex_overload.jai).
-2) Define a polymorphic `square` proc that works for all number types. Then define a Vector3 type as a struct with x, y, z: float. Verify that square doesn't work for Vector3. Now define an operator * for Vector3 so that it does!
-(see poly_square.jai).
-
-## 24.4 The #poke_name directive
-This directive isn't exclusively used for operators, but the examples we'll show use operators, so that's why it is discussed here.
-Here is a 1st example of its use:
+**练习** 
+1) 定义一个用于复数的 struct 类型 Complex，以及两个用于 + 和 * 的运算符。测试（参见 complex_overload.jai）。
+2) 定义一个多态的 `square` 过程，适用于所有数字类型。然后定义一个 Vector3 类型作为 struct，包含 x, y, z: float。验证 square 对 Vector3 不起作用。现在定义一个 Vector3 的 `*` 运算符，使其起作用！（参见 poly_square.jai）。
+## 24.4 #poke_name 指令
+该指令不仅用于运算符，但我们将展示的例子使用了运算符，因此在这里讨论它。
+以下是其使用的一个例子：
 ```
 using Hash_Table :: #import "Hash_Table";
 #poke_name Hash_Table operator==;
 ```
-The **#poke_name** directive here effectively injects a reference to your operator== into the Hash_Table module.
+这里的 **#poke_name** 指令实际上将你的 operator== 引用注入到 Hash_Table 模块中。
 
-Here is a complete working example. See 24.3_poke_name.jai_:
+以下是一个完整的可运行示例。参见 24.3_poke_name.jai_：
 ```jai
 #import "Basic";
 Math :: #import "Math";
@@ -152,8 +149,8 @@ main :: () {
 }
 ```
 
-Module _Math_ is imported, and we define a new type Vector4 and a dot_product proc for this type (we could have used the Quaternion type from Math, Vector4 is used here to make an example). In line (1) we use the directive to inject our `dot_product` into _Math_.  
-In line (2), we call Math.dot for two Vector4 instances. 
-Module _Math_ defines dot as dot_product:
+模块 _Math_ 被导入，我们定义了一个新的类型 Vector4 和一个用于该类型的 dot_product 过程（我们也可以使用 Math 中的 Quaternion 类型，这里使用 Vector4 是为了举例）。在行 (1) 中，我们使用该指令将我们的 `dot_product` 注入到 _Math_ 中。  
+在行 (2) 中，我们对两个 Vector4 实例调用 Math.dot。 
+模块 _Math_ 定义 dot 为 dot_product：
 `dot :: dot_product;`  
-_Math_ already had three overloads for `dot_product`, namely for types Vector2, Vector3 and Quaternion. Using #poke_name, we have supplied a 4th alternative, which can be used for Vector4 in our program.
+_Math_ 已经有三个 `dot_product` 的重载，分别是用于类型 Vector2、Vector3 和 Quaternion。使用 #poke_name，我们提供了一个第四个选项，可以在我们的程序中用于 Vector4。

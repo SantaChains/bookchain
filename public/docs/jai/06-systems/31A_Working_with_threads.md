@@ -3,26 +3,25 @@ title: 31A Working with threads
 section: 系统编程
 ---
 
-# 31 Working with Threads
+# 31 线程操作
 
-Threads are a facility provided by the operating system. A different process can run in each thread. Jai exposes this facility: programs can launch multiple threads so that several processes can run in parallel, that is: simultaneously. To use this you need the _Thread_ module.                                        
-Jai provides platform-independent thread routines, as well as mutexes, threading primitives, semaphores and a ThreadGroup functionality.
-Thread is a struct, defined in the module _Thread_.
-Each thread has its own Context. Because Temporary_Storage is in the Context, there's a separate storage space per thread, so you don't have to synchronize between threads, and it is fast.
-
-## 31.1 Basics of threads
-See *31.1_basic_threads.jai*:
+线程是由操作系统提供的功能。每个线程可以运行不同的进程。Jai 暴露了这一功能：程序可以启动多个线程，使得多个进程可以并行运行，也就是说：同时运行。要使用这一功能，你需要 _Thread_ 模块。  
+Jai 提供了跨平台的线程函数，以及互斥锁、线程原语、信号量和一个 ThreadGroup 功能。  
+Thread 是一个结构体，定义在 _Thread_ 模块中。  
+每个线程都有自己的 Context。因为 Temporary_Storage 在 Context 中，所以每个线程都有独立的存储空间，因此不需要在线程之间进行同步，而且速度很快。
+## 31.1 线程基础
+见 *31.1_basic_threads.jai*:
 ```jai
 #import "Basic";
 #import "Thread";
 
 thread_proc :: (thread: *Thread) -> s64 {  // (5)
-    print("Thread context: %\n", context);
+    print("线程上下文: %\n", context);
     return 0;
 }
 
 main :: () {
-    print("Main context: %\n", context);
+    print("主上下文: %\n", context);
     thread1 := New(Thread);             // (1)
     thread_init(thread1, thread_proc);  
     defer {                             // (2)
@@ -35,59 +34,59 @@ main :: () {
 }
 
 /*
-Main context: {{thread_index = 0; allocator = {procedure 0x7ff7_35f4_7c60, null}; 
+主上下文: {{thread_index = 0; allocator = {procedure 0x7ff7_35f4_7c60, null}; 
 logger = procedure 0x7ff7_35f4_bcb0; logger_data = null; log_source_identifier = 0; 
 log_level = NORMAL; temporary_storage = 7ff7_35f7_f008; dynamic_entries = [{(null), 
 ...
-Thread context: {{thread_index = 1; allocator = {procedure 0x7ff7_35f4_7c60, null}; 
+线程上下文: {{thread_index = 1; allocator = {procedure 0x7ff7_35f4_7c60, null}; 
 logger = procedure 0x7ff7_35f4_bcb0; logger_data = null; log_source_identifier = 0; 
 log_level = NORMAL; temporary_storage = 21e_caf8_9b90; dynamic_entries = [{(null), 
 ...
 */
 ```
 
-You create a new thread by doing New and calling the `thread_init` procedure (see line (1)). This creates a thread using heap allocation.
+通过执行 New 并调用 `thread_init` 过程（见第(1)行），你可以创建一个新的线程。这会使用堆分配创建一个线程。
 
-The `thread_init` proc has this signature:  
+`thread_init` 过程的签名是：  
 `thread_init :: (thread: *Thread, proc: Thread_Proc, temporary_storage_size : s32 = 16384, starting_storage: *Temporary_Storage = null) -> bool`  
-This proc does not start a thread, it just initializes the thread's data.
+这个过程不会启动线程，它只是初始化线程的数据。
 
-The new thread has to do something, so `thread_init` is called with a proc as its 2nd parameter. This proc always has to have the same signature as in line (5):
+新线程必须执行某些操作，因此 `thread_init` 被调用并传入一个过程作为其第二个参数。这个过程必须具有与第(5)行相同的签名：
 `thread_proc :: (thread: *Thread) -> s64`  
-A thread has to be shut down when it is no longer useful. We do this with a defer block as in line (2), calling `thread_deinit` and `free`.  
+当线程不再有用时，必须关闭它。我们使用第(2)行的 defer 块，调用 `thread_deinit` 和 `free` 来实现这一点。
 
-To start up the new thread, use the `thread_start` procedure in line (3). This proc has the signature: `thread_start :: (thread: *Thread);`.  
-Line (4) uses the proc `sleep_milliseconds(1000)` to suspend the main thread for 1s. This is needed here to see the output of both `main` and `thread1`. Without it `main` closes off before `thread1` has had the chance to print its own output.  
-Line (5) shows that we can test whether a thread is still running with the `thread_is_done` procedure.  
+为了启动新线程，使用第(3)行的 `thread_start` 过程。该过程的签名是：`thread_start :: (thread: *Thread);`  
+第(4)行使用 `sleep_milliseconds(1000)` 过程暂停主线程1秒。这是为了能够看到 `main` 和 `thread1` 的输出。如果没有它，`main` 会在 `thread1` 有机会打印其输出之前关闭。  
+第(5)行展示了我们如何使用 `thread_is_done` 过程测试线程是否仍在运行。
 
-From the output we see that the `main` thread and the new thread `thread1` have a different `context`. Their contexts are using the same procedures, but they have a different `thread_index` and their temporary storage location is different.
+从输出中我们可以看到，主线程和新线程 `thread1` 具有不同的 `context`。它们的上下文使用相同的程序，但 `thread_index` 不同，临时存储位置也不同。
 
-## 31.2 Thread Groups
-## 31.2.1 Concept and basic example
-When you need a bunch of threads to asynchronously respond to requests simultaneously, you can launch a so-called Thread_Group.  
-The following proc's are at your disposal:  
-* `init :: ()`  initializes a thread group
-  Here is its signature:  
+## 31.2 线程组
+## 31.2.1 概念和基本示例
+当你需要一组线程异步响应请求时，可以启动一个所谓的线程组。  
+以下的 proc 可供使用：  
+* `init :: ()` 初始化一个线程组  
+  其签名如下：  
   `init :: (group: *Thread_Group, num_threads: s32, group_proc: Thread_Group_Proc, enable_work_stealing := false);`
 
-   The thread group can only execute one procedure, namely the one indicated by `group_proc`.  
-   The `Thread_Group_Proc` procedure pointer is defined as:   
-   `Thread_Group_Proc :: #type (group: *Thread_Group, thread: *Thread, work: *void) -> Thread_Continue_Status;`
+  线程组只能执行一个过程，即由 `group_proc` 指定的那个过程。  
+  `Thread_Group_Proc` 过程指针定义为：   
+  `Thread_Group_Proc :: #type (group: *Thread_Group, thread: *Thread, work: *void) -> Thread_Continue_Status;`
 
-   work is passed into the Thread_Group through the `add_work` procedure, but the actual work is specified in `Thread_Group_Proc`.   
-   The `Thread_Continue_Status` can have the following values:   
-    .STOP       causes the thread to terminate   
-    .CONTINUE   causes the thread to continue to run  
+  work 通过 `add_work` 过程传入到线程组中，但实际的工作内容是在 `Thread_Group_Proc` 中指定的。   
+  `Thread_Continue_Status` 可以有以下值：   
+  .STOP 导致线程终止   
+  .CONTINUE 导致线程继续运行  
 
-* `start :: ()` starts the running of the threads; it has the signature:  `start :: (group: *Thread_Group);`
-* `shutdown :: ()` stops the running of the threads; call shutdown before your program exits.
-* `add_work :: ()` adds a unit of work, which will be given to one of the threads; here is its signature:  
+* `start :: ()` 启动线程的运行；其签名是：  `start :: (group: *Thread_Group);`
+* `shutdown :: ()` 停止线程的运行；在程序退出前调用 shutdown。
+* `add_work :: ()` 添加一个工作单元，该单元将被分配给其中一个线程；其签名如下：  
   `add_work :: (group: *Thread_Group, work: *void, logging_name := "");`
 
-Let's see this in action in the following example:
+让我们通过以下示例来观察其实际运行情况：
 
-See *31.3_thread_groups.jai*:  
-(Example taken from the Jai Community Library wiki)
+参见 *31.3_thread_groups.jai*：  
+（示例取自 Jai 社区库维基）
 ```jai
 #import "Basic";
 #import "Thread";
@@ -141,11 +140,10 @@ thread_test :: () from thread.index = 4
 exit program
 */
 ```
-
-In line (1) the thread group is initialized with 4 threads, the proc `thread_test` is the work the group is going to execute. Here it only prints out the index of the currently active thread. Line (2) turns off the thread logging; set logging to true to turn on debugging.  
-The group is started in line (3), and in the loop in line (4) work is added. The thread group is stopped in line (6). Without the pause of the `main` thread in (5), main would exit and stop the program before the thread group could start its work.    
-From the added output of two runs, we see that the order in which threads are activated is totally random.  
-With logging set to true, the output is much more verbose:
+在第(1)行，线程组被初始化为4个线程，proc `thread_test` 是该组要执行的工作。这里仅打印当前活跃线程的索引。第(2)行关闭了线程日志；设置 logging 为 true 可开启调试。  
+第(3)行启动了线程组，在第(4)行的循环中添加了工作。线程组在第(6)行被停止。如果没有第(5)行 main 线程的暂停，main 将退出并停止程序，线程组尚未开始工作。  
+从两次运行的输出中，我们看到线程被激活的顺序完全是随机的。  
+当 logging 设置为 true 时，输出内容更加详细：
 ```
 '' added     work '' to the available list at time 0.
 '' added     work '' to the available list at time 0.000207.
@@ -184,13 +182,12 @@ thread_test :: () from thread.index = 4
 '' assigned  work ''   to thread 3 at time 0.001953.
 thread_test :: () from thread.index = 3
 exit program
-```  
+```
+## 31.2.2 从线程组获取结果
+上面的基本示例没有做任何有用的工作。让我们看看一个更实用的例子：
 
-## 31.2.2 Getting results from the thread group
-The basic example above didn't do any useful work. Let's see a more practical example:
-
-See *31.4_thread_group_response.jai*:  
-(Example taken from the Jai Community Library wiki)
+参见 *31.4_thread_group_response.jai*：  
+（示例来自 Jai 社区库维基）
 ```jai
 
 #import "Basic";
@@ -269,21 +266,19 @@ Total = 500050000
 The thread group took 0.015675 seconds
 exit program
 */
-
 ```
 
-This example follows the same pattern as in the previous one. 
-But now `thread_test` does some more work: it calculates a sum, which is returned in line (1), by setting the result field of the Work struct.  
-The work is set up in lines (2) and following (it is defined through 10 Work structs), and send to the thread group in line (2B).    
-In line (3), the `get_completed_work` proc gets the results back. 
-In the main thread, these results are totalized and printed out. We also see that pausing the main thread by 1 ms is enough to give the thread group the opportunity to do its work.  
-Measuring the time it took with the technique from § 6B.2 gives: `The thread group took 0.015675 seconds`.
+这个示例遵循与前一个示例相同的模式。  
+但现在 `thread_test` 做了一些更多的工作：它计算了一个总和，该总和在第 (1) 行通过设置 `Work` 结构体的 `result` 字段返回。  
+工作在第 (2) 行及之后设置（通过定义 10 个 `Work` 结构体），并在第 (2B) 行发送到线程组。  
+在第 (3) 行，`get_completed_work` 函数获取结果。  
+在主线程中，这些结果被汇总并打印出来。我们还看到，通过暂停主线程 1 毫秒就足以给线程组机会完成其工作。  
+使用 § 6B.2 中的技术测量所花的时间为：`The thread group took 0.015675 seconds`。
+## 31.2.3 确定使用多少线程  
+什么是合适的线程数量？  
+线程数量 `num_threads` 应该小于或等于 CPU 的数量。超过这个数量会让我们的计算机做大量的上下文切换工作，这是浪费的。你可以在启动 init 之前使用以下程序来确定 `num_threads`：  
 
-## 31.2.3 Determining the number of threads to use
-What is a suitable number of threads?  
-The number of threads `num_threads` should be smaller than or equal to the number of CPUs. More than that will make our computer do a lot of context-switching work, which is wasted. You could use the following routine to determine `num_threads` before launching init:  
-
-See _31.5_num_threads.jai_:
+见 _31.5_num_threads.jai_:
 ```jai
 #import "Basic";
 #import "System";
@@ -301,29 +296,28 @@ main :: () {
     // init(*thread_group, num_threads, work_proc);
 }
 ```
-`get_number_of_processors()` from module _System_ reports the number of processors, but in fact these are hyper-threads, so we have to divide by 2 in line (2). Also we reserve one thread for the main processor (see (3)), and we start a minimum of 2 threads.
+`get_number_of_processors()` 来自模块 _System_ 报告的是处理器数量，但实际上这些是超线程，因此在行 (2) 中我们需要除以 2。此外我们保留一个线程给主线程（见 (3)），并且至少启动 2 个线程。
 
-## 31.2.4 Periodically checking which portion of the work is completed
-In the _thread_group_ example in module _Thread_  we also see a way to do this. Schematically, it runs as follows:
+## 31.2.4 定期检查已完成的工作部分  
+在模块 _Thread_ 中的 _thread_group_ 示例中我们也看到了一种实现方式。其大致流程如下：
 ```jai
    work_remaining := NUM_WORK_ITEMS;
    while work_remaining > 0 {
       sleep_milliseconds(10);
       results := get_completed_work(*thread_group);
       for results {
-            // process results
+            // 处理结果
       }
       work_remaining -= results.count;
       reset_temporary_storage();
     }
 ```
+## 31.3 互斥锁
+一个 **互斥锁**（互斥对象）是一个程序对象，用于让多个程序线程轮流共享同一个资源，例如对文件的访问。它们通常通过_锁定_一段关键代码，使得只有拥有锁的线程才能访问该段代码。完成工作后，解锁该关键段，以便其他线程（同时排队的线程）也可以访问该段。
 
-## 31.3 Mutexes
-A **mutex** (mutual exclusion object) is a program object that is created so that multiple program threads can take turns sharing the same resource, such as access to a file. They typically operate by _lock_ ing a critical code section, so that only the thread that has the lock can access the code in that section.   After doing its work, the critical section is _unlock_ ed, so that other threads (that were queued in the meantime) can have access to that section too.  
+Jai 在模块 _Thread_ 中内置了一个 _Mutex_ 结构体。以下示例展示了如何使用互斥锁：
 
-Jai has a _Mutex_ struct built-in in module _Thread_. The following example shows how to work with a mutex:  
-
-See _31.6_mutex1.jai_:
+见 _31.6_mutex1.jai_:
 ```jai
 #import "Basic";
 #import "Thread";
@@ -332,14 +326,14 @@ mutex1: Mutex;
 
 main :: () {
     init(*mutex1, "Critical");
-    { // (1) start critical section
+    { // (1) 开始关键段
         lock(*mutex1);             //  (2)
         defer unlock(*mutex1);     //  (3)
         print("Doing critical stuff!\n");  //  (4)
         // => Doing critical stuff!
         print("Mutex1 is %\n", mutex1);
-        // Further critical code
-    } // end critical section
+        // 更多关键代码
+    } // 结束关键段
 }
 
 /*
@@ -347,16 +341,16 @@ Mutex1 is {{DebugInfo = ffff_ffff_ffff_ffff; LockCount = 4294967294;
 RecursionCount = 1; OwningThread = 797c; LockSemaphore = null;   SpinCount = 33556432; }}
 */
 ```
-Line (1) marks the start of the critical section. First in line (2), a lock is set. To not forget the unlock at the end of the section, use a defer like in (3). After that, start executing the atomic code of the section. 
+第(1)行标记了关键段的开始。首先在第(2)行设置锁。为了避免忘记在段末解锁，可以使用 defer 如第(3)行所示。之后，开始执行该段的原子代码。
 
-In Jai a mutex can also be given an order number when it is defined, like: `init(*mutex1, "Critical", 1);`  
-Now several mutexes can be  defined having an order like 1, 2, 3. If the DEBUG module parameter of _Thread_ is set to true, Jai will check at runtime to ensure they are only locked consistently with that descending order, so like 3, 2, 1. If a mutex has no order defined as its 3rd parameter, its value is -1 and it will not be checked. Out of order unlocking is also detected.
+在 Jai 中，互斥锁在定义时也可以指定一个顺序号，例如：`init(*mutex1, "Critical", 1);`  
+现在可以定义多个具有顺序号的互斥锁，如 1、2、3。如果将 _Thread_ 模块的 DEBUG 参数设置为 true，Jai 会在运行时检查它们是否只按照该降序进行锁定，例如 3、2、1。如果互斥锁的第三个参数没有定义顺序号，则其值为 -1，不会被检查。顺序错误的解锁也会被检测到。
 
-[The DEBUG parameter is temporarily disabled starting from version beta 0.1.055b, so the error checking doesn't work for now.]
+[DEBUG 参数从版本 beta 0.1.055b 开始暂时禁用，因此错误检查目前不起作用。]
 
-This is illustrated in the following program:  
+以下程序展示了这一点：
 
-See _31.7_mutex_order.jai_:
+见 _31.7_mutex_order.jai_:
 ```jai
 #import "Basic";
 #import "Thread";   // (1)
@@ -371,7 +365,7 @@ main :: () {
     init(*mutex_B, "B", 2);
     init(*mutex_C, "C", 3);
 
-    // correct locking order:
+    // 正确的锁定顺序：
     {
         lock(*mutex_C);
         defer unlock(*mutex_C);
@@ -388,7 +382,7 @@ main :: () {
         }
     }
     
-    // error in locking order:
+    // 锁定顺序错误：
     { // (4)
         lock(*mutex_B);
         defer unlock(*mutex_B);
@@ -406,7 +400,7 @@ Doing C stuff!
 Doing B stuff!
 Doing A stuff!
 
-// If section // (4) is uncommented: 
+// 如果取消注释 // (4) 部分：
 Doing B stuff!
 Attempt to lock mutexes out of order.
 While we had already locked 'B' at order 2 
@@ -422,27 +416,24 @@ c:/jai/modules/Thread/primitives.jai:552: lock
 d:/Jai/The_Way_to_Jai/examples/31/31.7_mutex_order.jai:36: main
 */
 ```
-
-In line (1) we define the DEBUG module parameter to be true. Line (2) and following initializes three mutexes with their order defined through their 3rd argument.In the following section, they are correctly locked and unlocked. In the section starting after line (4), the mutex order is incorrect. When uncomment, this section gives the following error:  
+在第(1)行中我们定义 DEBUG 模块参数为 true。第(2)行及之后的代码初始化了三个互斥锁，其顺序通过它们的第3个参数定义。在接下来的部分，它们被正确地加锁和解锁。在第(4)行之后的部分，互斥锁的顺序是错误的。当取消注释该部分时，会给出以下错误：  
 ```
-Attempt to lock mutexes out of order.
-While we had already locked 'B' at order 2 
-(d:/Jai/The_Way_to_Jai/examples/31/31.7_mutex_order.jai:32)...
-We tried to lock 'C' at order 3 (d:/Jai/The_Way_to_Jai/examples/31/31.7_mutex_order.jai:36).
-Lock order must strictly decrease, so this is invalid.
-c:/jai/modules/Thread/primitives.jai:552,21: Assertion failed! 
+尝试以错误的顺序加锁互斥锁。
+虽然我们已经在顺序 2 处加锁了 'B' (d:/Jai/The_Way_to_Jai/examples/31/31.7_mutex_order.jai:32)...
+我们却在顺序 3 处尝试加锁 'C' (d:/Jai/The_Way_to_Jai/examples/31/31.7_mutex_order.jai:36)。
+锁顺序必须严格递减，因此这是无效的。
+c:/jai/modules/Thread/primitives.jai:552,21: 断言失败！ 
 ```
 
-This also means that you **cannot have deadlocks** in your program! The reason is that deadlocks can only happen when two mutexes are acquired in opposite order, which is not possible if you only allow one order. 
+这也意味着你的程序**不能出现死锁**！原因在于死锁只能发生在两个互斥锁以相反顺序被获取时，而如果你只允许一种顺序，这种情况是不可能发生的。
+## 31.4 使用 OpenGL、宏和线程构建程序
+> 该示例由 Nuno Afonso 制作，并在他的 YouTube 视频系列 "The Joy of Programming in Jai" 的第 11 部分 "Advanced Compilation" 中讨论。
 
-## 31.4 Building a program using OpenGL, macros and threads
-> This example was made by Nuno Afonso, and discussed in his YouTube video series 'The Joy of Programming in Jai", part 11: Advanced Compilation.
+在这个示例中，我们从 *30.6_build_and_run.jai* 开始，只添加了 4 行代码。在编译过程中，我们显示一个 SDL 窗口，标题为 "Compiling..."，背景为灰色。  
+当编译器发出 COMPLETE 消息时，我们将窗口标题改为 "Success!"，背景变为绿色。  
+为了实现这一点，使用 OpenGL 在一个独立的（GUI）线程中显示窗口，同时使用宏。在下面的示例中查看其运行情况，使用 `jai 31.2_build_threads.jai` 启动。
 
-In this example, we start from *30.6_build_and_run.jai*, to which only 4 lines were added. While compiling, we are showing an SDL window with title "Compiling..." and a grey background.   
-When the compiler emits the COMPLETE message, we change the window title to "Success!" and the background to green.  
-To accomplish this, OpenGL is used to show the windows in a separate (GUI) thread from the main thread, using macros as well. See it in action in the following example, started with `jai 31.2_build_threads.jai`.  
-
-See *31.2_build_threads.jai*:
+查看 *31.2_build_threads.jai*:
 ```jai
 #import "Basic";
 #import "Compiler";
@@ -497,14 +488,14 @@ main :: () {}
 #run build();
 ```
 
-In line (1) we load the file `build_gui.jai`, where all the graphical and thread magic happens. In line (2), the SDL window is shown. In line (3) we slow down the compiling process by waiting 10 ms between each compiler message. Line (4) makes the GUI thread wait even more. So don't think, why is the compiler now so slow? This effect is purely artificial, so that we can clearly view our windows.
+在第 (1) 行我们加载了文件 `build_gui.jai`，其中包含了所有图形和线程的魔法。在第 (2) 行显示 SDL 窗口。在第 (3) 行我们通过在每次编译消息之间等待 10 毫秒来减慢编译过程。第 (4) 行使 GUI 线程等待更久。所以不要想，为什么编译器现在如此缓慢？这种效果完全是人为的，以便我们可以清楚地看到我们的窗口。
 
-Here are screenshots of the windows:  
-![Compiling](/docs/jai/images/compiling.png)  
-![Success](/docs/jai/images/success.png)
+以下是窗口的截图：  
+![编译](/docs/jai/images/compiling.png)  
+![成功](/docs/jai/images/success.png)
 
-The loaded file `build_gui.jai` contains the following code:
-See *build_gui.jai*:
+加载的文件 `build_gui.jai` 包含以下代码：
+查看 *build_gui.jai*:
 ```jai
 #import "Basic";
 #import "SDL";      // (1)
@@ -564,24 +555,22 @@ render :: () {
     glClear(GL_COLOR_BUFFER_BIT);
 }
 ```
+行 (1) 及后续导入了必要的模块 _SDL_, _GL_ 和 _Thread_。  
+在行 (2)，我们看到一个宏 `show_gui`，它首先激活 OpenGL。然后在它被调用的父作用域（因为 of `）中，创建并启动了一个 `show_gui` 线程。在父作用域结束时，使用 `defer` 来关闭该线程。  
 
-Line (1) and following imports the necessary modules_SDL_, _GL_  and _Thread_.  
-In line (2), we see a macro `show_gui`, which first activates OpenGL. Then in the parent (because of the `) scope where it is being called, a `show_gui` thread is created and started. Care is taken to shut down the threat at the end in the parent scope with `defer.  
+在编译时，这个宏会变成一个 proc `show_gui()`，它在行 (2) 的主程序 31.2_build_threads.jai 中被调用。  
+（`show_gui()` 的两个版本不会造成问题，它们是重载的 proc。）
 
-At compilation, this macro becomes a proc `show_gui()`, which is the one which is called in line (2) in the main program 31.2_build_threads.jai
-(Both versions of show_gui() don't form a problem, they are overloading procs.)
+在单独的 GUI 线程中执行的 `show_gui` proc 中，行 (6) 创建了一个 SDL 窗口，颜色为灰色（行 (7)）。  
 
-In the `show_gui` proc that is executed in the separate GUI thread, an SDL window is created in line (6), with a grey color (line (7)).  
+在行 (8) 的一个无限循环中，我们测试直到成功，成功是一个在父作用域中的全局变量，变为 true。这种情况发生在编译器发送 COMPLETE 消息时。在这种情况下，窗口标题发生变化，颜色变为绿色（行 (10)），并停止循环。2 秒后，窗口关闭。
+## 31.5 Go风格通道的最小实现  
+以下示例展示了一个非常简化的单线程版本的Go风格通道：  
+优点：通道是有界的，同步的，阻塞的，并且可选缓冲。  
+缺点：未实现锁（在多线程情况下需要锁）。  
+（要关闭缓冲，设置n=1）。
 
-In an unending loop in (8), we test until success, which is a global variable in parent scope, becomes true. This is the case when the compiler sends the COMPLETE message. In that case, the window title changes, its color becomes green (line (10)), and the loop is stopped. After 2 sec the window is then closed. 
-
-## 31.5 Minimal implementation of Go-style channels
-The following example presents a very simplistic single-threaded version of Go-style channels:   
-Pros:   the channels are bounded, synchronous, blocking, and optionally buffered.    
-Cons:   locking (which is needed in a multithreaded situation) is not implemented.  
-(To turn off buffering, set n=1).
-
-See *31.8_channels.jai*:
+参见 *31.8_channels.jai*:
 ```jai
 #import "Basic";
 
@@ -614,12 +603,12 @@ channel_read :: (using c: *Channel($T, $n)) -> T {
 }
 
 channel_write_array :: (c: *Channel($T, $n), data: []T) {
-    // Note: This will block if the channel buffer is full.
+    // 注意：如果通道缓冲区已满，此操作将阻塞。
     for data channel_write(c, it);
 }
 
 channel_read_all :: (c: *Channel($T, $n)) -> [..]T {
-    // Note: This will read everything there is currently in the channel.
+    // 注意：此操作将读取通道中当前所有的数据。
     out : [..]T;
 
     while c.unread > 0 array_add(*out, channel_read(c));

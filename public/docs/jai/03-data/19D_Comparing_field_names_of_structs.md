@@ -3,10 +3,10 @@ title: 19D Comparing field names of structs
 section: 数组与字符串
 ---
 
-# 19C_Comparing field names of structs.md
+# 19C_结构体字段名比较.md
 (Code snippet taken from how_to/044_using_advanced)
 
-See _19C.1_comparing_fields.jai_:
+See _19C.1_fields_comparison.jai_:
 ```jai
 #import "Basic";
 
@@ -48,5 +48,5 @@ main :: () {
     // ["name", "address", "phone_number"]
 }
 ```
-We compare the field names of the structs Person and Business, which have a few names in common. This is done in the procedure `conflicting_names` (see line (1)), which gets the type_info of both structs as arguments, and returns the duplicate field names as an array of strings.  
-In a nested for-loop starting in line (2), the names of the first struct are compared with the names of the second struct. When a match is found, the field name is added to the results array, and we continue with the next field of the first struct (line (3)).
+我们比较结构体 Person 和 Business 的字段名，这两个结构体有一些字段名是相同的。这在过程 `conflicting_names` 中实现（见行 (1)），该过程将两个结构体的 type_info 作为参数，并返回重复的字段名数组。  
+在行 (2) 开始的嵌套 for 循环中，第一个结构体的字段名与第二个结构体的字段名进行比较。当找到匹配项时，字段名会被添加到结果数组中，并继续处理第一个结构体的下一个字段（行 (3)）。

@@ -3,38 +3,38 @@ title: 65A Applications written in Jai
 section: 模块与生态
 ---
 
-# 65 Applications written in Jai
-The [References section from the Jai wiki](https://github.com/Jai-Community/Jai-Community-Library/wiki/References) contains lots of useful and utility programs, like:  
-- bindings for all kinds of C libraries
-- implementations of network protocols and web server
-- drivers for working with file formats and databases
-and many others.  
+# 65 用 Jai 编写的程序  
+[Jai wiki 的参考部分](https://github.com/Jai-Community/Jai-Community-Library/wiki/References) 包含了许多有用的实用程序，例如：  
+- 所有类型 C 库的绑定  
+- 网络协议和网络服务器的实现  
+- 用于处理文件格式和数据库的驱动程序  
+以及许多其他程序。  
 
-Here we want to specifically list those programs which are real Jai showcases, which means they are mature and not trivial, complete and useful on their own, have a specific purpose, are kept up to date with Jai's evolution, and (unless otherwise stated) are completely written in Jai.
+在这里，我们特别列出那些真正的 Jai 展示程序，这意味着它们是成熟且不简单的，完整且独立有用，有特定用途，与 Jai 的发展保持同步，并（除非另有说明）完全用 Jai 编写。
 
-## 65.1  Chess Engine and UI 
-This chess program is written by Daniel Tan (2022-onwards).  
-It can be found [here](https://github.com/danieltan1517/chess-jai).   
-It applies Artificial Intelligence and Machine Learning, being a Chess Engine with Neural Networks and Lazy SMP Parallel Search with User Interface.
-It works on both Windows and Linux.
+## 65.1 棋盘游戏引擎和用户界面  
+这个棋盘程序由 Daniel Tan（2022 年至今）编写。  
+它可以在 [这里](https://github.com/danieltan1517/chess-jai) 找到。  
+它应用了人工智能和机器学习，是一个带有神经网络和懒惰 SMP 并行搜索的国际象棋引擎，并带有用户界面。  
+它可以在 Windows 和 Linux 上运行。
 
-With the settings button at the top left, you first choose an AI chess engine (for example ceij), and then start a new game where either white or black gets played by the AI.
+通过左上角的设置按钮，您首先选择一个 AI 棋盘引擎（例如 ceij），然后开始一局新游戏，其中白方或黑方由 AI 棋盘引擎进行游戏。
 
-See a screenshot ![here](/docs/jai/images/chess_game.png).   
+查看截图 ![这里](/docs/jai/images/chess_game.png)。  
 
-There is also a version for the Chinese Chess game [Xiangqi](https://github.com/danieltan1517/xiangqi-jai).
+还有一个中国象棋游戏版本 [Xiangqi](https://github.com/danieltan1517/xiangqi-jai)。
 
-## 65.2  Jaibreak 
-As to simple game, the choice is quite arbitrary, but a lot of example games are not updated, so don't work 'out of the box'.  
-I chose this classical game because it works very well and has a WASM version, which can run in a browser. It is written by Tsoding and here is the [source code](https://github.com/tsoding/jaibreak).  
-It was written in the summer of 2022. You can see it in action [here](https://tsoding.github.io/jaibreak/).
+## 65.2 Jaibreak  
+对于简单的游戏，选择相当随意，但很多示例游戏没有更新，因此不能开箱即用。  
+我选择这个经典游戏是因为它运行良好，并且有一个 WASM 版本，可以在浏览器中运行。它由 Tsoding 编写，源代码在这里 [源代码](https://github.com/tsoding/jaibreak)。  
+它是在 2022 年夏天编写的。您可以在 [这里](https://tsoding.github.io/jaibreak/) 看到它的运行情况。
 
-## 65.3  Sokoban mini Game: Piotr Pushowski and the Crates
-This game is written by dafu and published [here](https://badcastle.itch.io/piotr-pushowski) on Mar 17 2023. 
-It works on both Windows and Linux. The source is available on GitHub [here](https://github.com/daafu/sokoban).  
-Here is a ![screenshot](/docs/jai/images/piotr_sokoban.png).
+## 65.3 Sokoban 小游戏：Piotr Pushowski 和箱子  
+这个游戏由 dafu 编写，并于 2023 年 3 月 17 日发布在 [这里](https://badcastle.itch.io/piotr-pushowski)。  
+它可以在 Windows 和 Linux 上运行。源代码可在 GitHub 上找到 [这里](https://github.com/daafu/sokoban)。  
+这里有一个 ![截图](/docs/jai/images/piotr_sokoban.png)。
 
-## 65.4  Ark-VCS
-Ark is a new Versioning Control System with Games in mind, an alternative to perforce and git, written by Nuno Afonso (nafonso).
-It has its own [website](https://ark-vcs.com/).  
-A production version will probably be released in Q2 2023.
+## 65.4 Ark-VCS  
+Ark 是一个面向游戏的新版本控制系统，是 perforce 和 git 的替代品，由 Nuno Afonso（nafonso）编写。  
+它有自己的 [网站](https://ark-vcs.com/)。  
+一个生产版本可能在 2023 年第二季度发布。

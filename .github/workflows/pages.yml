@@ -1,0 +1,54 @@
+# bookchain Pages 部署（SPA + mdbook 双产物）。
+# 推送 main 自动构建部署；Pages source 设为 gh-pages 分支 / (root)。
+name: Deploy bookchain to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-bookchain
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - uses: peaceiris/actions-mdbook@v2
+        with:
+          mdbook-version: 'latest'
+
+      # lock 文件与 package.json 不同步（react-scripts peer 冲突），不能用 npm ci
+      - run: npm install --legacy-peer-deps --no-audit --no-fund
+
+      # prebuild 会先生成 _meta.json + sitemap.txt
+      - run: npm run build
+        env:
+          CI: false
+
+      # mdbook 静态站挂到 /mdbook/ 子路径（mdbook 链接是相对路径，子路径可用）
+      - run: npm run mdbook:build
+      - run: cp -r mdbook/book build/mdbook
+
+      # SPA 直接访问深层路由时由 404.html 兜底引导回 index
+      - run: cp build/index.html build/404.html
+
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./build
+          publish_branch: gh-pages
+          keep_files: false
+          force_orphan: true
+          commit_message: 'deploy: ${{ github.event.head_commit.message }}'

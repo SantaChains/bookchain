@@ -3,18 +3,18 @@ title: 13A Unions and enums
 section: 语言基础
 ---
 
-# Chapter 13 - Unions and enums
+# 第13章 - 联合体和枚举
 
-An union is a special memory-saving kind of struct.  
-An enum on the other hand is an enumeration of possible values a variable can take; it is a type of struct that contains a list of constants.  
-Both enums and unions are types. The 'using' keyword to open up a namespace (see § 12.7) works also for enums and unions.
+联合体是一种特殊的节省内存的结构体。  
+另一方面，枚举是变量可以取的可能值的列举；它是一种包含常量列表的结构体类型。  
+枚举和联合体都是类型。 'using' 关键字用于打开命名空间（参见 § 12.7）也适用于枚举和联合体。
 
-## 13.1 Working with unions
-A union is kind of like a struct, because it is defined with different fields of possibly different sizes, like a C union. The great difference is that only one field can be active (filled with data) at any one time.
+## 13.1 使用联合体
+联合体有点像结构体，因为它用可能不同大小的不同字段定义，像C语言的联合体。巨大的区别是任何时候只有一个字段是活跃的（被填充数据）。
 
-So what is its purpose? Using a union is data flexible and economizes on storage: it only takes up as much space as the largest type it contains. 
+那么它的用途是什么？使用联合体是数据灵活且节省存储空间：它只占用其所包含的最大类型的空间。
 
-See *13.1_unions.jai*:
+参见 *13.1_unions.jai*:
 
 ```jai
 #import "Basic";
@@ -25,7 +25,7 @@ T :: union {                // (1)
   c: Type; 
 }
 
-// equivalent:
+// 等价于:
 Ts :: struct {              // (2)
   a: u16; 
   #place a;
@@ -34,7 +34,7 @@ Ts :: struct {              // (2)
   c: Type;
 }
 
-// void as a union member // (2B)
+// void 作为联合体成员 // (2B)
 Object :: struct {
   member: void; 
   #place member;
@@ -45,14 +45,14 @@ Object :: struct {
   z: float;
 }
 
-// This is an anonymous union.
+// 使用匿名联合体的示例
 variable := union {                 // (7A)
   x: int;
   y: int;
   z: int;
 }
 
-// Vector3 example using anonymous structs and unions
+// 使用匿名结构体和联合体的 Vector3 示例
 Vector3 :: struct {                  // (7B)
   union {
     struct { x, y, z: float; }
@@ -67,11 +67,11 @@ main :: () {
   print("t.a = %\n", t.a); // => 100
   t.b = 3.0;        // (5)
   print("t.b = %\n", t.b); // => 3.0
-  print("t.a = %\n", t.a); // (6) prints out gibberish, since b has been assigned
+  print("t.a = %\n", t.a); // (6) 输出乱码，因为 b 被赋值了
   t.c = s64;
   print("t.c = %\n", t.c); // => s64
-  print("t.a = %\n", t.a); // => same as (6)
-  print("The size of the union T is %\n", size_of(T)); // => 8
+  print("t.a = %\n", t.a); // => 与 (6) 相同
+  print("联合体 T 的大小是 %\n", size_of(T)); // => 8
 }
 
 /*
@@ -80,24 +80,23 @@ t.b = 3
 t.a = 4613937818241073152
 t.c = s64
 t.a = 140701717295104
-The size of the union T is 8
+联合体 T 的大小是 8
 */
 ```
 
-A **union* is defined like a struct, but replacing `struct` by `union`, see line (1). The possible fields are then enumerated, but remember: only one can be active at any time.
-An alternative definition is to write it as a kind of struct with a **#place** directive as in line (2); read it as: "in place of a, you can have the following field". A union field can be of type void (see line (2B). 
+一个 **联合体* 是像结构体一样定义的，但将 `struct` 替换为 `union`，参见行 (1)。可能的字段随后被列举，但记住：任何时候只有一个字段是活跃的。  
+另一种定义方式是像结构体一样使用 **#place** 指令，如行 (2) 所示；可以将其读作：“在 a 的位置，你可以有以下字段”。联合体字段可以是 void 类型（参见行 (2B)。
 
-A variable of the union type is declared in line (3), and one field is given a value in line (4). When another field gets assigned, the value from the previous field is lost and becomes undefined: see line (6).  
+联合体类型的变量在行 (3) 中声明，并在行 (4) 中给一个字段赋值。当另一个字段被赋值时，之前字段的值会被丢失并变为未定义：参见行 (6)。
 
-Anonymous unions can be defined or used as in lines (7A-B).
+匿名联合体可以像行 (7A-B) 中那样定义或使用。
+## 13.2 使用枚举
+枚举（枚举数）在属性只能取有限个命名值的情况下非常有用，例如指南针方向的北、西、东和南。  
+为什么？因为对于开发者来说，使用名称比使用数字更容易。  
+结合 `if #complete`（见 § 14.3.1）可以检查枚举的所有可能值是否都被使用。  
+所有名称都是常量，内部如果不指定则为 64 位整数。它们默认从 0 开始，第一个值为 0，然后自动递增 1，但也可以初始化为任意值。
 
-## 13.2 Working with enums
-An enum (enumerator) is useful when a property can only take as value one of a limited number of named values, like the compass points north, west, east and south.   
-Why? Because it is much easier for a developer to work with names than with numbers.
-In combination with `if #complete` (see § 14.3.1) it can be checked that all possible values of an enum are used.
-All names are constants, internally they are if not specified  64bit-integers.They start by default from 0 for the 1st value and auto-increment by 1, but they can be initialized to arbitrary values.
-
-*13.2_enums.jai* shows a few examples:
+*13.2_enums.jai* 展示了一些示例：
 
 ```jai
 #import "Basic";
@@ -133,7 +132,7 @@ Log_Mode2 :: enum {
     VERBOSE;         // 301
 }
 
-MIDDLE_VALUE :: 8; // this can come after the enum which uses it
+MIDDLE_VALUE :: 8; // 这可以在使用它的枚举之后定义
 
 Log_Mode3 :: enum {
     NONE;                      // 0
@@ -152,38 +151,36 @@ main :: () {
     dir1: Compass_Direction = .EAST;
     print("dir1 is %\n", Compass_Direction.EAST);
     dir1 = .SOUTH;
-    // dir2 := .WEST; // Error: This declaration is bound to a unary '.' dereference 
-    // that was never resolved, so there is no way to know its type. 
-    // dir3: Compass_Direction = .SOUTH_WEST; // (5) - Error: 'SOUTH_WEST' is not a member of Compass_Direction.
+    // dir2 := .WEST; // 错误：此声明绑定到一个未解析的单目 '.' 解引用，因此无法确定其类型。
+    // dir3: Compass_Direction = .SOUTH_WEST; // (5) - 错误：'SOUTH_WEST' 不是 Compass_Direction 的成员。
 
-    print("MINIMAL is %.\n", Log_Mode.MINIMAL);
+    print("MINIMAL 是 %.\n", Log_Mode.MINIMAL);
     logv := Log_Mode.VERBOSE;
     log1 := Log_Mode3.MINIMAL;  
     log1 = 10;   
    
-    // namespace:
-    print("The first direction is %\n", Compass_Direction.NORTH);
+    // 命名空间：
+    print("第一个方向是 %\n", Compass_Direction.NORTH);
     using Compass_Direction; // (6)
-    // if not: following line Error: Undeclared identifier 'NORTH'.
-    print("The first direction is %\n", NORTH);
+    // 如果不使用：下一行错误：未声明的标识符 'NORTH'。
+    print("第一个方向是 %\n", NORTH);
 }
 
 /*
-dir1 is EAST
-MINIMAL is MINIMAL.
-The first direction is NORTH
-The first direction is NORTH
+dir1 是 EAST
+MINIMAL 是 MINIMAL。
+第一个方向是 NORTH
+第一个方向是 NORTH
 */
 
 ```
 
-A variable of type Compass_Direction can only take the values NORTH, SOUTH, EAST and WEST (see line (5)), which are its **members**. A possible value is written with the dot (.) notation like `Compass_Direction.WEST` or simply `.WEST` when the enum type is known.
-The member type is by default s64, but you can specify a shorter integer type, as in the `Key_Code :: enum u32` example in line (1).  
-You can assign one of the values another integer value, and then subsequent values start incrementing from this value (see lines (3) and (4)).
-As we see in line (4B), each member can be given its own constant integer value.
-These enums are defined in the global data scope. 
-
-An **anonymous enum** can be defined like this:
+类型为 Compass_Direction 的变量只能取 NORTH、SOUTH、EAST 和 WEST（见第 (5) 行），这些是它的 **成员**。可能的值用点 (.) 符号书写，如 `Compass_Direction.WEST` 或在已知枚举类型时直接写成 `.WEST`。  
+成员类型默认为 s64，但你可以指定更短的整数类型，如第 (1) 行的 `Key_Code :: enum u32` 示例。  
+你可以将其中一个值赋给另一个整数值，随后的值从此值开始递增（见第 (3) 和 (4) 行）。  
+如第 (4B) 行所示，每个成员都可以赋予自己的常量整数值。  
+这些枚举是在全局数据作用域中定义的。
+**匿名枚举**可以这样定义：
 ```jai
 enum {
     NONE;           // 0
@@ -193,8 +190,8 @@ enum {
 }
 ```
 
-Here is an example of an anonymous enum:
-See *13.5_anonymous_enum*:
+这里是一个匿名枚举的例子：
+参见 *13.5_anonymous_enum*:
 ```jai
 #import "Basic";
 
@@ -212,21 +209,20 @@ main :: () {
     print("state is: %", state); // => state is: B
 }
 ```
-`state` is not defined as a real enum, because that requires ::  
-This can be useful for an enum that has only one copy.
+`state` 没有被定义为一个真正的枚举，因为这需要 ::  
+这对于只有一个实例的枚举可能很有用。
 
 
-The Jai standard library makes heavy use of enums, for example in module _Preload_:  
-Operating_System_Tag, Log_Level, Type_Info_Tag and so on.
+Jai 标准库大量使用了枚举，例如在模块 _Preload_ 中：  
+Operating_System_Tag, Log_Level, Type_Info_Tag 等等。
+## 13.3 枚举作为命名空间
+和结构体一样，我们也可以使用 `using` Enum_Type（参见示例代码中的第(6)行），然后就可以在不加 `.` 的情况下使用枚举的不同成员  
 
-## 13.3 Enum as a namespace
-Just like with structs, we can do a `using` Enum_Type (see line (6) in the example code), and then we can use the different members of the enum without the `.`  
+## 13.4 枚举作为#specified
+向枚举中添加的新成员值会自动递增。但如果删除了某个成员名称，那么后续的成员会获得新的整数值！如果我们的代码依赖于这些值，这可能会成为产生错误的来源。  
+为了避免这种情况，我们可以使用 **#specified** 指令来注释枚举。枚举的作者使用 #specified 来声明维护枚举值兼容性的意图。这要求显式声明每个整数：被声明为 #specified 的枚举将不再接受自动递增。
 
-## 13.4 Enum as #specified
-New member values added to an enum get auto-incremented automatically. But what happens when a member name is deleted? Then all subsequent members get new integer values! If our code depends on these values, this could be a source for bugs.  
-To avoid this, we can annotate an enum with the directive **#specified**.  The author of the enum uses #specified in order to declare the intention of maintaining compatibility of enum values over time. This requires declaring each integer explicitly: an enum declared as #specified will no longer accept the auto-increment.
-
-Here is an example: 
+以下是一个示例： 
 ```jai
 Operating_Systems :: enum u16 #specified {
         VMS      :: 1;
@@ -236,10 +232,10 @@ Operating_Systems :: enum u16 #specified {
 }
 ```
 
-If a struct has an enum marked as #specified, you know that it's safe just to serialize that enum member as an integer, or even to just serialize the whole struct as binary.
+如果一个结构体包含一个被标记为 #specified 的枚举，那么你知道可以安全地将该枚举成员序列化为整数，甚至可以将整个结构体序列化为二进制。
 
-## 13.5 enum_flags and masking flags
-A special version of an enum is a **enum_flags**. Here the integer values backing the member names are subsequent powers of 2, like in this example *13.3_enum_flags.jai*:
+## 13.5 enum_flags 和掩码标志
+一种特殊的枚举是 **enum_flags**。在这里，成员名称背后的整数值是连续的 2 的幂次方，如示例 *13.3_enum_flags.jai* 中所示：
 
 ```jai
 #import "Basic";
@@ -260,7 +256,7 @@ main :: () {
     print("d is %\n", d); // => d is EAST | WEST
     d = EAST | WEST | NORTH | SOUTH;
     print("d is %\n", d); // => d is EAST | NORTH | WEST | SOUTH
-    d &= ~SOUTH;   // (1) mask the SOUTH flag
+    d &= ~SOUTH;   // (1) 掩码 SOUTH 标志
     print("d is %\n", d); // => d is EAST | NORTH | WEST
 
     e: Direction = .WEST | .EAST;   // (1)
@@ -271,7 +267,7 @@ main :: () {
     // => e: EAST | WEST - f: WEST - g: EAST - h: EAST | WEST
 }
 
-/* Explanation:
+/* 解释：
 0001
 0010
 0100
@@ -284,12 +280,11 @@ main :: () {
   0111 <--> EAST | NORTH | WEST
   */
 ```
-In the program above, | is the bitwise or operation. In line (1) you see how we can mask out a flag by doing  `d &= ~SOUTH;` (see the bit explanation in the comments above).
+在上面的程序中，| 是位或操作。在第(1)行中，你可以看到如何通过 `d &= ~SOUTH;` 来掩码掉一个标志（参见上方注释中的位解释）。
 
-Lines (1) and following show ways to assign enum flags to variables.
-
-## 13.6 Some useful enum methods
-*13.4_enum_methods.jai* shows some useful methods on enums:
+第(1)行及后续行展示了如何将枚举标志赋值给变量。
+## 13.6 一些有用的枚举方法
+*13.4_enum_methods.jai* 展示了一些有用的枚举方法：
 
 ```jai
 #import "Basic";
@@ -321,16 +316,16 @@ main :: () {
 }
 ```
 
-**enum_range** gives you the range in integer values from low to high.
-**enum_values_as_s64** gives you the values as an array
-**enum_names** gives you the member names as an array.
+**enum_range** 给你一个整数范围，从低到高。
+**enum_values_as_s64** 给你一个数组形式的值
+**enum_names** 给你一个数组形式的成员名称。
 
-The **loose** property of an Enum makes it possible to look for the underlying type.
+Enum 的 **loose** 属性使得查找底层类型成为可能。
 
-## 13.7 Notes on enums
-Enum declarations also can contain notes, directly on the enum, just as with structs.  
+## 13.7 关于枚举的说明
+枚举声明也可以包含说明，就像结构体一样直接写在枚举上。
 
-Example:
+示例：
 
 ```jai
 An_Enum :: enum_flags @Hi @There {

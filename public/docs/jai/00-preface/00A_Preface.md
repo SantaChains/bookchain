@@ -3,40 +3,39 @@ title: 00A Preface
 section: 序与概览
 ---
 
-# Preface - Goals of this Jai tutorial.
+# 前言 - 本 Jai 教程的目标
 
-This tutorial is meant to help people hit the ground running when The Language (Jai) is released. This text is based upon notes taken while watching Jonathan Blows videos starting from Sep 2014, and from primers and tutorials that appeared in the course of the years.
+本教程旨在帮助人们在 Jai 语言发布时快速上手。本文基于 2014 年 9 月开始观看 Jonathan Blows 视频时所做的笔记，以及随后几年中出现的入门指南和教程。
 
-It is called **"The Way to Jai"**. While this will not be so useful at this moment when the compiler is still in a closed beta phase (Jan 2026), at some point in time it will be. We'll make sure this text and the accompanying code stays up to date.  
+它被称为 **"通往 Jai 之路"**。虽然目前编译器仍处于封闭测试阶段（2026 年 1 月），因此本教程此时可能不太有用，但将来会变得非常有用。我们会确保本文和配套代码保持最新。
 
-The game _Order of the Sinking Star_ will be released by Thekla Inc. in 2026. Jonathan Blow, who is the main designer/developer of this game, also created the Jai language, in which this game was written! This 'tour de force' was 12 years in the making. Jonathan Blow also affirmed that the Jai game-engine and the latest Jai binary will be released not much longer after the game itself. This will finally enable every interested developer to start working in and with this language!  
+游戏 _Order of the Sinking Star_ 将由 Thekla Inc. 于 2026 年发布。Jonathan Blow 是该游戏的主要设计师/开发者，他同时也创造了 Jai 语言，该游戏正是用这种语言编写的！这项“壮举”历时 12 年。Jonathan Blow 还表示，Jai 游戏引擎和最新的 Jai 二进制文件将在游戏发布后不久推出。这将最终使所有感兴趣开发者能够开始使用并学习这种语言！
 
-The [Jai Community Library Wiki](https://github.com/Jai-Community/Jai-Community-Library/wiki) does an excellent job in providing many details about the Jai language, and a lot of useful code snippets. However the wiki intentionally addresses more experienced developers.
+[Jai 社区库维基](https://github.com/Jai-Community/Jai-Community-Library/wiki) 在提供 Jai 语言的许多细节和大量有用的代码片段方面做得非常出色。然而，该维基有意面向更有经验的开发者。
 
-This tutorial on the other hand is intended for more novice programmers who want to learn this fascinating and promising language. We will try to explain from the ground up how Jai is elegantly constructed to attain its goals, and how it works internally, with an emphasis on insight and best practices.  
-In that sense it resembles the _how_to_ tutorials from Jonathan Blow which are distributed with the compiler. But here we'll generally use simpler code examples, and not get into  much edge-case details.  
-At the same time, parallel guides with more in-depth information will also be provided, but they are not needed to learn basic Jai programming.
+本教程则旨在为希望学习这种迷人且有前景语言的初学者程序员提供帮助。我们将尝试从基础开始解释 Jai 是如何优雅地构建以实现其目标，以及它是如何内部工作的，重点在于洞察力和最佳实践。  
+从这个意义上说，它类似于 Jonathan Blows 分发的 _how_to_ 教程。但在这里，我们将一般使用更简单的代码示例，并不会深入太多边缘情况的细节。  
+同时，也会提供一些更深入信息的并行指南，但它们不是学习基本 Jai 编程所必需的。
 
-We carefully wanted to avoid introducing a subject before all concepts needed to understand that subject where discussed. This for example resulted in strings being discussed as late as in § 19, because a string is defined as a struct, and is in fact also an array view ([] u8). Arrays are explored in § 18, after structs, because they are also defined as a struct. So structs, being more fundamental, were discussed in § 12. It turns out, conceptually at least, that structs are the most fundamental type in Jai.  
-Probably you will want to know more about how to work with strings before reaching § 19; it's not a problem to look up what you need.  
+我们精心避免在所有相关概念讨论之前引入某个主题。例如，字符串直到第 19 节才被讨论，因为字符串被定义为结构体，并且实际上也是一种数组视图 ([] u8)。数组在第 18 节被探讨，这在结构体之后，因为它们也被定义为结构体。因此，结构体作为更基本的概念被放在第 12 节。结果表明，至少在概念上，结构体是 Jai 中最基本的数据类型。  
+你可能在到达第 19 节之前就想了解更多关于如何使用字符串的知识；这并不是问题，你可以随时查找你需要的内容。
 
-To find specific material, you could start at the front page of the GitHub repo, which lists all Chapter links. But there is also a Table of Contents pdf document, which also lists all subsections, which makes it easier to find something in particular. To find the most detail, use a "Finding in Files" tool to search in the .md documents, like the find tool (Edit/ Find in Files) in VSCode. We also paid a lot of attention to cross-referencing (both forward an backward) in the text. The appendices might also be useful to search for a specific keyword or directive.
+要查找特定内容，可以从 GitHub 仓库的首页开始，该首页列出了所有章节的链接。但还有一个目录 PDF 文档，也列出了所有子章节，这使得查找特定内容更加方便。要找到最详细的内容，可以使用“在文件中查找”工具在 .md 文档中进行搜索，例如 VSCode 中的查找工具（编辑/在文件中查找）。我们还非常注意在文本中进行交叉引用（包括正向和反向），附录也可能对查找特定关键词或指令有所帮助。
+第一章 **1_**，**2_**，依此类推；**2B_**，**2C_** 是更详细信息的编号，在这种情况下是在第 2 章之后。每个章节都有一个配套的文件夹 _examples/N_（其中 N 是章节编号），包含可运行的代码示例，有时还包含一个子文件夹 _exercises/N_，其中包含文本中问题或练习的答案。代码示例也像 **2.1_**，**2.2_** 一样编号，每个示例都包含一个完整的可运行程序，仅展示一个新讨论的内容。我们在文本中经常省略 n.m_ 前缀以提高可读性。
+（请注意编译 2.1_program.jai 文件会生成 2.exe 或 2 可执行文件 - 这对测试非常方便 ;-））
+这种编号方式会产生大量小示例，但会简化并增强学习体验。
 
-The material is divided into numbered chapters **1_**, **2_**, and so on; **2B_** , **2C_** is the numbering for the more detailed info, in this case after chapter 2. Each chapter has an accompanying folder _examples/N_  (where N is the chapter's number) with working code examples, and in some cases also a subfolder _exercises/N_, containing solutions to questions / exercises in the text. Code examples are also numbered like **2.1_**, **2.2_**, and so on, and each contains a complete working program, showing only one newly discussed item each. We'll often leave off the n.m_ prefix for readability in the text.
-(Note that compiling a 2.1_program.jai file will result in a 2.exe or 2 executable file - which is easy for testing ;-))
-This numbering scheme results in a great number of small examples, but it simplifies and enhances the learning experience.
+在代码列表中，重要的代码行将用 **// (1)**，**// (2)** 等表示，位于代码之后。这些数字在文本讨论中被引用。任何程序的输出将在文本中以及代码片段本身中显示，在代码行本身或下一行的 **// =>** 之后。如果输出太大，将在最后一行代码之后用 /*  */ 显示。
+代码示例在文本中总是完整显示（除非另有说明），因此您无需在文件之间切换。
+在阅读文本时，请将示例保留在附近，以便查看整个上下文并快速编译和测试。
 
-Within code listings, important code lines will be indicated with **// (1)**, **// (2)** and so on, after the code. These numbers are referred to in the text discussion. Any output of a program will be shown in the text as well as in the snippet itself, after a **// =>** in the code line itself or on the following line if needed. If the output is too big, it will be shown within /*  */ after the last code line.
-Code examples are always completely shown in the text (unless otherwise stated), so you don't need to switch between files.
-Keep the examples close by when you are going through the text, to see the entire context and for quick compiling and testing.
-
-Here are some conventions we'll use in the text:
+我们在文本中使用以下一些惯例：
 
 ```jai
-Code will be shown in a grey background.
+代码将显示在灰色背景中。
 ```
 
-like this:
+如下所示：
 ```jai
 #import "Basic";
 
@@ -45,42 +44,28 @@ main :: () {
 }
 ```
 
-We'll use _italics_ for folder names, module names, other packages, and also for the output of running programs.  
-We'll use **bold** for important concepts, new keywords and directives.
+我们将使用 _斜体_ 表示文件夹名称、模块名称、其他包以及运行程序的输出。  
+我们将使用 **加粗** 表示重要概念、新关键字和指令。
 
-Sometimes comparisons will be made with other programming languages, to better engage experienced developers, but these will be outside the main text.
+有时我们会与其他编程语言进行比较，以更好地吸引有经验的开发人员，但这些内容将位于主文本之外。
 
-We'll take great care in introducing every new concept step by step, and we will try to maintain a strict rule of not using anything in code examples which hasn't been discussed yet. This will also result in many examples like: "this thing can also be used in this way, or together with this other thing", but again we believe that this eases the learning curve.
-If we absolutely need to mention something which has not been explained yet, we'll make sure to add a forward reference to where it is discussed.
+我们将非常仔细地逐步介绍每一个新概念，并努力保持一个严格的规则，即在代码示例中不使用尚未讨论过的内容。这也会导致许多示例，如：“这个东西也可以这样使用，或与这个其他东西一起使用”，但我们相信这有助于降低学习曲线。
+如果绝对需要提及尚未解释的内容，我们将确保添加一个向前引用，指出它是在哪里讨论的。
 
-Also for those of you who are beginning their programming journey, do speak out code internally when reading a program, and explain to yourself all that happens in the code. 
-Later on this becomes automatic, but in the beginning stages it is very helpful to not be overwhelmed by code which seems more complex at first.
+对于刚开始编程旅程的你们，阅读程序时请大声说出代码内部的内容，并向自己解释代码中发生的所有事情。  
+之后这会变得自动化，但在初期阶段，这非常有助于避免被看似更复杂的代码所压倒。
 
-Nobody else than Jonathan Blow himself can express it in a better way, so here is an excerpt from how_to/200_memory_management (a must-read, together with 999_temperance):
+除了 Jonathan Blow 自己没有人能更好地表达这一点，因此这里是一段来自 how_to/200_memory_management（必读，与 999_temperance 一起阅读）的内容：
+
 ```
-This language is designed for you, the individual. We expect you to enjoy
-that magical part of programming where the computer is made to do new and
-interesting functionality; we don't make you fill out income tax forms
-all day. Many software products are made by teams, but we see these teams
-as collections of individuals, each of whom has their own strengths and
-weaknesses, each of whom has their own personal style; we don't view
-a software project as a statistical combination of generic code typed
-by gray stone people who do not differ from each other.
+这种语言是为你，个体，而设计的。我们期望你能享受编程中那个神奇的部分，让计算机完成新奇而有趣的功能；我们不会让你整天填写所得税表格。许多软件产品是由团队开发的，但我们把这些团队视为一群个体的集合，每个人都有自己的长处和短处，每个人都有自己的个人风格；我们不把软件项目看作是由一群没有差异的灰色石头人所编写的通用代码的统计组合。
 
-We have designed this language so that its basic functionality is 
-fast by default and simple by default. This leaves a lot of room
-for you to build your own personal style on what is here. If you do it the
-C++ way, where things start out slow because you have smart-pointered
-std::string all over the place calling copy constructors that then
-get maybe elided because you use std::move all the time, this is something
-that is slow by default and has to get very complicated in the pursuit
-of eventually being fast. We don't have to do that! Let's just make
-better choices to begin with!
+我们设计这种语言，使其基本功能默认快速且简单。这为你在现有基础上构建自己的个人风格留下了大量空间。如果你采用 C++ 的方式，一开始就很慢，因为你到处都是智能指针 std::string，调用复制构造函数，然后也许因为经常使用 std::move 而被省略，这会导致默认很慢，必须变得非常复杂才能最终变得快速。我们不需要这样做！让我们一开始就做出更好的选择！
 ```
 
-I want to express my sincere admiration to **Jonathan Blow** for creating this superb language. Welcome to the wonderful world of developing in Jai!
+我真诚地钦佩 **Jonathan Blow** 创建了这种卓越的语言。欢迎来到使用 Jai 进行开发的奇妙世界！
 
 
-**This book is dedicated to the memory of Jef Inghelbrecht, a close friend who passed away too soon.
-He was also a great software developer, adhering to conservative and noble principles of software development.
-That's why I am very sure he would have been a big fan of Jai.**
+**本书献给 Jef Inghelbrecht 的纪念，他是一位离世太早的亲密朋友。
+他也是出色的软件开发者，坚持保守而崇高的软件开发原则。
+这就是为什么我非常确信他一定会是 Jai 的狂热粉丝。**

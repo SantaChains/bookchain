@@ -3,9 +3,9 @@ title: 05B Identifier Backslashes
 section: 语言基础
 ---
 
-# 5B - Identifier Backslashes
+# 5B - 标识符反斜杠
 
-This feature is illustrated here (See *5B.ident_back.jai* :)
+此功能在此处展示（参见 *5B.ident_back.jai* ：）
 
 ```jai
 #import "Basic";
@@ -19,5 +19,5 @@ main :: () {
 }
 ```
 
-As you see in line (1) a \ with a number of spaces can be inserted into an identifier, in order to line up names in code (for example: for variables with similar endings but different starts).  
-This increases code readability, but makes searching on variable name harder.
+如你在 (1) 行所见，一个带有多个空格的 \ 可以插入到标识符中，以便在代码中对齐名称（例如：对于结尾相似但开头不同的变量）。  
+这提高了代码的可读性，但使按变量名搜索变得困难。

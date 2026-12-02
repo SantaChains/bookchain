@@ -3,11 +3,11 @@ title: 50A The guessing game
 section: 实战项目
 ---
 
-# 50 The guessing game
-( This example was taken from [jai-comparisons](https://github.com/contextfreecode/jai-comparisons) )
+# 50 猜数字游戏
+( 这个示例来自 [jai-comparisons](https://github.com/contextfreecode/jai-comparisons) )
 
-This is a console game. The program randomly chooses a number lower than a certain maximum (say 100). The player inputs an integer between 0 and 100. The program tells if the number is too low or too high, and when you have guessed the right number, in how many steps.  
-Here is an example of the interaction between program and player:  
+这是一个控制台游戏。程序会随机选择一个小于某个最大值（例如 100）的数字。玩家输入一个介于 0 和 100 之间的整数。程序会告诉玩家这个数字是太高还是太低，当玩家猜中正确数字时，还会显示猜了多少步。  
+以下是程序与玩家之间的交互示例：  
 ```
 ivo@DESKTOP-KN14QQK:~/jai*projects$ ./guessing_game  
 Guess a number between 1 and 100: 75  
@@ -24,15 +24,13 @@ Finished in 5 guesses
 Total input errors: 0  
 ```
 
-We have two versions:  
-* a version working on Linux: it imports the _POSIX_ module for the `read` function in procedure `read_line` (which uses the `libdl` library): *50.1_guessing_game_linux.jai*
-* a version working on Windows: it imports the _Windows_ module for the `ReadConsoleA` function in procedure `read_line`: *50.1_guessing_game_windows.jai* This version uses a somewhat lower-level API than the Linux version, that's why it is a bit more involved.
+我们有两个版本：  
+* 一个适用于 Linux 的版本：它在 `read_line` 过程中导入 _POSIX_ 模块用于 `read` 函数（该函数使用 `libdl` 库）：*50.1_guessing_game_linux.jai*  
+* 一个适用于 Windows 的版本：它在 `read_line` 过程中导入 _Windows_ 模块用于 `ReadConsoleA` 函数：*50.1_guessing_game_windows.jai* 这个版本使用了一个比 Linux 版本稍低级别的 API，因此稍微复杂一些。
 
-First we look at the Linux version. The logic for the Windows version is entirely the same, except for the `read_line` input part.
-
-
-## 50.1 Linux version
-See *50.1_guessing_game_linux.jai*:
+首先我们来看 Linux 版本。Windows 版本的逻辑完全相同，只是 `read_line` 输入部分有所不同。
+## 50.1 Linux 版本
+查看 *50.1_guessing_game_linux.jai*:
 ```jai
 #import "Basic";
 #import "Random";
@@ -120,33 +118,32 @@ main :: () {
 }
 ```
 
-First we need to pick a random number, for which we use the technique laid out in § 6B.2  
-`pick_answer` determines the `answer` the player should guess. It uses `random_get`, which uses the random seed from the line before.
+首先我们需要选择一个随机数，为此我们使用了 § 6B.2 中描述的技术  
+`pick_answer` 确定玩家应该猜测的 `answer`。它使用 `random_get`，该函数使用前一行设置的随机种子。
 
-The game data are stored in a struct instance game of type Game (defined in (1)). This is populated with data in lines (2) and following, and the game starts in (3):  
+游戏数据存储在一个类型为 Game 的 struct 实例 game 中（在 (1) 中定义）。这些数据在 (2) 及后续行中被填充，游戏在 (3) 中开始：  
 `play(*game);`
 
-This consists of the following steps:  
+这包括以下步骤：  
 (1) `ask_guess_multi`  
     --> (1.1) `ask_guess`
         --> (1.1.1) `read_line`
 
-This reads in a string, which must be converted to an integer before returning as the `guess`.
-It does this by calling the proc `read` from module _POSIX_, which reads input from stdin and stores it in a `buffer`. This is converted to a string with `to_string`.
+它读取一个字符串，在返回作为 `guess` 之前必须将其转换为整数。
+它通过调用来自模块 _POSIX_ 的 proc `read` 来实现这一点，该 proc 从 stdin 读取输入并将其存储在 `buffer` 中。然后使用 `to_string` 将其转换为字符串。
 
 (2) `report`
-    This compares the guess with the answer, and prints the guess and the response from the game.
+这将猜测值与答案进行比较，并打印猜测值和游戏的响应。
 
 (3) `update`
-    Here the Game state is updated: the number of guesses is incremented and `done` is set to true when guess == answer.
+    在这里更新游戏状态：当猜测等于答案时，猜测次数递增且 `done` 设置为 true。
 
-When done == true, the while loop in play stops :
+当 done == true 时，play 中的 while 循环停止 :
 `while !game.done`
-and line (3) returns. This prints "Finished in ", the number of guesses and eventual errors and stops the game.
-
-## 50.2 Windows version
-Here is the Windows version:  
-See *50.1_guessing_game_windows.jai*:
+并执行第 (3) 行。这会打印 "Finished in "，猜测次数以及可能的错误并结束游戏。
+## 50.2 Windows 版本
+这里是 Windows 版本：  
+查看 *50.1_guessing_game_windows.jai*:
 ```jai
 #import "Basic";
 #import "Random";
@@ -252,10 +249,10 @@ main :: () {
 }
 ```
 
-We discuss only the different part, which is:
+我们只讨论不同的部分，即：
 --> (1.1.1) `read_line`
 
-This reads in a string, which must be converted to an integer before returning as the `guess`.
-It does this by calling the proc `ReadConsoleA` from the _kernel32.dll_ Windows system library, which reads input from stdin and stores it in a `buffer`.  
-We then allocate a string `result` with the same amount of bytes as read in into the buffer. Then we copy the bytes read in from the buffer into the `result` string with `memcpy`.  
-At the start of our program (line (4)), we also have to get a handle for the standard input.
+它读取一个字符串，必须在返回为 `guess` 之前将其转换为整数。
+它通过调用来自 _kernel32.dll_ Windows 系统库的 proc `ReadConsoleA` 来实现这一点，该函数从 stdin 读取输入并将它存储在 `buffer` 中。
+然后我们分配一个与缓冲区中读取的字节数相同的字符串 `result`。接着我们使用 `memcpy` 将从缓冲区中读取的字节复制到 `result` 字符串中。
+在我们程序的开始（第4行），我们还需要获取标准输入的句柄。

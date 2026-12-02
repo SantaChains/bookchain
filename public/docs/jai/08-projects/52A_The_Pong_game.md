@@ -3,13 +3,12 @@ title: 52A The Pong game
 section: 实战项目
 ---
 
-# 52 The Pong game
-Everybody knows the ping-pong simulation game, the first ever computer game that made it into the living room.
+# 52 乒乓球游戏
+人人都知道乒乓球模拟游戏，这是第一个进入客厅的电脑游戏。
+## 52.1  一个简化版  
+这是一个使用纯 Jai 编写的该游戏的仍不完美的版本：
 
-## 52.1  A Simp version 
-Here is a still imperfect version of this game using pure Jai:
-
-See *52.1_simp_pong.jai*:
+查看 *52.1_simp_pong.jai*:
 ```jai
 #import "Basic";
 #import "Input";
@@ -29,11 +28,11 @@ PALLET_HEIGHT :: 75.0;
 NET_SIZE:: 2.0;
 VELOCITY :: 2.0;
 
-// keys to move pallets:
-Z :: 90; // left up
-S :: 83; // left down
-I :: 73; // right up  
-K :: 75; // right down  
+// 移动挡板的按键：
+Z :: 90; // 左上
+S :: 83; // 左下
+I :: 73; // 右上  
+K :: 75; // 右下  
 
 main :: () {
     window_width  := 800;
@@ -48,17 +47,17 @@ main :: () {
     Simp.set_render_target(win);
     Simp.set_shader_for_color(true);
 
-    // coordinates of ping pong ball
+    // 乒乓球的坐标
     ball_x := 0.0;                             
     ball_y := 0.0;
     dx := 1.0;
     dy := 1.0;
 
-    // coordinates of pallets:
-    // left: (lpb = left pallet bottom, lpt = left pallet top )
+    // 挡板的坐标：
+    // 左挡板：(lpb = 左挡板底部, lpt = 左挡板顶部 )
     lpb := Vector2.{0, cast(float) (window_height/2 - PALLET_HEIGHT/2)};
     lpt := Vector2.{PALLET_WIDTH, cast(float) (window_height/2 + PALLET_HEIGHT)};
-    // right: (rpb = right pallet bottom, rpt = right pallet top )
+    // 右挡板：(rpb = 右挡板底部, rpt = 右挡板顶部 )
     rpb := Vector2.{cast(float) (window_width - PALLET_WIDTH), 
                     cast(float) (window_height/2 - PALLET_HEIGHT/2)};
     rpt := Vector2.{cast(float) (window_width), 
@@ -94,19 +93,19 @@ main :: () {
                 case .KEYBOARD; if event.key_pressed {
                     if event.key_code == {
                         case .ESCAPE;    quit = true; break;
-                        // moving left pallet up (z):
+                        // 移动左挡板向上 (z):
                         case Z;  { 
                             if lpt.y <= xx window_height { lpb.y += pdy; lpt.y += pdy; } 
                         }   
-                        // moving left pallet down (s): 
+                        // 移动左挡板向下 (s): 
                         case S; {
                             if lpb.y > 0 { lpb.y -= pdy;  lpt.y -= pdy; } 
                         }
-                        // moving right pallet up (i):
+                        // 移动右挡板向上 (i):
                         case I;  {
                             if rpt.y <= xx window_height { rpb.y += pdy;  rpt.y += pdy; } 
                         }   
-                        // moving right pallet down (k): 
+                        // 移动右挡板向下 (k): 
                         case K; {
                             if rpb.y > 0 { rpb.y -= pdy;  rpt.y -= pdy; } 
                         }
@@ -115,7 +114,7 @@ main :: () {
             }
         }
 
-        // check collision ball - left pallet:
+        // 检查球与左挡板的碰撞：
         if (lpb.x < ball_x + dx && ball_x + dx < lpt.x ) && 
            (lpb.y < ball_y + dy && ball_y + dy < lpt.y) {
                 collL = true;
@@ -123,7 +122,7 @@ main :: () {
                 dy = -dy; 
         }
 
-        // check collision ball - right pallet:
+        // 检查球与右挡板的碰撞：
         if (rpb.x <= ball_x + BALL_SIZE && ball_x <= rpt.x) && 
            (rpb.y <= ball_y + BALL_SIZE && ball_y <= rpt.y) {
                 collR = true;
@@ -131,7 +130,7 @@ main :: () {
                 dy = -dy;
         }
 
-        // otherwise, ball must bounce against the walls:
+        // 否则，球必须撞到墙壁：
         if !(collL || collR) {
             if ball_x + dx < 0.0 || ball_x + dx + BALL_SIZE > cast(float) window_width   
                 dx = -dx;
@@ -139,27 +138,27 @@ main :: () {
                 dy = -dy;
         } 
         
-        // set scores:
+        // 设置得分：
         if  !collR && (ball_x - dx + BALL_SIZE > cast(float) window_width)   scorepL +=1;
         if  !collL && (ball_x - dx < 0)                          scorepR +=1;
 
         if (scorepL != 0 || scorepR != 0)
             print("Scores: playerLeft % / playerRight %\n", scorepL, scorepR);
 
-        // move ball:
+        // 移动球：
         ball_x += dx * VELOCITY;        
         ball_y += dy * VELOCITY;       
 
-        // draw pingpong net:
+        // 绘制乒乓球网：
         Simp.immediate_quad(cast(float) window_width/2, 0, 
                             cast(float) (window_width/2 + NET_SIZE), 
                             cast(float) (window_height + NET_SIZE), 
                             WHITE);
 
-        // draw ball:
+        // 绘制球：
         Simp.immediate_quad(ball_x, ball_y, ball_x + BALL_SIZE, ball_y + BALL_SIZE, RED);
 
-        // draw pallets:
+        // 绘制挡板：
         Simp.immediate_quad(lpb.x, lpb.y, lpt.x, lpt.y, BLUE);
         Simp.immediate_quad(rpb.x, rpb.y, rpt.x, rpt.y, BLUE);
 
@@ -169,17 +168,15 @@ main :: () {
     }
 }
 ```
+注释应该足以理解代码。
+见截图 ![here](/docs/jai/images/simp_pong.png)。
+## 52.2  使用 Raylib 的版本
+（关于 Raylib 的介绍：参见 § 35.1）
 
-The comments should be enough to understand the code.
-See a screenshot ![here](/docs/jai/images/simp_pong.png).   
+`hopeforsenegal` 创建了多个漂亮的简单游戏，详见 [https://github.com/hopeforsenegal/SimpleGames-Jai]。这些游戏是用 Jai 编写的，并使用了一个 Jai 的 Raylib 模块封装。  
+以下是该集合中的 Pong 游戏版本。
 
-## 52.2  A version using Raylib
-(For an introduction to Raylib: see § 35.1)
-
-A number of lovely simple games where made by `hopeforsenegal`, see [https://github.com/hopeforsenegal/SimpleGames-Jai]. Written in Jai, using a Jai wrapper to the Raylib module.  
-Here is the version of the Pong game from this collection.
-
-See *52.2_jai_raylib_pong.jai*:
+参见 *52.2_jai_raylib_pong.jai*:
 ```jai
 #import "String"; 
 #import "Math"; 
@@ -226,8 +223,8 @@ main :: () {
     defer raylib.CloseWindow();
 	raylib.SetTargetFPS(60);
 	
-	player1 = *players[0];	// We have to do this here instead of above since pointers to array aren't constant yet
-	player2 = *players[1];	// Careful to not put player2 := *players[1] because you will shadow and crash
+	player1 = *players[0];	// 我们必须在这里进行此操作，而不是上面，因为数组指针尚未是常量
+	player2 = *players[1];	// 注意不要使用 player2 := *players[1]，否则会遮蔽并导致崩溃
 	
 	screenSizeX := raylib.GetScreenWidth();
 	screenSizeY := raylib.GetScreenHeight();
@@ -254,7 +251,7 @@ main :: () {
 	};
 	
     while !raylib.WindowShouldClose() {
-        reset_temporary_storage();	// reset the memory used by tprint
+        reset_temporary_storage();	// 重置 tprint 使用的内存
 		dt := raylib.GetFrameTime();
 		Update(dt);
 		Draw();
@@ -264,31 +261,31 @@ main :: () {
 Update :: (deltaTime:float64){
 	height := raylib.GetScreenHeight();
 	width := raylib.GetScreenWidth();
-	{ // Update players
+	{ // 更新玩家
 		for * player: players{
 			if(raylib.IsKeyDown(player.downButton)){
-				// Update position
+				// 更新位置
 				player.centerPosition.y += cast(float)(deltaTime * player.velocity.y);
-				// Clamp on bottom edge
+				// 限制在底部边缘
 				if(player.centerPosition.y + (player.size.y/2) > cast(float)height){
 					player.centerPosition.y = height - (player.size.y /2);
 				}
 			}
 			if(raylib.IsKeyDown(player.upButton)){
-				// Update position
+				// 更新位置
 				player.centerPosition.y -= cast(float)(deltaTime * player.velocity.y);
-				// Clamp on top edge
+				// 限制在顶部边缘
 				if(player.centerPosition.y - (player.size.y/2) < 0){
 					player.centerPosition.y = player.size.y /2;
 				}
 			}
 		}
 	}
-	{ // Update ball
+	{ // 更新球
 		ball.centerPosition.x += cast(float)deltaTime * ball.velocity.x;
 		ball.centerPosition.y += cast(float)deltaTime * ball.velocity.y;
 	}
-	{ // Check collisions
+	{ // 检测碰撞
 		for player : players {
 			isDetectBallTouchesPad := DetectBallTouchesPad(ball, player);
 			if isDetectBallTouchesPad {
@@ -320,12 +317,12 @@ Draw :: (){
 	height := raylib.GetScreenHeight();
 	width := raylib.GetScreenWidth();
 	
-	{ // Draw players
+	{ // 绘制玩家
 		for player: players{
 			raylib.DrawRectangle(cast(s32)(player.centerPosition.x-(player.size.x/2)), cast(s32)(player.centerPosition.y-(player.size.y/2)), cast(s32)(player.size.x), cast(s32)(player.size.y), raylib.WHITE);		
 		}
 	}
-	{ // Draw Court Line
+	{ // 绘制球场线
 		LineThinkness :: 2.0; 
 		x := width / 2.0;
 		from := make_vector2(x, 5.0);
@@ -333,11 +330,11 @@ Draw :: (){
 		
 		raylib.DrawLineEx(from, to, LineThinkness, raylib.LIGHTGRAY);
 	}
-	{ // Draw Scores
+	{ // 绘制得分
 		DrawText(tprint("%", player1.score), TextAlignment.Right, (width/2)-10, 10, 20);
 		DrawText(tprint("%", player2.score), TextAlignment.Left,  (width/2)+10, 10, 20);
 	}
-	{ // Draw Ball
+	{ // 绘制球
 		raylib.DrawRectangle(cast(s32)(ball.centerPosition.x-(ball.size.x/2)), cast(s32)(ball.centerPosition.y-(ball.size.y/2)), cast(s32)(ball.size.x), cast(s32)(ball.size.y), raylib.WHITE);
 	}
 }
@@ -364,6 +361,4 @@ DrawText :: (text:string, alignment:TextAlignment, posX:s32, posY:s32, fontSize 
 	}
 }
 ```
-
-See a screenshot ![here](/docs/jai/images/jai_raylib_pong.png).   
-
+见截图 ![here](/docs/jai/images/jai_raylib_pong.png)。

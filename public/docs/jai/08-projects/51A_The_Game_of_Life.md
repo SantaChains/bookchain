@@ -3,22 +3,22 @@ title: 51A The Game of Life
 section: 实战项目
 ---
 
-# 51 The Game of Life
-This version of John Conway's Game of Life is written by Daniel Tan: [Game of Life](https://github.com/danieltan1517/game_of_life). He also recorded a [video](https://www.youtube.com/watch?v=wJJ6XU2Fv1w) of his version.
+# 51 生命游戏
+这个版本的约翰·康威生命游戏是由丹尼尔·谭编写：[生命游戏](https://github.com/danieltan1517/game_of_life)。他同时也录制了一段[视频](https://www.youtube.com/watch?v=wJJ6XU2Fv1w)展示他的版本。
 
-This program is a so called cellular automation. The GitHub repo contains a good discussion of the rules of the program, so we won't repeat this here.
-The display of the evolving generations and the menu for changing game options needs some graphics programming.  
-This is achieved here by using pure Jai modules:  
-*Window_Creation* (Platform-independent window creation routines),  
-*Input* (keyboard and mouse input),  
-*Simp* (drawing graphics), and  
-*GetRect* (to display widgets).
+这个程序是一种所谓的细胞自动机。GitHub 仓库中包含了对程序规则的良好讨论，因此我们在这里不再重复。
+显示演变世代和更改游戏选项的菜单需要一些图形编程。  
+这里通过使用纯 Jai 模块实现：  
+*Window_Creation*（平台无关的窗口创建程序），  
+*Input*（键盘和鼠标输入），  
+*Simp*（绘制图形），以及  
+*GetRect*（用于显示控件）。
 
-## 51.1  A console print version 
-Let's first make a version which uses only print to display the living cells. This way we only need to concern ourselves with the life - algorithm.  
-A living cell is depicted with '1', a dead cell with '0'. Because we cannot give any input, the starting generation has to be hardcoded.
+## 51.1 控制台打印版本 
+让我们首先制作一个仅使用打印来显示存活细胞的版本。这样我们只需关注生命算法。  
+存活细胞用 '1' 表示，死亡细胞用 '0' 表示。由于我们无法提供任何输入，初始世代必须硬编码。
 
-See *51.1_game_of_life.jai*:
+查看 *51.1_game_of_life.jai*:
 ```jai
 #import "Basic";
 #import "Math";
@@ -27,14 +27,14 @@ M :: 16;
 gol_grid: [M][M] s8;
 
 main :: () {
-  // set initial state:
+  // 设置初始状态:
   gol_grid[M/2][M/2] = 1;
   gol_grid[M/2][M/2 - 1] = 1;
   gol_grid[M/2][M/2 + 1] = 1;
 
-  show_gol();    // print initial state:
- 
-  while true {                 // game event loop
+  show_gol();    // 打印初始状态:
+
+  while true {                 // 游戏事件循环
     next_generation();
     show_gol();
     sleep_milliseconds(1000);
@@ -67,7 +67,7 @@ next_generation :: () {
   }
 
   neighbors_count :: (i: int, j: int) -> s8 {
-    // edge causes array bounds error!
+    // 边界会导致数组越界错误!
     if (i==0 || j == 0 || i == 15 || j == 15) return 0;
     count: s8 = 0;
     count += gol_grid[i-1][j-1];
@@ -95,13 +95,12 @@ show_gol :: () {
 }
 ```
 
-We represent the game grid as a 2 dimensional matrix [M][M] s8. `next_generation` implements the rules of the game: it first calculates the next step in a temp matrix, which is then copied over to `gol_grid`. `show_gol` simply prints out that matrix.  
-When running you see the oscillating horizontal and vertical "111" pattern typical for this configuration. Stop the program with "CTRL/C". 
+我们将游戏网格表示为一个二维矩阵 [M][M] s8。`next_generation` 实现了游戏的规则：它首先计算一个临时矩阵中的下一步，然后将其复制到 `gol_grid`。`show_gol` 简单地打印出该矩阵。  
+运行时你会看到典型的此配置的水平和垂直 "111" 振荡模式。用 "CTRL/C" 停止程序。
+## 51.2 图形版本
+这个版本使用相同的算法，但展示了图形界面。它更加精细：用户可以输入初始状态，并且还有其他选项可以控制游戏。所有这些功能仅用不到 260 行代码实现！
 
-## 51.2  A graphical version
-This version uses the same algorithm, but shows a graphical display. It is much more refined: the starting situation can be given by the user, and several other options are available to direct the game. And all this only in some 260 lines of code!
-
-See *51.2_game_of_life_gui.jai*:
+查看 *51.2_game_of_life_gui.jai*:
 ```jai
 #import "Basic";
 #import "GetRect";
@@ -119,7 +118,7 @@ main :: () {
   dt := 0.01;
   timer := 0.0;
 
-  while eventloop := true {                 // (1) game event loop
+  while eventloop := true {                 // (1) 游戏事件循环
     Input.update_window_events();
     for Input.get_window_resizes() {
       update_window(it.window);
@@ -130,7 +129,7 @@ main :: () {
     }
 
     mouse_pressed := false;
-    for event: Input.events_this_frame {    // (2) event handling
+    for event: Input.events_this_frame {    // (2) 事件处理
       if event.type == .QUIT then 
         break eventloop;
       getrect_handle_event(event);
@@ -230,7 +229,7 @@ render_j := 0;
 sq_width := 35.0;
 
 render_gol :: (win: Window_Type, current_time: float64, mouse_pressed: bool) #expand {
-  // background.
+  // 背景。
   clear_render_target(.35, .35, .35, 1);
   defer swap_buffers(win);
   width, height := get_render_dimensions(win);
@@ -375,13 +374,12 @@ setup_getrect_theme :: (theme: Default_Themes) #expand {
   set_default_theme(getrect_theme);
 }
 ```
+游戏事件循环从第(1)行开始。临时存储用于内存分配（第(3)行）。所有变量和程序都使用#scope_file声明（第(4)行），它们只能在程序内部调用。
+过程`next_generation`（第(5)行）是计算网格显示`gol_grid`的代码。它使用了辅助宏`neighbors_count`，这是一个内部过程。
+在第(6)行，`gol_grid`被更新。
 
-The game event loop starts in line (1). Temporary storage is used for memory allocation (line (3)). All variables and routines are declared #scope_file (line (4)), they are only callable from within the program.
-The proc `next_generation` (line (5)) is the code that calculates the grid display `gol_grid`. It uses the helper macro `neighbors_count`, which is an inner proc. 
-In line (6), `gol_grid` is updated.
-
-A particularly nice pattern permits to draw a widget and test an event on it.
-For example in this code snippet:
+一个特别漂亮的模式允许绘制一个控件并在此控件上测试事件。
+例如在这个代码片段中：
 
 ```jai
 if button(r, "Next") {
@@ -390,5 +388,4 @@ if button(r, "Next") {
 }
 ```
 
-The call to `button(r, "Next")` draws a button with rectangle r and text "Next". This returns true when the button is clicked, so that the `next_generation()` procedure is called.
-
+对`button(r, "Next")`的调用绘制了一个带有矩形r和文本"Next"的按钮。当按钮被点击时，该调用返回true，因此调用`next_generation()`过程。

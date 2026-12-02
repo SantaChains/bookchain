@@ -50,5 +50,6 @@ mdbook/book/
 # build-index 生成物
 public/sitemap.txt
 
-# build-index 生成物
-public/sitemap.txt
+# 本地翻译进度（机器相关，不入库）
+.translate-progress.json
+.llama.pid

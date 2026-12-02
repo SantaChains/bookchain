@@ -3,109 +3,105 @@ title: 05A Constants variables types and operations
 section: 语言基础
 ---
 
-# Chapter 5 – Constants, variables, types and operations
+# 第五章 – 常量、变量、类型和操作
 
-## 5.1 - Data, literals and types
+## 5.1 - 数据、字面量和类型
+### 5.1.1 数据与类型
+你可能听过这样的话：信息（数据）是公司或组织最有价值的资产之一。但数据到底是什么呢？
 
-### 5.1.1 Data and types
-You've probably heard the saying that information (data) is one of the most valuable assets of a company or organization. But what is data really? 
+程序和应用程序本质上都是关于数据价值的处理。_数据_可以来自各种不同的来源（用户输入、文件、数据库、网络等）。它暂时存储在内存中，可能被修改，从而产生某种输出。这种输出会被打印、显示在屏幕上、存储在文件或数据库中、通过网络发送给客户端，等等。
 
-Programs and applications are all about data value manipulation. _Data_ can come as input from diverse sources (user input, files, databases,  the network, and so on). It is temporarily stored in memory and possibly modified, which then results in an output of some sort. This is printed, displayed on a screen, stored in a file or database, sent over the network to a client, and so on.  
+如果所有数据都是一样的，那么要充分利用它就会困难得多。相反，一个数据值具有一个_类型_。简单的数据值通常被称为_字面量_。字面量是数据的构成要素；它们在编译期是常量。
 
-If all data were the same, it would be a lot more difficult to make good use of it. Instead, a data value has a _type_. Simple data values are often called _literals_. Literal values are the stuff data is made of; they are constant at compile-time.
+存在各种类型，例如：
+    * _整数_，即整数（7, 42, 0, -3）
+    * _浮点数_，即小数（3.14, 5.98e24）
+    * _字符串_（"Hello", "Tokyo", "世界!"）
+    * _布尔值_，即是/否、开/关、真/假（只有两个值：true 和 false）
+等等。
+这些是 Jai 中的**基本**、**根本**或**原始**类型，分别称为**int**、**float**、**string** 和 **bool**。
 
-Various types exist, like:  
-    * _integers_, which are whole numbers (7, 42, 0, -3)  
-    * _floats_, which are decimal numbers (3.14, 5.98e24)   
-    * _strings_ ("Hello", "Tokyo", "世界!")  
-    * _booleans_, which are yes/no, on/off, true/false (the only values are true and false)    
-and so on.   
-These are the **basic**, **fundamental** or **primitive** types in Jai, called respectively **int**, **float**, **string** and **bool**. 
+Jai 还有一些机制来创建**复合**或**自定义**类型，例如数组（参见 § 18）和结构体（参见 § 12）。
 
-Jai also has some mechanisms to create **composite** or **custom** types, like arrays (see § 18) and structs (see § 12).  
+类型决定了数据值的外观以及可以对其进行哪些操作，也就是说：可以对这个值执行哪些_操作_。
 
-The type determines how a data value looks like and what can be done with it, that is: what _operations_ can be performed on this value.
+操作使用特殊的_运算符_字符，例如 + 表示加法。
 
-Operations use special _operator_ characters, like + for addition.
+在我们的程序中，数据存储在**常量**或**变量**中，它们也有类型，并占用计算机的内存。每种类型规定需要多少内存，以字节（b）为单位（正如你可能知道的，1 字节包含 8 位，而一位是 0 或 1）。
 
-In our programs, data is stored in **constants** or **variables**, which also have some type, and take up memory in the computer. Each type prescribes how much memory it needs, which is a number of bytes (b) (As you probably know, 1 byte contains 8 bits, and a bit is either 0 or 1).  
+内存对于程序性能就像水对于生命一样重要。
+因此，我们必须避免（或浪费）过多内存。这也意味着我们的程序数据值最好在内存中紧密排列。这是通过将复合数据值连续（_连续_）地存储在内存中来实现的，这样从各种缓存中读取数据会更快，或者说：_局部性最大化_。
 
-Memory is for program performance like water is for life.
-So it is important that we don't use (or waste) too much memory. This also means that our program data values better be packed together in memory. This is done by storing values of composite data together in successive (_contiguous_) places in memory, so that reading in data from various caches will be much faster, or as it is phrased: _locality is maximized_.  
+常量（例如 3）和变量（例如 a, b）通过运算符（例如 + 和 *）组合成_表达式_，例如 `(a + b) * 3`。表达式会产生一个值，可以将其赋值给其他变量（这里为 x），例如 `x = (a + b) * 3;`，形成一个_语句_。
+Jai 中的每个语句都以分号 `;` 结尾，并使用一行代码以获得最佳可读性。
 
-Constants (e.g. 3) and variables (e.g. a, b ) are combined with operators (e.g. + and *) to form _expressions_, like `(a + b) * 3`. Expressions result in a value, which can be assigned to other variables (here x), like `x = (a + b) * 3;`, forming a _statement_.  
-Each statement in Jai ends with a semi-colon `;` and uses one code line for best readability.
+不同类型的值在操作中不容易组合，通常需要将一个类型的值_转换_或_强制转换_为另一种类型。例如：为了将其值与另一个数字相加，字符串值 `"42"` 必须首先转换为数字。
 
-Values of different types don't easily combine in operations, often the values of one type have to be _converted_ or _casted_ to another type. For example: in order to sum its value with another number, the string value `"42"` must first be converted to a number.    
+_问题：_ 你如何将 `"Hello"` 转换为数字？
+这些转换通常不会成功，你将得到编译器错误。
+Jai 是一种 _静态_ 且 _强类型_ 的语言：  
+- _静态_ 表示：编译器必须在编译期知道程序中所有常量、变量和表达式的类型，  
+- _强类型_ 表示：变量不能改变类型，例如从数字变为字符串，像 Python 或 Ruby 这样的动态语言那样。  
+这使得 Jai 在运行时能够快速执行。  
+变量类型的转换受到严格控制，操作只能在特定类型上进行。所有这些都增加了编译器的错误检查能力，从而产生更健壮、更安全且速度更快的程序。  
+> 该规则的一个例外是类型 Any（见 § 9.5）：所有类型的变量都可以转换为 Any。  
 
-_Question:_ How would you convert `"Hello"` to a number?  
-Often these conversions won't work, and you'll get a compiler error.
+你可以并且经常需要显式地指示类型，但编译器也可以从值或上下文 _推断_ 许多类型（见 § 5.3.1 情况 3），以减轻程序员的任务。
+### 5.1.2 原始类型
+以下是这些类型的示例：
 
-Jai is a _statically_ and _strongly_typed_ language: 
-- _statically_ means: the compiler must know the types of all the program’s constants, variables and expressions at compile time, 
-- _strongly_ means: a variable cannot change type, like from number to string as in dynamic languages like Python or Ruby. 
-This allows Jai to execute fast at runtime.
-Conversion of the type of a variable is strictly controlled, and operations can only work on certain types. This all adds up to better error-checking by the compiler, and thus more robust, safer and much faster programs. 
-> An exception to this rule is the type Any (see § 9.5): variables of all types can be cast to Any.  
+**bool** : 只有 `true` 和 `false` 两个值。它们占用 8 位（1 字节）的内存，用于在条件中测试，从而改变程序流程。
 
-You can and often must indicate the type explicitly, but the compiler can also _infer_ many types from the value or context (see § 5.3.1 case 3) to ease the task of the programmer.
+**int** : 例如 `42`、`0b10`（二进制 2）、`0x10`（十六进制，十进制值为 16）。可以使用下划线来分隔数字组，如：`16_777_216` 或 `0b1010_0010_0101_1111`（二进制，十进制值为 41567）。  
+根据其大小（字节数）和是否为有符号类型（可以带有负号）存在十种类型：
 
-### 5.1.2 The primitive types
-Here are some examples for these types:
+	`s8` 或 `u8`   - 有符号和无符号 1 字节（或 8 位）整数，  
+        范围：-127 到 128 或 0 到 255
+	`s16` 或 `u16` - 有符号和无符号 2 字节整数，  
+        范围：-32768 到 +32767 或 0 到 65,535
+	`s32` 或 `u32` - 有符号和无符号 4 字节整数，  
+        范围：-2,147,483,648 到 +2,147,483,647 或 0 到 4,294,967,295
+	`s64` 或 `u64` - 有符号和无符号 8 字节（或 64 位）整数，  
+        范围：-9,223,372,036,854,775,808 到 +9,223,372,036,854,775,807 或 0 到 18,446,744,073,709,551,615
+	`s128` 或 `u128` - 有符号和无符号 16 字节（或 128 位）整数，  
+        范围： 
 
-**bool** :	has only the values `true` and `false`. They take up 8 bits (1 byte) of memory, and are used to test upon in conditions, so that program flow can be changed.
+`int` 默认为 `s64`
 
-**int** : for example `42`, `0b10` (a binary 2), `0x10` (a hexadecimal with decimal value 16). Underscores can optionally be used to separate digit groups as in: `16_777_216` or `0b1010_0010_0101_1111` (a binary with decimal value 41567).  
-Ten types exist according to their size (number of bytes) and whether they are positive or signed (these can have a negative sign):   
+**float** : 字面量形式为 `3.141592` 或 `5.98e24`，用 `.` 分隔小数部分，用 `e` 表示 10 的幂（指数）。  
+因此你必须写成 `1.0e-6` 而不是 `1e-6`。  
+根据其大小存在两种浮点数类型，它们都是有符号的：
 
-	`s8` or `u8`   - signed and unsigned 1 byte (or 8 bit) integers,  
-        range:  -127 to 128 or 0 to 255
-	`s16` or `u16` - signed and unsigned 2 byte integers,  
-        range: -32768 to +32767 or 0 to 65,535
-	`s32` or `u32` - signed and unsigned 4 byte bit integers,  
-        range: -2,147,483,648 to +2,147,483,647 or 0 to 4,294,967,295
-	`s64` or `u64` - signed and unsigned 8 byte (or 64 bit) integers,  
-        range: -9,223,372,036,854,775,808 to +9,223,372,036,854,775,807 or 0 to 18,446,744,073,709,551,615
-  `s128` or `u128` - signed and unsigned 16 byte (or 128 bit) integers,  
-        range: 
+	`float32` - 4 字节（32 位），单精度
+	`float64` - 8 字节（64 位），双精度 
 
-`int` defaults to `s64`
+`float` 默认为 `float32`  
+使用 `0h` 前缀可以指定以十六进制表示的浮点数，格式为 IEEE-754。
 
-**float** : literals are of the form `3.141592` or `5.98e24`, with a `.` for separating the decimal part, and an `e` for indicating the power of 10 (exponent).
-So you have to write 1.0e-6 instead of 1e-6.  
-Two floating point number types exist according to their size, they are both signed:
+模块 _Math_ 包含整数和浮点类型最小和最大范围值的常量：FLOAT32_MIN、FLOAT32_MAX、S16_MIN、S16_MAX 等。
 
-	`float32` - 4 byte (32 bit), single-precision
-	`float64` - 8 byte (64 bit), double-precision 
+**string** : 最常见的数据类型，我们已经使用过，例如：`"Hello from Jai!"`。   
+**问题**：为什么这些值是字符串？"42"、"false" 或 "0b10"。  
+确实，所有类型在被双引号包围时都可以伪装成字符串。
 
-`float` defaults to `float32`  
-Use the `0h` prefix to specify floats in hex, in IEEE-754 format. 
+**void** : 这是一种大小为 0 的特殊类型，没有值。当变量没有值时使用。其他类型不能转换为它。
 
-Module _Math_ contains the minimum and maximum range values for integer and float types as constants: FLOAT32_MIN, FLOAT32_MAX, S16_MIN, S16_MAX, and so on.
-
-**string** : the most common data type, which we have already used, for example: `"Hello from Jai!"`.   
-_Question_: Why are these values strings?  "42", "false" or "0b10".  
-Indeed all types can disguise as string when surrounded by "".
-
-**void** : this is a special type of size 0, with no values. It is used when a variable has no value. Other types cannot cast to it.
-
-Jai has no explicit character type. The **#char** directive on a single character string gives the numeric value of the ASCII character, inferred as type s64; for example:		
-    `#char "1"; // this is 49`  
-(consult an [ASCII table](https://www.rapidtables.com/code/text/ascii-table.html))
-
-### 5.1.3 Using print to display a value
-See *5.1_literals.jai*:
+Jai 没有显式的字符类型。对单个字符字符串使用 **#char** 指令可以得到 ASCII 字符的数值，推断为 s64 类型；例如：		
+    `#char "1"; // 这是 49`  
+（参考 [ASCII 表](https://www.rapidtables.com/code/text/ascii-table.html)）
+### 5.1.3 使用 print 显示一个值
+参见 *5.1_literals.jai*:
 
 ```jai
 #import "Basic";
 
 main :: () {
     print("Hello, Sailor!\n"); // => Hello, Sailor!
-    // This doesn't work:
-    // print(42);  // (1) =>  Error: Type mismatch. Type wanted: string; type given: s64.
-    // print(false); // =>  Error: Type mismatch. Type wanted: string; type given: bool.
+    // 这个不起作用：
+    // print(42);  // (1) =>  误差：类型不匹配。所需类型：string；给出类型：s64。
+    // print(false); // => 误差：类型不匹配。所需类型：string；给出类型：bool。
 
-    // But these do work:
+    // 但这些是可以的：
     print("%\n", 42);    // => 42
     print("%\n", false); // => false
 
@@ -118,46 +114,45 @@ main :: () {
 }
 ```
 
-Try to print out a number (line (1)); you'll see that this doesn't work. But printing a string is no problem, why is this?    
-The print procedure only accepts   
-- a string, 
-- or a format string with % placeholders to be substituted by arguments in the second parameter.    
-If you use the print procedure with only 1 parameter, then this parameter must be of type string. If not, for example in `print(1);` you get the **Error: Type mismatch. Type wanted: string; type given: s64.**
+尝试打印一个数字（第(1)行）；你会看到这不起作用。但打印字符串却没问题，这是为什么？  
+print 过程只接受  
+- 一个字符串， 
+- 或者一个带有 % 占位符的格式字符串，这些占位符将由第二个参数中的参数替换。  
+如果你只使用一个参数调用 print 过程，那么这个参数必须是字符串类型。如果不是，例如在 `print(1);` 中，你会得到 **误差：类型不匹配。所需类型：string；给出类型：s64。**
 
     print(1);
 
-    c:/jai/modules/Basic/Print.jai:386,10: Info: ... in checking argument 1 of call to print.
+    c:/jai/modules/Basic/Print.jai:386,10: 信息：... 在检查 print 调用的第1个参数。
     print :: (format_string: string, args: .. Any, to_standard_error := false) -> bytes_printed: s64 { 
 
-The error text shows that the 1st argument needs to be a string, or that it is meant to be a format string, so that you can specify what you want to print.
+误差文本显示第一个参数需要是一个字符串，或者它应该是一个格式字符串，以便你可以指定要打印的内容。
 
 ```jai
  	print ("I greet you: %\n", "Hello, Sailor!");  // => I greet you: Hello, Sailor!
 ```
 
-The print procedure uses **%** to indicate insertion points for values: the value is substituted for % in the format string. Unlike many other languages, you don't need to specify what kind of thing (which type) is being printed, and it handles complex types too. There is no need for any indication of the type as is done in C (e.g. %d for an integer, or %s for a string) because the Jai compiler knows the types of all print arguments. However, if you want any special formatting of the thing to be printed, you must handle that separately.   
-To make the print-out more readable, place a new-line (\n) at the end of the format string.
+print 过程使用 **%** 来表示值的插入点：值将替换格式字符串中的 %。与其他许多语言不同，你不需要指定要打印的值的类型，它也能处理复杂类型。不需要像 C 语言那样使用任何类型指示（例如 %d 表示整数，或 %s 表示字符串），因为 Jai 编译器知道所有 print 参数的类型。然而，如果你想对要打印的内容进行任何特殊格式化，你必须单独处理。  
+为了使打印输出更易读，在格式字符串的末尾添加一个换行符（\n）。
 
 ### 5.1.4 type_of()
-All things in Jai have a type, which we can find out with the **type_of()** procedure. In program 5_1_literals.jai we applied this to a number of literals, starting from line (2).
+Jai 中的所有事物都有一个类型，我们可以使用 **type_of()** 过程来找出这个类型。在程序 5_1_literals.jai 中，我们从第(2)行开始将此应用于多个字面量。
 
-## 5.2 - Constants
-### 5.2.1 _Problem_: What if we need the same literal many times in code?
-Suppose your program needs to calculate a lot of results using the mass of the earth, which is approximately 5.97219e24 (expressed in kg), a value that doesn't change. Would you rather write this number many times in your program, perhaps making copy mistakes? What if you later want to change this number to a more accurate one, you would have to change it in many places!  
+## 5.2 - 常量
+### 5.2.1 _问题_: 如果我们在代码中需要同一个字面量多次怎么办？
+假设你的程序需要使用地球的质量来计算很多结果，这个值大约是 5.97219e24（单位为千克），是一个不会改变的值。你宁愿在程序中多次写出这个数字吗？或许会犯复制错误？如果以后你想把这个数字改为更精确的值，你不得不在很多地方进行修改！
+### 5.2.2 _解决方案_: 常量
+解决方案是给这样的一个 **常量** 赋予一个有意义的名称，例如：  
+    `MASS_EARTH :: 5.97219e24;     // 以千克为单位`
+并使用 :: 语法来表示常量的声明。  
+只需在一处声明，然后在代码中所有需要该值的地方使用该名称。在编译期，编译器会将常量名称处的所有值替换为对应的值。
 
-### 5.2.2 _Solution_: Constants
-The solution is to give such a **constant** a meaningful name, like:  
-    `MASS_EARTH :: 5.97219e24;     // in kg`
-and the :: syntax to indicate a declaration of a constant.   
-Do this in only one place, and then use that name in all places in code where that value is needed. At compile-time, the compiler will substitute the value for the constant's name everywhere.
-
-Here is an example program: See *5.2_constants.jai*
+以下是一个示例程序：参见 *5.2_constants.jai*
 
 ```jai
 #import "Basic";
 
-// global scope:
-MASS_EARTH0 : float : 5.97219e24;  // (1) in kg
+// 全局作用域：
+MASS_EARTH0 : float : 5.97219e24;  // (1) 以千克为单位
 MASS_EARTH :: 5.97219e24;          // (2)
 COMP_CALC  :: #run (234 * 15);      // (2B)
 
@@ -169,7 +164,7 @@ main :: () {
   print("I was computed at compile time: %\n", COMP_CALC); 
   // => I was computed at compile time: 3510
 
-  // MASS_EARTH = 5.98e24; // => (4) Error: Attempt to assign to a constant.
+  // MASS_EARTH = 5.98e24; // => (4) 错误：尝试对常量赋值。
 
   print("%\n", type_of(MASS_EARTH));     // (5) => float32
   print("%\n", is_constant(MASS_EARTH)); // (6) => true
@@ -177,36 +172,34 @@ main :: () {
   print("%\n", is_constant("Hello"));    // => true
 }
 ```
-By convention, the name of a constant is all uppercase, and as with numbers, multiple parts can be separated by an _.  
-Constants declared out of the main() procedure are defined in a _global scope_, meaning that they are known in the whole program (see § 7).  
-Line (1) shows how you can declare the type of a constant. But this isn't necessary: in line (2) the constant is declared without type, and the compiler infers the type.   
-Notice that by omitting the type, we get the typical **::**  
+按照惯例，常量的名称全部大写，与数字一样，多个部分可以用下划线 _ 分隔。  
+在 main() 过程之外声明的常量定义在 _全局作用域_ 中，意味着它们在整个程序中都是已知的（参见 § 7）。  
+第 (1) 行展示了如何声明常量的类型。但这不是必须的：在第 (2) 行中，常量在未指定类型的情况下被声明，编译器会推断类型。  
+请注意，省略类型后，我们得到典型的 **::**  
 `MASS_EARTH :: 5.97219e24;`  
-No let, imm or const (as used in other languages) is necessary before the constant's name.
+无需在常量名称前使用 let、imm 或 const（如其他语言中使用的）。
 
-Needless to say that you can't define two or more constants with the same name. Test out what error you get! The same goes for variables, procedure names, and so on (see § 5.4 2)).  
-In line (2B) we use `#run` to calculate an expression at compile-time, so that `COMP_CALC` is really a constant, as shown in line (7).
-(Of course, in a production program, doing calculations at compile-time is only useful when they are massive enough to save time in real-time execution.)    
-In line (3), we use MASS_EARTH to calculate the mass of planet Mars, which is also declared as a constant. Because MASS_MARS is declared inside main(), it is only known in that _local scope_.
+ needless to say，你不能定义两个或多个同名的常量。测试一下你会得到什么错误！变量、过程名等也是如此（参见 § 5.4 2）。  
+第 (2B) 行中，我们使用 #run 来在编译期计算一个表达式，因此 COMP_CALC 实际上是一个常量，如第 (7) 行所示。  
+（当然，在生产程序中，只有在计算量足够大以节省实时执行时间时，才在编译期进行计算才有意义。）  
+第 (3) 行中，我们使用 MASS_EARTH 来计算火星的质量，该质量也被声明为一个常量。因为 MASS_MARS 在 main() 内声明，所以它只在该 _局部作用域_ 中已知。
 
-A constant cannot be changed, see what happens by uncommenting line (4).  
+常量不能被更改，取消注释第 (4) 行看看会发生什么。  
 
-In line (5) we use the **type_of()** procedure to show the type of MASS_EARTH, which is float32.   
-In line (6) we use the **is_constant** procedure to check that MASS_EARTH is a constant.
-> Why do you want to know if something is constant? Jai is very good at meta-programming, which happens at compile-time. During meta-programming you often want to be sure if an expression is a compile-time constant or not.
+第 (5) 行中，我们使用 **type_of()** 过程来显示 MASS_EARTH 的类型，它是 float32。  
+第 (6) 行中，我们使用 **is_constant** 过程来检查 MASS_EARTH 是否为常量。  
+> 为什么想知道某物是否为常量？Jai 在元编程方面非常出色，元编程发生在编译期。在元编程过程中，你经常需要确认一个表达式是否为编译期常量。
 
-Constants in Jai include: static values, enums, structs and procedures.
-main (and any other procedure) also has the `::` indicator. This is because main is a procedure, and all procedures are constant values: they will not rebind (get a different value) at run-time.
+Jai 中的常量包括：静态值、枚举、结构体和过程。
+主函数（以及任何其他过程）也带有 `::` 标记。这是因为主函数是一个过程，而所有过程都是常量值：它们在运行时不会重新绑定（获得不同的值）。
+## 5.3 - 变量
 
-## 5.3 - Variables
-
-For most values in programs, you want to be able to change their value, that's why you need **variables** and why they are called as such. A variable is a name (identifier) given to a memory location that contains a data value which can change (is _mutable_). Again, no var or mut is necessary before the variable name to indicate this. The value of a variable has a type, which cannot be changed.  
-Examples of variable names are:   
+对于程序中的大多数值，你希望能够更改它们的值，这就是为什么你需要**变量**，也是它们被称为变量的原因。变量是一个名称（标识符），用于标识一个包含数据值的内存位置，该数据值可以改变（是_可变的_）。同样，不需要在变量名前使用 var 或 mut 来表示这一点。变量的值具有一个类型，该类型是不可更改的。  
+变量名的示例是：   
 `counter`, `valid_date`, `first_name`  
-The names start with a lowercase letter, and multiple parts of a name are connected with _ .  
-
-### 5.3.1 - How to declare variables
-See *5.3_variable_declarations.jai*:
+名称以小写字母开头，名称的多个部分通过_连接。
+### 5.3.1 - 如何声明变量
+参见 *5.3_variable_declarations.jai*:
 
 ```jai
 #import "Basic";
@@ -214,15 +207,15 @@ See *5.3_variable_declarations.jai*:
 global_var := 108;  // (1)
 
 main :: () {
-    // Case 1: full type declaration and initialization: 
+    // 情况 1：完整类型声明和初始化: 
     counter : int = 100;
     pi : float = 3.14159;
     valid : bool = false;
     first_name : string = "Jon";
     print("counter: %\n", counter);   // => 100
 
-    // Case 2: only type declaration, no explicit initialization 
-    // in this case the variables have a default value of zero:
+    // 情况 2：仅类型声明，没有显式初始化 
+    // 此时变量的默认值为零:
     counter2 : int;   
     print("counter2: %\n", counter2);       // => 0
     pi2 : float;     
@@ -232,21 +225,21 @@ main :: () {
     first_name2 : string;   
     print("first_name2: %\n", first_name2); // => ""
 
-    // change default value afterwards:
+    // 之后更改默认值:
     counter2 = 100;
     first_name2 = "Jon";
     print("counter2: %\n", counter2);       // => 100
     print("first_name2: %\n", first_name2); // => "Jon"
   
-    // Case 3: only initialization (the compiler infers the type):
-    counter3 := 100;         // an int
-    pi3 := 3.14159;          // a float
-    valid3 := false;         // a bool
-    first_name3 := "Jon";    // a string
+    // 情况 3：仅初始化（编译器推断类型）:
+    counter3 := 100;         // 一个 int
+    pi3 := 3.14159;          // 一个 float
+    valid3 := false;         // 一个 bool
+    first_name3 := "Jon";    // 一个 string
     print("pi3 is of type %, value %.\n", type_of(pi3), pi3); // => pi3 is of type float32, value 3.14159.
     print("counter3: %\n", counter3); // => 100
   
-    // Case 4: uninitialized declaration (no default value is given):
+    // 情况 4：未初始化声明（没有默认值）:
     counter4 : int = ---;
     average : float = ---;
     print("counter4 contains the value %\n", counter4); // => 31525674139189348
@@ -254,8 +247,8 @@ main :: () {
 
     print("the global var is %\n", global_var); // => the global var is 108
 
-    // char literal
-    f := #char "1";     // (2) Inferred as s64. f has the value of the ASCII character '1'
+    // 字符字面量
+    f := #char "1";     // (2) 推断为 s64。f 的值为 ASCII 字符 '1'
     print("f is % and has type %\n", f, type_of(f)); 
     // => f is 49 and has type s64
 
@@ -263,104 +256,100 @@ main :: () {
     print("varv is %\n", varv); // (2B) => varv is void
 }
 ```
-You can use several formats:
+你可以使用几种格式：
 
-**Case 1:** type and value  
-The full format for declaring a variable is: 
-    name : type = value,  like in:
+**情况 1：** 类型和值  
+声明变量的完整格式是： 
+    name : type = value，例如：
   	
 `first_name : string = "Jon";`
 
-The : type is called the _type declaration_, and the = value the  _initialization_.  
+其中 : type 被称为 _类型声明_，= value 被称为 _初始化_。  
 
-**Case 2:** only type  
-However you don't need to provide both type and value: 
-if you do only a type declaration and skip the value (because you might not know a value at that time) in the program), you'll get a _default zero value_: 					
+**情况 2：** 仅类型  
+然而你不需要同时提供类型和值： 
+如果你只进行类型声明并跳过值（因为当时你可能不知道值），你将得到一个 _默认零值_：					
 
-`counter : int;  	// default value of 0`
+`counter : int;  	// 默认值为 0`
 
-This default value is 0 for numbers, false for bool, the empty string "" for strings.
+此默认值为数字类型 0，布尔类型 false，字符串类型 ""。
 
->In C such variables have a random value, because they get assigned a free location in memory which perhaps contains a value from a previous program. This can cause errors later on, so C programmers are advised to initialize their variables immediately. This problem cannot occur in Jai: here variables are by default initialized to a "zero" value, which reduces the mental load ("have I already initialized these variables or not?") for the developer. 
-
-Changing a value from a previously declared variable is done with the assignment operator **=**  
+> 在 C 中，此类变量具有随机值，因为它们被分配到内存中的一个自由位置，该位置可能包含前一个程序的值。这可能会导致后续错误，因此 C 程序员被建议立即初始化变量。在 Jai 中不会出现此问题：这里的变量默认初始化为“零”值，这减少了开发者的思维负担（“我是否已经初始化了这些变量？”）。
+修改一个之前声明的变量的值是通过赋值运算符 **=**  
 		    `counter = 100;`
 
-**Case 3:** only value  
-We've already seen that the compiler often can infer the type from the given value. If you skip the type - notice that you then get the := notation, then the type will be inferred from the value:
+**情况 3：仅值**  
+我们已经看到编译器通常可以从给定的值推断类型。如果你省略类型 - 注意这时你会得到 := 符号，类型将从值中推断出来：
 		    `first_name := "Jon";`  
-In practice, this will be the format mostly used.
+实际上，这将是主要使用的格式。
 
-**Case 4:** no default value is given - explicit un-initialization with **---**   
-Giving variables a default zero value (Case 3) is sometimes unnecessary, because you will supply (or calculate) the values yourself later in the program. In such a case you can skip the default zero initialization (and so gain some performance) by leaving the variable uninitialized with the **---** symbol as in: 
+**情况 4：未提供默认值 - 显式未初始化使用 **---**  
+给变量一个默认零值（情况 3）有时是不必要的，因为你稍后会在程序中自行提供（或计算）这些值。在这种情况下，你可以通过使用 **---** 符号来省略默认零初始化（从而获得一些性能提升），如：
 		    `varname : type = ---;`
 
-Example:    `average : float = ---;`
+示例：    `average : float = ---;`
 
-This way you get the same behavior as in C. This could cause undefined behavior: the variables can contain any value that was left over from previous use at the assigned memory location, but it will contain mostly zeros. Don’t forget to initialize the variable afterwards with a normal assignment!
+这样你就能得到与 C 语言相同的行为。这可能会导致未定义行为：变量可能包含之前使用该内存位置时遗留的任何值，但大部分情况下是零。请不要忘记在之后使用普通赋值语句初始化该变量！
 
-`global_var` in line (1) is defined in _global scope_, known and mutable throughout the entire program, so handle it carefully!.  
-In line (2) we see a #char literal in a variable f, which has type s64.  
-In line (2B) we see a variable varv of type void, which also prints out void as value.  
+第（1）行的 `global_var` 在 _全局作用域_ 中定义，整个程序中均可访问和修改，因此要小心处理。  
+第（2）行我们看到变量 f 中有一个 #char 字面量，其类型为 s64。  
+第（2B）行我们看到一个类型为 void 的变量 varv，它也会输出 void 作为值。
 
 >Schematically:  
->  ::	defines a constant, it is a compile-time assignment , also called compile-time constant
->  :=	defines a variable, it is a run-time assignment
-> In both cases the type is inferred.
-> Use the following notation if you really want to specify the type:
-> : type : value for a constant
-> : type = value for a variable 
+>  :: 定义一个常量，它是编译期赋值，也称为编译期常量  
+>  := 定义一个变量，它是运行时赋值  
+> 在这两种情况下类型都会被推断。  
+> 如果你真的想指定类型，请使用以下符号：  
+> : type : value 对于常量  
+> : type = value 对于变量
+## 5.4 - 定义变量时的错误
+在错误地定义变量时可能出现以下错误（这在你刚开始使用 Jai 时肯定会发生）：  
 
+1] 当变量未指定类型时：  
+   `counter5 = 101;` // => **错误：未声明的标识符 'counter5'。**  
+    _原因_:
+    = 不进行类型推断，只有 := 才会  
+    _解决方法_: 
+    写作 `counter5 := 101;` 或 `counter5 : u8; counter5 = 101`  
 
-## 5.4 - Errors when defining variables
-Here are the errors that can occur when defining a variable incorrectly (which will surely happen in your first Jai steps!):  
+2] 当变量同名的变量已经被使用时：  
+  `counter := 42;` // => **错误：变量 'counter' 的重新声明。**  
+  _原因_:
+    不允许重复的变量（或函数、结构体等）名称  
+  _解决方法_: 
+    更改一个不存在的名称，如 `counter1 := 42;`  
 
-1] When a variable hasn't been given a type:  
-   `counter5 = 101;` // => **Error: Undeclared identifier 'counter5'.**  
-    _Reason_:
-    = doesn't do type inference, only := does  
-    _Solution_: 
-    Write `counter5 := 101;` or `counter5 : u8; counter5 = 101`;
-
-2] When a variable with the same name has already been used:  
-  `counter := 42;` // => **Error: Redeclaration of variable 'counter'.**  
-  _Reason_:
-    duplicate variable (or function, struct, ...) names are not allowed  
-  _Solution_: 
-    Change a non-existent name like `counter1 := 42;`
-
-3] When a variable `counter` has previously been declared with type int:  
-  `counter = "France";` // => **Error: Type mismatch. Type wanted: int; type given: string.**  
-  _Reason_:
-    A variable can't contain a value with a type different than its declared type.  
-  _Solution_: 
-    Assign a value of the correct type, like `counter = 43;`  
-This shows that Jai is a **strongly typed** language.
-
-## 5.5 - Multiple assignment
-See *5.4_variable_declarations2.jai*:
+3] 当变量 `counter` 之前已被声明为 int 类型时：  
+  `counter = "France";` // => **错误：类型不匹配。所需类型：int；给出类型：string。**  
+  _原因_:
+    变量不能包含与其声明类型不同的值。  
+  _解决方法_: 
+    赋予正确类型的值，如 `counter = 43;`  
+这表明 Jai 是一种 **强类型** 语言。
+## 5.5 - 多重赋值
+见 *5.4_variable_declarations2.jai*:
 
 ```jai
 #import "Basic";
 
 main :: () {
-// declaring and assigning in one code-line:
+// 在一行中声明和赋值：
     n1: u8; m1: u8; n1 = 12; m1 = 13; // (1)
     print("% %\n", n1, m1); // => 12 13
 
-// compound assignment is NOT allowed:
-  // n1: u8;    m1: u8;     n1 = m1 = 13; // (2) => Error: Operator '=' can only be used at statement level.
-  // but write it as:
-    n2, m2 : u8 = 12, 13;   // (3) Full declaration and initialization: 	
+// 复合赋值不允许：
+  // n1: u8;    m1: u8;     n1 = m1 = 13; // (2) => 错误：运算符 '=' 只能在语句级别使用。
+  // 但可以写成：
+    n2, m2 : u8 = 12, 13;   // (3) 完整声明和初始化：	
     print("% %\n", n2, m2); // => 12 13
-// or shorter with type inference:
+// 或者使用类型推断更简短：
     n3, m3 := 12, 13;
-// works also for one value:
+// 也可以用于一个值：
     p, q, r := 13;  
     print("% % %\n", p, q, r); // => 13 13 13
 
-// values of different types or expressions:
-    x, y := 1, "hello";      // an int and a string
+// 不同类型或表达式的值：
+    x, y := 1, "hello";      // 一个整数和一个字符串
     print("x is % and y is %\n", x, y);         // => x is 1 and y is hello
     s, t := 2 + 3, 2 * 3;
     print("s is % and t is %\n", s, t);
@@ -369,16 +358,16 @@ main :: () {
 
   // i, j : int;
   // i, j = n1 + 1, m1 + 1;
-  // or shorter:
+  // 或者更简短：
     i, j := n1 + 1, m1 + 1;
 
-  // multiple declaration, default values, and subsequent assignment:
+  // 多重声明，默认值，随后赋值：
     n4, m4 : int;
     print("n4 is % and m4 is %\n", n4, m4);     // => n4 is 0 and m4 is 0
     n4, m4 = 1, 2; 
     print("n4 is % and m4 is %\n", n4, m4);     // => n4 is 1 and m4 is 2
 
-    // advanced compound assignment:
+    // 高级复合赋值：
     b := 5;
     a, b=, c := 1, 2, 3;                       // (4)
     print("a is % b is % c is %\n", a, b, c);  //  => a is 1 b is 2 c is 3
@@ -388,18 +377,17 @@ main :: () {
 }
 ```
 
-In line (1) we see how several variables are declared and initialized on one line:   `n1: u8; m1: u8; n1 = 12; m1 = 13;`
-This can of course be shortened.   
-A compound assignment like in line (2)
-is not allowed, but you can write: `n3, m3 := 12, 13;`  
-The right-hand sides in such a _multiple assignment_ can also contain expressions, even calculated at compile-time with #run.  
-If wanted, declaration and assignment can be on separate lines.
-Modification assignments and declarations can be combined in one assignment:  
-In line (4), b is modified, a and c are declared.  
-In line (5), d is declared, a and c are modified.
+在行 (1) 中我们看到如何在一行中声明和初始化多个变量：`n1: u8; m1: u8; n1 = 12; m1 = 13;`  
+当然也可以缩短。  
+像行 (2) 这样的复合赋值是不允许的，但可以写成：`n3, m3 := 12, 13;`  
+在这样的 _多重赋值_ 中，右边的表达式也可以包含表达式，甚至可以在编译期使用 #run 计算。  
+如果需要，声明和赋值可以放在不同的行。  
+修改赋值和声明可以合并在一个赋值中：  
+在行 (4) 中，b 被修改，a 和 c 被声明。  
+在行 (5) 中，d 被声明，a 和 c 被修改。
 
-## 5.6 - Swapping values
-See *5.5_swapping.jai*:
+## 5.6 - 交换值
+见 *5.5_swapping.jai*:
 
 ```jai
 #import "Basic";
@@ -411,20 +399,19 @@ main :: () {
     print("n is % and m is %\n", n, m); // (1) => n is 3 and m is 2
 
     s, p := "abc", 13;
-  // this gives an error:
-  // s, p = p, s; // => Error: Type mismatch. Type wanted: string; type given: s64.  
+  // 这会报错：
+  // s, p = p, s; // => 错误：类型不匹配。需要的类型是 string；给出的类型是 s64。  
 }
 ```
 
-A compound assignment like n, m = m, n; is allowed, and results in a swap of the values.  
-When n and m are of different types an error results, because then the variables would have to change type, which is not allowed.
-(See § 17.10 for a swap procedure and § 22.2.3 for built-in versions.)
+像 n, m = m, n; 这样的复合赋值是允许的，结果会交换值。  
+当 n 和 m 是不同类型时会报错，因为变量类型不能改变。  
+（参见 § 17.10 中的交换过程和 § 22.2.3 中的内置版本。）
+## 5.7 - 关于打印的更多信息
+print 是一个原生函数，这意味着它定义在模块 Basic，文件 Print.jai 中
 
-## 5.7 - More about printing
-print is a native routine, which means it is define in module Basic, file Print.jai                                     
-
-### 5.7.1 - Printing more than one value
-See *5.6_printing.jai*:
+### 5.7.1 - 打印多个值
+参见 *5.6_printing.jai*:
 
 ```jai
 #import "Basic";
@@ -432,12 +419,12 @@ See *5.6_printing.jai*:
 main :: () {
     n := 7;
     m := 42;
-    // print("m is", m); // =>  Warning: Incorrect number of arguments supplied to 'print': The format string requires 0 arguments, but 1 argument is given.
+    // print("m is", m); // =>  Warning: 向 'print' 提供的参数数量不正确：格式字符串需要 0 个参数，但提供了 1 个参数。
     print("n is % and m is %\n", n, m);   // (1) => n is 7 and m is 42
     print("n is %1 and m is %2\n", n, m); // (2) => n is 7 and m is 42
     print("m is %2 and n is %1\n", n, m); // (3) => m is 42 and n is 7
     print("%2 %1 %2\n", n, m); // => 42 7 42
-    // print("% %", n, m, counter); // =>  Warning: Incorrect number of arguments supplied to 'print': The format string requires 2 arguments, but 3 arguments are given.
+    // print("% %", n, m, counter); // =>  Warning: 向 'print' 提供的参数数量不正确：格式字符串需要 2 个参数，但提供了 3 个参数。
 
     value := 50;
     print("Everything is on sale for %1\% off!\n", value); // (4)
@@ -448,26 +435,26 @@ main :: () {
 }
 ```
 
-`print` can take two or more arguments: the first is a format string containing text and % substitution symbols. `print` displays the text where each of the % symbols is replaced by an argument, in the order the arguments appear. 
-`print` can also be used to display two or more values as is shown in line (1):  
+`print` 可以接受两个或更多参数：第一个是包含文本和 % 替换符号的格式字符串。`print` 显示文本，其中每个 % 符号会被参数替换，按参数出现的顺序进行替换。
+`print` 也可以用来显示两个或多个值，如行 (1) 所示：
 `print("n is % and m is %\n", n, m);   // (1) => n is 7 and m is 42`
 
-The substitution % symbols can also take a number to indicate the position. In this way, you can change the order in which values are displayed in the format string, or use the same value more than once (see lines (2) and (3)).
-	
-The number of %'s and supplied values must be the same. If not you get a warning:
+替换 % 符号也可以带一个数字来表示位置。这样，你可以改变格式字符串中值的显示顺序，或者重复使用同一个值（参见行 (2) 和 (3)）。
+
+% 的数量和提供的值必须相同。如果不相同，你会得到一个警告：
 ```jai
- print("% %", n, m, counter); // =>  Warning: Incorrect number of arguments supplied to 'print':  
+ print("% %", n, m, counter); // =>  Warning: 向 'print' 提供的参数数量不正确：  
 ```
 
-The format string requires 2 arguments, but 3 arguments are given.
-In this case only the first two values are displayed.
+格式字符串需要 2 个参数，但提供了 3 个参数。
+在这种情况下，只会显示前两个值。
 
-If you want to print a literal %, replace the second % with \% as in line (4). To separate 2 arguments, you can always put a 0 between the %, like so: `%0%` accepts two arguments. 
+如果你想打印一个字面量 %，请将第二个 % 替换为 \%，如行 (4) 所示。要分隔两个参数，你总可以在 % 之间放一个 0，例如：%0% 接受两个参数。
 
-Although it is nearly always discarded, print returns the number of bytes printed, as shown in line (4B).
+虽然它几乎总是被丢弃，`print` 返回打印的字节数，如行 (4B) 所示。
 
-### 5.7.2 - The write procedures
-See *5.8_write.jai*:
+### 5.7.2 - 写入过程
+参见 *5.8_write.jai*:
 
 ```jai
 main :: () {
@@ -484,10 +471,9 @@ Hello, World!
 */
 ```
 
-Jai has some lower-level write procedures which are defined in modules _Preload_ and *Runtime_Support.jai*, so they don’t need the _Basic_ module. Use these when you don't want to import the _Basic_ module.
-
-### 5.7.3 - Printing Unicode
-See *5.9_printing_unicode.jai*:
+Jai 有一些底层的写入过程，它们定义在模块 _Preload_ 和 *Runtime_Support.jai* 中，因此不需要 _Basic_ 模块。当你不想导入 _Basic_ 模块时使用这些过程。
+### 5.7.3 - 输出 Unicode
+参见 *5.9_printing_unicode.jai*:
 
 ```jai
 #import "Basic";
@@ -498,7 +484,7 @@ main :: () {
   print("Hallo Wereld!\n");
   print("¡Hola, mundo!\n"); // (4)
   print("Καλημέρα κόσμε!\n");
-  print("你好！\n"); // prints "hello" in Chinese.
+  print("你好！\n"); // 输出 "hello" 的中文。
   print("こんにちは 世界!\n"); 
   print("!ہیلو ، دنیا\n");
   print("ສະ​ບາຍ​ດີ​ຊາວ​ໂລກ\n");
@@ -521,20 +507,20 @@ Hallo Wereld!
 π
 */
 ```
-As we see from line (4) onward, we can print any Unicode string.
-In general, print out any Unicode character like this: `print("\u03C0");`
+从第 (4) 行开始，我们可以输出任何 Unicode 字符串。
+一般来说，输出任何 Unicode 字符可以这样写：`print("\u03C0");`
 
-### 5.7.4 - Printing to standard error
-This can be done with:  
+### 5.7.4 - 输出到标准错误
+可以使用：  
 `print("Error", to_standard_error = true);`
 
-## 5.8 - General naming conventions
-The following naming conventions are more or less standard:
-- snake_case for identifiers (procedures, variables, macros, ...): birth_date, is_constant()
-- Capitalized_Snake_Case for types and imports: Entity, Enemy_Entity, Command_Line. primitive types are lowercase.
-- Full Capitalized_Snake_Case for constants and enum members: MASS_EARTH, .SOUTH
+## 5.8 - 通用命名规范
+以下命名规范大致是标准的：
+- 标识符（过程、变量、宏等）使用 snake_case：birth_date, is_constant()
+- 类型和导入使用 Capitalized_Snake_Case：Entity, Enemy_Entity, Command_Line。基本类型使用小写。
+- 常量和枚举成员使用全大写 Capitalized_Snake_Case：MASS_EARTH, .SOUTH
 
-Note that these conventions are not enforced in the language, and you'll find exceptions to these rules in the standard library distribution. 
+请注意，这些规范在语言中并不强制执行，在标准库分发中也会发现这些规则的例外情况。 
 
-[5B - Identifier Backslashes](/jai/02-language/05B_Identifier_Backslashes)   
-[5C - ASCII table](/docs/jai/images/05C_Ascii_table.pdf)   
+[5B - 标识符反斜杠](/jai/02-language/05B_Identifier_Backslashes)   
+[5C - ASCII 表](/docs/jai/images/05C_Ascii_table.pdf)

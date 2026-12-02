@@ -3,13 +3,13 @@ title: 34A Other useful modules
 section: 模块与生态
 ---
 
-# 34 Other useful modules.
-## 34.1 Sorting
-This is covered by the _Sort_ module, which contains implementations of bubble sort and quicksort.
-We already used bubble sort in program 30.11_using_notes.jai - § 30.12  
-Here we present a simple example for using these procs.
+# 34 其他有用的模块。
+## 34.1 排序
+这由 _Sort_ 模块覆盖，该模块包含冒泡排序和快速排序的实现。
+我们在程序 30.11_using_notes.jai - § 30.12 中已经使用了冒泡排序  
+此处我们提供一个使用这些函数的简单示例。
 
-See *34.1_sorting.jai*:
+参见 *34.1_sorting.jai*:
 ```jai
 #import "Basic";
 #import "Sort";
@@ -41,18 +41,16 @@ main :: () {
 }
 ```
 
-Both sorting procedures need a 2nd argument. This is a procedure which specifies how to compare 2 values of the given type. The `compare` proc comes from the _String_ module
-quick_sort is also used in how_to/460.
-There is also the *Intro_Sort* module, which uses the insertion sort algorithm.
+两种排序过程都需要一个第二个参数。这是一个指定如何比较给定类型两个值的函数。`compare` 函数来自 _String_ 模块
+quick_sort 也在 how_to/460 中使用。
+还有 *Intro_Sort* 模块，它使用插入排序算法。
+## 34.2 Hash_Table 模块
+这是一个非常有用的数据结构，大多数语言都实现了，Jai 也不例外。哈希表（有时也称为哈希映射）是一种实现关联数组抽象数据类型的结构。它是一种可以将键映射到值的结构。  
+哈希表让我们实现诸如电话簿或字典之类的东西；在其中，我们存储值（如单词“lamp”的字典定义）与其键（单词“lamp”本身）之间的关联。我们可以使用哈希表根据其唯一的键来存储、检索和删除数据。  
+哈希表使用一个 _哈希_ 函数来计算一个索引，也称为哈希码，进入一个桶或槽的数组中，从而找到相关的值。
+（如需更多信息，请参见：[https://en.wikipedia.org/wiki/Hash_table]）
 
-## 34.2 The Hash_Table module
-This is a really useful data structure, which most languages implement, Jai included. A hash table (sometimes called hash map) is a data structure that implements an associative array abstract data type. It's a structure that can map keys to values.  
-Hash tables let us implement things like phone books or dictionaries; in them, we store the association between a value (like a dictionary definition of the word "lamp") and its key (the word "lamp" itself). We can use hash tables to store, retrieve, and delete data uniquely based on their unique key.  
-A hash table uses a _hash_ function to compute an index, also called a hash code,
- into an array of buckets or slots, where the associated value can be found.
-(For more info, see: [https://en.wikipedia.org/wiki/Hash_table])  
-
-See *34.2_hash_table.jai*:
+查看 *34.2_hash_table.jai*:
 ```jai
 #import "Basic";
 #import "Hash_Table";
@@ -100,16 +98,14 @@ main :: () {
 }
 ```
 
-A new hash table is created on the heap as in line (1). Key-value pairs are added to with with the proc `table_add`, and a pair is deleted with the proc `table_remove`.
-You can iterate over the table with a for-loop as in line (3).  
-For more detailed info see the examples in the module as well as in the examples folder.
-
-## 34.3 The Pool module
-This module provides a memory allocator to quickly allocate memory blocks of many different sizes (including bigger sizes, the default size is 64Kb) on the heap, when you know that all those blocks will have approximately the same lifetime. Allocate memory from the pool when you need it, and you free the entire pool at once when the program no longer needs the memory. A Pool gives you a very-fast-allocating memory arena, for long-term use with well-defined ownership.
-
-### 34.3.1 Using a Pool 
-Here is an example which shows how to use a Pool:  
-See *34.3_pool.jai*:
+一个新的哈希表在堆上创建，如代码行 (1) 所示。使用 `table_add` 过程添加键值对，使用 `table_remove` 过程删除一对键值。  
+你可以使用 for 循环遍历哈希表，如代码行 (3) 所示。  
+如需更详细的信息，请查看模块中的示例以及示例文件夹中的示例。
+## 34.3 Pool 模块
+此模块提供一个内存分配器，用于在堆上快速分配许多不同大小的内存块（包括更大的大小，默认大小为64Kb），当你知道所有这些块的生命周期大致相同时。当你需要内存时从池中分配，当程序不再需要内存时一次性释放整个池。Pool 给你一个非常快速分配的内存区域，适合长期使用且拥有明确定义的所有权。
+### 34.3.1 使用一个池  
+以下示例展示了如何使用一个池：  
+参见 *34.3_pool.jai*:
 ```jai
 #import "Basic";
 #import "Pool";
@@ -121,7 +117,7 @@ main :: () {
     context.allocator.proc = pool_allocator_proc;   // (2)
     context.allocator.data = *pool;
     memory = alloc(64);
-    // use the pool in the current context ...
+    // 在当前上下文中使用池 ...
 
     pool1: Pool;
     new_context := context;          // (3)
@@ -129,7 +125,7 @@ main :: () {
     new_context.allocator.data = *pool1;
     set_allocators(*pool1);
     push_context new_context {       // (4)
-        // Everything in here uses the pool1 Pool allocator!
+        // 这里所有的代码都使用 pool1 的池分配器！
         // ...
         print("pool1 memblock size % bytes.\n", pool1.memblock_size);
         print("Before allocation:\n");
@@ -176,25 +172,23 @@ pool contains now 136 bytes.
 */
 ```
 
-You can use a declared Pool directly as in line (1) with the `get` procedure, which allocates 64 bytes here in the current context, which it will continue to use.  
-You can also work explicitly as in line (2) and following, assigning `pool_allocator_proc` and `*pool` to the context. Then `memory` only needs the number of bytes to be allocated.  
-Lines (3) and following show how to use a Pool for code that is called in a new separate context. `set_allocators` inits the pool to use `context.allocator`. Then the Pool allocator is used in all code in the block declared after `push_context` in line (4).  
+你可以像第(1)行那样直接使用声明的池，通过 `get` 过程，这里在当前上下文中分配了64字节。  
+你也可以像第(2)行及之后那样显式操作，将 `pool_allocator_proc` 和 `*pool` 赋值给上下文。然后 `memory` 只需要指定要分配的字节数。  
+第(3)行及之后展示了如何在新的独立上下文中使用一个池。`set_allocators` 初始化池以使用 `context.allocator`。然后在第(4)行 `push_context` 声明的块中的所有代码都将使用池分配器。  
 
-`pool.memblock_size` : is the size of the Pool's memory blocks (default 64 Kb)
-`pool1.bytes_left`   : is the number of free space in the current block,
+`pool.memblock_size` ：是池的内存块大小（默认为64 Kb）  
+`pool1.bytes_left` ：是当前块中的空闲空间数量，
 
-The `release(*pool);` frees all the memory allocated for pool and gives it back to the OS. 
-You could also call `reset(*pool);` before the actual release (as in line (6)): this makes the Pool consider all its memory to be free for reuse. However, it won't release the memory back to the OS, so that future allocations are fast. If you set `pool.overwrite_memory`, the Pool will clear the memory to STAMP at this time. Calling `release` on its own first calls `reset`, before giving the memory to the OS.
+`release(*pool);` 会释放池分配的所有内存，并将其返回给操作系统。  
+你也可以在实际释放之前调用 `reset(*pool);`（如第(6)行所示）：这会使池将所有内存视为可重用的空闲内存。但它不会将内存返回给操作系统，因此未来的分配会更快。如果你设置了 `pool.overwrite_memory`，池会在此时将内存清零为 STAMP。单独调用 `release` 会先调用 `reset`，然后再将内存返回给操作系统。
+在分配之前和释放之后，你会看到一个有些令人误解的信息：  
+`pool1 has 0 bytes left.  
+pool1 contains now 65536 bytes.`  
+实际上重置/初始状态确实是 bytes_left = 0，因为此时还没有分配任何内存。所以当你进行分配时，它会发现剩余字节数为 0，于是会分配一个新的 memblock_sized 块。
+### 34.3.2 在池中分配结构体 
+要使用 Pool 分配器时使用 New，使用 allocator 作为 New 的第二个参数，并将其设置为一个 Pool 实例，如以下示例（见行 (1))：
 
-Before allocation and after release you see the somewhat misleading message:  
-`pool1 has 0 bytes left.
-pool1 contains now 65536 bytes.`
-The the reset/initial state is indeed bytes_left = 0, because no memory has been allocated. So when you allocate, it sees that you have 0 remaining bytes, so it will allocate a new memblock_sized block.
-
-### 34.3.2 Allocating a struct on a Pool 
-To use a Pool allocator when using New, use allocator as the 2nd argument to New and set it to a Pool instance, like in the following example (see line (1)):
-
-See *34.4_struct_pool.jai*:
+参见 *34.4_struct_pool.jai*:
 ```jai
 #import "Basic";
 #import "Pool";
@@ -223,9 +217,9 @@ main :: () {
 }
 ```
 
-### 34.3.3 Using a pool with a macro 
-Here is an example (taken from the Jai Wiki site) showing how to use a pool in a macro.  
-See *34.5_macro_pool.jai*:
+### 34.3.3 使用宏与池 
+以下是一个示例（取自 Jai Wiki 网站），展示了如何在宏中使用池。  
+参见 *34.5_macro_pool.jai*:
 ```jai
 #import "Basic";
 #import "Pool";
@@ -248,13 +242,13 @@ main :: () {
 }
 ```
 
-Line (1) defines a variable that needs to out-live the pool. 
-The pool itself is used only within the macro `use_pool`.
+行 (1) 定义了一个需要超出池生命周期的变量。 
+池本身仅在宏 `use_pool` 中使用。
 
-### 34.3.4 Using a flat pool
-A simpler alternative than module _Pool_ with perhaps better performance characteristics is offered by the *Flat_Pool* module.
+### 34.3.4 使用扁平池
+相比模块 _Pool_，*Flat_Pool* 模块提供了更简单的替代方案，可能具有更好的性能特性。
 
-Here is a simple example of its use, see *34.6_flat_pool.jai*:
+以下是一个简单的使用示例，参见 *34.6_flat_pool.jai*:
 ```jai
 #import "Basic";
 #import "Flat_Pool";
@@ -286,14 +280,13 @@ main :: () {
     
 ```
 
-In line (1), we allocate memory for 100 bytes with `get`. We make a new struct Thing in line (3) with the flat pool allocator defined in line (2). Line (5) prints out garbage, because the structs memory was overwritten in line (4). To release the memory, use `fini` as in line (6). But it's not needed to do this at the end of the program: the memory is released to the OS anyway.
+在行 (1) 中，我们使用 `get` 分配了 100 字节的内存。我们在行 (3) 中使用扁平池分配器（在行 (2) 中定义）创建了一个新的结构体 Thing。行 (5) 打印出垃圾数据，因为结构体的内存在行 (4) 中被覆盖了。要释放内存，使用 `fini`，如行 (6) 所示。但不需要在程序结束时执行此操作：内存无论如何都会被释放给操作系统。
+## 34.4 Mail 模块
+这个单文件模块包含所有你需要从 SMTP 服务器发送纯文本或 HTML 邮件的功能，可选抄送（CC）、密送（BCC）和附件。
+（它内部使用了 _Curl_ 模块，该模块还包含下载文件和 FTP 的示例）  
+以下是一个简单的可运行示例，展示了如何发送一封邮件：  
 
-## 34.4 The Mail module
-This single-file module contains all you need to send plain-text or HTML e-mails from an SMTP-server, with optional CC, BCC, and attachments.
-(It uses module _Curl_ under the hood, which also has examples of downloading a file and FTP.)  
-Here is a simple working example that shows how to send an e-mail:  
-
-See *34.7_mailing.jai*:
+参见 *34.7_mailing.jai*:
 ```jai
 #import "Basic";
 Mail :: #import "Mail";
@@ -352,13 +345,13 @@ main :: () {
 }
 ```
 
-Don't forget to include `libcurl.dll` and `libcurl.lib` on Windows (or the equivalent on others OS's) in the same folder as`mailing.exe`.
+不要忘记在 Windows 上将 `libcurl.dll` 和 `libcurl.lib`（或其他操作系统上的等效文件）放在与 `mailing.exe` 相同的文件夹中。
 
-Running the executable gives the output:
+运行该可执行文件后输出如下：
 ```
 D:\Jai\testing>mailing.exe
 Email sent!
 ```
-A few seconds later, the recipient will get the email in his/her mailbox.
+几秒钟后，收件人将会在他的邮箱中收到这封邮件。
 
-You can find a more sophisticated example in *jai/examples/beta_key_mailer*.
+你可以在 *jai/examples/beta_key_mailer* 中找到一个更复杂的示例。

@@ -3,12 +3,11 @@ title: 15A Looping with while and for
 section: 语言基础
 ---
 
-# Chapter 15 - Looping with while and for
+# 第15章 - 使用 while 和 for 循环
 
-Often we need to repeat a block of code a number of times (a for-loop) or as long as a condition is true (a while-loop). Looping is also often called _iterating_, especially when you loop over the values of a data-structure.
-
-## 15.1 While loop
-See *15.1_while.jai*:
+我们经常需要重复执行一段代码若干次（for 循环）或只要某个条件为真就持续执行（while 循环）。循环也常被称为 _迭代_，尤其是在遍历数据结构的值时。
+## 15.1 While 循环
+见 *15.1_while.jai*:
 
 ```jai
 #import "Basic";
@@ -19,7 +18,7 @@ main :: () {
         n += 1;
     }
     print("n is: %\n", n);  // => n is: 10
-    // one-line:
+    // 一行式:
     while n < 10  n += 1;   // (2) => n is: 10
     print("n is: %\n", n);
 
@@ -32,16 +31,16 @@ main :: () {
     }
     print("Lift off!\n");
 
-    // while on non-zero values:
+    // 在非零值上使用 while:
     str := "Jai";   // (3)
     while str {
         print(str); // => Jai
-        str = "";   // this stops the loop
+        str = "";   // 此处停止循环
     }
     n1 := 5;        //  (4)
     while n1 {
         print(" % - ", n1); 
-        n1 -=1; // loop stops when n1 reaches 0
+        n1 -=1; // 当 n1 达到 0 时循环停止
     } // => 5 - 4 - 3 - 2 - 1 -
 
     ptr: *int;      // (5)
@@ -49,12 +48,12 @@ main :: () {
     a : int = 42; 
     while !ptr {
         count += 1;
-        print("This is a null pointer\n"); // => This is printed out 3 times
-        if count == 3 then ptr = *a; // then or {} are necessary here!
+        print("This is a null pointer\n"); // => 此信息打印 3 次
+        if count == 3 then ptr = *a; // 此处必须使用 then 或 {}
     }
     print("ptr now is %\n", ptr);
 
-    // Nested while loop:	
+    // 嵌套 while 循环:	
     i, j: int;
     while j < 4 {       // (6)
         i = 0;
@@ -66,7 +65,7 @@ main :: () {
         print("\n");
     }
 
-    // Named while-loop:
+    // 命名的 while 循环:
     count2 := 10;
     lift_off2 := 0;
     print("Counting down 2\n");
@@ -77,11 +76,11 @@ main :: () {
     }
     print("Launch aborted!\n");
 
-    // while with defer:
+    // 带 defer 的 while:
     x := 0;
     while x < 10 {
-        defer x += 1;        // (8)  // executes right before 8B
-        if x & 1  continue;  // don't print if x is odd.
+        defer x += 1;        // (8)  // 在 8B 执行前执行
+        if x & 1  continue;  // 如果 x 是奇数则不打印
         print("% - ", x); // => 0 - 2 - 4 - 6 - 8 -
     } // (8B)
 }
@@ -106,23 +105,22 @@ Counting down 2
 */
 ```
 
-In line (1) we see the typical while condition { } loop. The one-line while in line (2) shows that ( ) around the condition and { } are optional.  
-The while block is executed as long as condition is true, which is checked at the beginning of each new iteration of the loop.
+在行 (1) 中我们看到了典型的 while 条件 { } 循环。行 (2) 中的一行式 while 显示了 ( ) 包裹条件和 { } 是可选的。  
+只要条件为真，while 块就会被执行，条件在每次循环开始时检查。
 
-Like with if (see § 14.4) the 'condition' can simply be a variable: as long as the variable is not zero, empty or null the loop can continue. We see this in action in lines (3)-(5).
-Line (6) shows an if inside a while, which is used to terminate the loop.  
-In line (8) we change the loop variable after a `defer`. Such a defer at the start of the loop ensures that the loop-variable will always change, even with a break or continue.
+与 if（见 § 14.4）类似，'condition' 可以只是一个变量：只要变量不是零、空或 null，循环就可以继续。我们在行 (3)-(5) 中看到了这一点。  
+行 (6) 展示了在 while 中使用 if 来终止循环。  
+在行 (8) 中，我们在 defer 之后更改循环变量。这样的 defer 在循环开始时确保即使有 break 或 continue，循环变量也会始终改变。
+### 15.1.1 嵌套 while 循环
+从第6行开始，我们看到一个对计数器 i 的循环，它被另一个对计数器 j 的循环所包含。在各自循环结束时，我们必须递增计数器。如第8行所示，可以在循环开始处使用 `defer` 来实现这一点。
 
-### 15.1.1 Nested while loops
-Starting in line (6), we see a loop over counter i which is enclosed with a loop over counter j. At the end of the respective loops, we must increment the counter. As shown in line (8) we can use `defer` at the start of the loop to achieve that.
+> 如果 while 循环使用计数器，请通过在计数器前加上 defer 来改变计数器。
 
-> If a while loop uses a counter, change the counter by prefixing with defer.
+### 15.1.2 命名的 while 循环
+在第7行中，你看到与倒计时用的相同 while 循环，但现在条件被赋予了一个名称（`counting`）。这个名称必须在有嵌套 while 循环时用来跳出循环（参见 § 15.3）。
 
-### 15.1.2 Named while-loops
-In line (7) you see the same while loop as used for the counting down, but now the condition has been given a name (`counting`). This name must be used to break out of the loop when you have nested while loops (see § 15.3).
-
-### 15.1.3 Printing out a recursive list
-In § 12.6 we constructed a linked-list with a recursive struct LinkedList. To print out its data, now we can do this through a loop mechanism, See *15.2_while_looping_through_a_linked_list.jai*. This has the same definition of LinkedList and variable lst as in example 13.3_linked_list.jai, so we omit this code here; the following code is used between c.next = null and the free statements:
+### 15.1.3 打印递归列表
+在 § 12.6 中，我们构建了一个使用递归结构体的链表。现在，我们可以通过循环机制来打印其数据，参见 *15.2_while_looping_through_a_linked_list.jai*。这个文件中的 LinkedList 定义和变量 lst 与示例 13.3_linked_list.jai 中的定义相同，因此此处省略该代码；以下代码位于 c.next = null 和 free 语句之间：
 
 ```jai
     print("List printed in a while loop: \n");
@@ -136,19 +134,18 @@ In § 12.6 we constructed a linked-list with a recursive struct LinkedList. To p
     // => List printed in a while loop:
     // => 0 -> 12 -> 24 -> 36 ->
 ```
-We declare a variable r of type *LinkedList in line (1). As long as r is not a null pointer, the while loop in (2) will keep on going  (line (2) is shorthand for:   `while r != null`).  
-We print out the data of the loop and point to the next node in line (3). In our example r becomes null for c, which stops the loop. In § 26.6 we'll see how we can print this list out in a for-loop, which we'll discuss next.
+我们在第(1)行声明了一个类型为 *LinkedList 的变量 r。只要 r 不是空指针，第(2)行的 while 循环就会继续执行（第(2)行是简写形式：`while r != null`）。  
+我们在第(3)行打印出循环的数据，并指向下一个节点。在我们的示例中，r 对于 c 来说变为 null，从而停止循环。在 § 26.6 中，我们将看到如何通过 for 循环来打印这个列表，这将在下一部分讨论。
+## 15.2 for 循环
+当你想要遍历一系列元素时，`for` 是你最好的工具。
 
-## 15.2 For loop
-When you want to iterate over a range of things, `for` is your best tool.
-
-See *15.3_for.jai*:
+查看 *15.3_for.jai*:
 
 ```jai
 #import "Basic";
 
 main :: () {
-// for loop over a range:
+// for 循环遍历一个范围：
     for 1..5 print("Number % - ", it);              // (1)
     print("\n");
     for number: 1..5 print("Number % - ", number);  // (2)
@@ -160,21 +157,21 @@ main :: () {
     }
     print("\n");
 
-// Reverse for loop: 
+// 反向 for 循环: 
     for < i: 5..0 { // (4) => 5 4 3 2 1 0
         print("% - ", i); 
     }
     print("\n");
 
-// Nested for loops:
+// 嵌套 for 循环:
     for i: 1..5 {   // (5)
         for j: 10..15 {
             print("%, % / ", i, j);
         }
         print("\n");
     }
-// Casting the index:
-    for i: 0..cast(u8)255 { // (6) // casts i to u8.
+// 转换索引:
+    for i: 0..cast(u8)255 { // (6) // 将 i 转换为 u8 类型。
        print("% - ", i);
     }
     // => 0 - 1 - 2 - 3 - 4 - 5 - 6 - 7 - ...
@@ -194,22 +191,22 @@ Number 1 - Number 2 - Number 3 - Number 4 - Number 5 -
 */
 ```
 
-Jai knows the concept of a **range** like 1..100, which means all successive integers starting from 1 to 100 included (so like [1, 100] in mathematics).
-more generally `for start..end { }`; for an exclusive range write end–1. start and end can be variables, expressions, even procedure calls.
-If there is no name for the loop variable, Jai has its own implicit iteration variable called `it`, see line (1). In line (2) we give the loop variable a name like `number`. This is the same as naming the condition variable in a while. 
-In that case `it` is no longer defined. 
+Jai 理解像 1..100 这样的 **范围** 概念，这意味着从 1 开始到 100（包括 100）的所有连续整数（类似于数学中的 [1, 100]）。
+更一般地，`for start..end { }`；如果要表示一个不包含结束值的范围，写 end–1。start 和 end 可以是变量、表达式，甚至是过程调用。
+如果没有为循环变量命名，Jai 有一个自己的隐式迭代变量叫做 `it`，见 (1) 行。在 (2) 行我们给循环变量命名，如 `number`。这与在 while 中命名条件变量是一样的。
+在这种情况下 `it` 就不再定义了。
 
-(1) and (2) are one-line for-loops. (3) shows how we can write a code block with { }, necessary if you need several code-lines in the for loop.  
-In line (4) we see a reversed for-loop indicated with **<**. Note that you still have to write the range as end..start, or put it in another way, as : `for < i: max..0 { ... }`.  
-You can also add a boolean to indicate whether the looping should be reversed or not: `for <= bool_var arr print("%\n", it);`  
-When bool_var is false, the looping is not reversed.
+(1) 和 (2) 是单行 for 循环。 (3) 展示了如何用 `{ }` 来写一个代码块，这是必要的，如果你需要在 for 循环中使用多行代码。
+在 (4) 行我们看到一个反向 for 循环，用 **<** 表示。请注意你仍然需要将范围写成 end..start，或者以另一种方式表示，如：`for < i: max..0 { ... }`。
+你也可以添加一个布尔值来表示是否要反向循环：`for <= bool_var arr print("%\n", it);`
+当 bool_var 为 false 时，循环不会反向。
 
-Like with while we can nest for-loops, as shown in line (5). Line (6) shows that we can cast the index (normally type s64) to a smaller integer type (but the cast bounds are checked!).
-A for-loop over a string does not work.
+和 while 一样，我们也可以嵌套 for 循环，如 (5) 行所示。 (6) 行展示了我们可以将索引（通常类型为 s64）转换为较小的整数类型（但转换边界会被检查！）。
+对字符串进行 for 循环是不工作的。
 
-Here is a version of a factorial proc (see § 6B.2) that uses a reversed for loop:
+下面是一个使用反向 for 循环的阶乘过程版本（参见 § 6B.2）：
 
-See *15.8_for_reverse.jai*:
+查看 *15.8_for_reverse.jai*:
 
 ```jai
 #import "Basic";
@@ -228,39 +225,38 @@ main :: () {
 }
 ```
 
-**Exercises**
-1) Try out that a for-loop like:
+**练习**
+1) 尝试使用如下形式的 for 循环：
 		for < x..y { } 
-where x < y doesn't run at all (see exercises/reversed_for.jai).
+其中 x < y 时循环完全不执行（参见 exercises/reversed_for.jai）。
 
-2) Print the squares of all integers from 10 to 20 (see squares.jai) with and without a loop counter.
+2) 使用带和不带循环计数器的方式，打印 10 到 20 所有整数的平方（参见 squares.jai）。
 
-3) Write a program that produces a typical FizzBuzz output: see [Explanation of FizzBuzz](https://imranontech.com/2007/01/24/using-fizzbuzz-to-find-developers-who-grok-coding/). Use a for loop, an if-else if statement, and the modulo % operator (see fizzbuzz.jai).
+3) 编写一个程序生成典型的 FizzBuzz 输出：参见 [FizzBuzz 解释](https://imranontech.com/2007/01/24/using-fizzbuzz-to-find-developers-who-grok-coding/)。使用 for 循环，if-else if 语句，以及取模运算符 %（参见 fizzbuzz.jai）。
+## 15.3 退出或继续循环
+使用 `while true { }` 可以创建一个无限循环，可能会导致你的机器崩溃。`while 1 { }` 与之等价，因为 1 会被转换为 `true`。
+有时这样的循环是有用的，但你需要一种机制来退出这样的循环！在无限循环以及正常的 while 或 for 循环中，你可以：
 
-## 15.3 Breaking out or continuing a loop
-With `while true { }` you can make an infinite loop that could crash your machine. `while 1 { }` is equivalent to this, because 1 casts to `true`.
-Sometimes such loops are useful, but you need a mechanism to break out of such a loop! In infinite loops as well as in normal while or for-loops you are able to:
+i) 在特定条件下退出循环（即：离开循环并继续执行循环后的语句）：使用 **break** 关键字。
 
-i) break out of a loop at a certain condition (that is: leave the loop and continue with the statement next after the loop): use the **break** keyword.
+ii) 在特定条件下退出当前循环迭代，并继续下一次循环迭代：使用 **continue** 关键字。
 
-ii) break out of the current loop iteration at a certain condition, and continue with the next loop iteration: use the **continue** keyword.
-
-Here are examples of these situations:
-See *15.4_break.jai*:
+以下是这些情况的例子：
+参见 *15.4_break.jai*：
 
 ```jai
 #import "Basic";
 
 main :: () {
-    for i: 0..5 {  // This loop prints out 0, 1, 2 then breaks out of the loop
+    for i: 0..5 {  // 这个循环打印出 0, 1, 2 然后退出循环
         if i == 3 break; // (1)
         print("%, ", i);
     }
     print("\n");  // => 0, 1, 2,
 
-  // equivalent while-loop:
+  // 等效的 while 循环：
     i := 0;
-    while i <= 5 {  // (2) This loop prints out 0, 1, 2 then breaks out of the loop
+    while i <= 5 {  // (2) 这个循环打印出 0, 1, 2 然后退出循环
         if i == 3 break; // 
         print("%, ", i);
         i += 1;
@@ -269,7 +265,7 @@ main :: () {
 
     for i: 0..5 {    // (3)
         for j: 0..5 {
-            if i == 3 break i; // breaks out of the outer loop for i:
+            if i == 3 break i; // 退出外层循环 for i:
             print("(%, %) - ", i, j);
         }
     }
@@ -292,12 +288,12 @@ main :: () {
 0, 1, 2,
 */
 ```
-In line (1), we break out of the for loop when i gets the value 3. Note that the variable i is known only inside the for loop.  
-In line (2), we see the same logic written as a while loop. The nested loop in line (3) does a `break i`, it stops looping when i becomes 3.
-In line (4) we see how you can break out of a while-loop using the condition variable.
-So normally a `break` terminates the current innermost loop immediately, but a `break var` breaks out of the loop where `var` is the iteration or condition variable. So you could use it to break out outer loop of a nested loop.
+在第(1)行，当 i 变为 3 时我们跳出 for 循环。注意变量 i 只在 for 循环内部可见。  
+在第(2)行，我们看到用 while 循环写出的相同逻辑。第(3)行的嵌套循环使用了 `break i`，当 i 变为 3 时停止循环。  
+在第(4)行，我们看到如何用条件变量跳出 while 循环。  
+通常 `break` 会立即终止当前最内层循环，而 `break var` 会跳出以 `var` 作为迭代变量或条件变量的那个循环。因此你可以用它跳出嵌套循环的外层循环。
 
-Here is a more useful example of `break condition` when testing for a QUIT signal in a game's eventloop:
+下面是一个更实用的 `break condition` 例子：在游戏事件循环中检测 QUIT 信号。
 
 ```jai
  while eventloop := true {
@@ -309,7 +305,7 @@ Here is a more useful example of `break condition` when testing for a QUIT signa
     ...
 ```
 
-See *15.5_continue.jai*:
+参见 *15.5_continue.jai*：
 
 ```jai
 #import "Basic";
@@ -360,16 +356,16 @@ main :: () {
 
 ```
 
-`continue` starts the enclosing loop again with the next iteration value.
-In line (1) we see that the value 3 is not printed out because of the continue.
-In line (2) we see the exact same effect in a while-loop, using the condition name `cond` used as continue `cond`.
-Line (3) shows that the inner loop is not processed for i == 3, but `continue i` continues with the next value of i being 4.   
-For both break and continue we see that the iteration variable can be used as a label here.
+`continue` 开始最近的循环并使用下一个迭代值重新开始。
+在第(1)行我们看到值3没有被打印出来是因为使用了continue。
+在第(2)行我们看到在while循环中使用条件名`cond`作为continue `cond`产生了相同的效果。
+第(3)行显示当i等于3时内部循环未被处理，但`continue i`继续使用i的下一个值4。
+对于break和continue我们看到迭代变量在这里可以作为标签使用。
 
-Line (4) and following show a combined use of break and continue. A lot of flexibility is possible, but a bug is easily created, so check thoroughly!
+第(4)行及之后展示了break和continue的组合使用。有很多灵活性，但很容易产生错误，因此要仔细检查！
 
-## 15.4 Looping over an enum's values:
-See *15.6_for_enum.jai*:
+## 15.4 遍历枚举的值：
+见 *15.6_for_enum.jai*：
 
 ```jai
 #import "Basic";
@@ -382,13 +378,13 @@ Direction :: enum {
 }
 
 main :: () {
-    print("% contains the following values:\n", Direction);
+    print("% 包含以下值:\n", Direction);
     for enum_values_as_s64(Direction) {         // (1)
         print("\t%: %\n", it, cast(Direction) it);
     }
 }
 /*
-Direction contains the following values:
+Direction 包含以下值:
         0: EAST
         1: NORTH
         2: WEST
@@ -396,12 +392,12 @@ Direction contains the following values:
 */
 ```
 
-In addition to the enum methods we discovered in § 13.6 that give us the range and the member names, we can also use a for-loop as shown in line (1) to get the enum's values with the `enum_values_as_s64` proc.  
+除了我们在 § 13.6 中发现的提供范围和成员名的枚举方法，我们还可以使用如 (1) 所示的 for 循环，通过 `enum_values_as_s64` 函数获取枚举的值。
 
-## 15.5 Runtime reflection - Looping over a struct's fields with type_info()
-The info provided in Type_Info gives us the capability to do runtime reflection, in the following example we extract all kind of useful information from a struct:  
+## 15.5 运行时反射 - 使用 type_info() 遍历结构体的字段
+Type_Info 提供的信息使我们能够进行运行时反射，在下面的例子中，我们从结构体中提取各种有用的信息：
 
-See *15.7_struct_members.jai*:
+见 *15.7_struct_members.jai*：
 
 ```jai
 #import "Basic";
@@ -414,11 +410,11 @@ Person :: struct @Version9 {                  // (1)
 }
 
 main :: ()  {
-    pinfo := type_info(Person); // type is Type_Info_Struct
-    print("The struct has name: %\n", pinfo.name);
-    // => The struct has name: Person
-    print("Person notes: %\n", type_info(Person).notes); // (2B)
-    // => Person notes: ["Version9"]
+    pinfo := type_info(Person); // type 是 Type_Info_Struct
+    print("该结构体名称为: %\n", pinfo.name);
+    // => 该结构体名称为: Person
+    print("Person 注释: %\n", type_info(Person).notes); // (2B)
+    // => Person 注释: ["Version9"]
 
     for pinfo.members {       // (3)
         print("% - ", it.name);  
@@ -432,7 +428,7 @@ main :: ()  {
     }
     print("\n");
     member, offset := get_field(pinfo, "age");  // (5)
-    print("info age field: % and has offset %\n", << member, offset);
+    print("info age 字段: % 和偏移量 %\n", << member, offset);
     print("\n");
 }
 /*
@@ -440,28 +436,28 @@ name - {STRING, 16} - STRING - string - 16 - 0 - [] - 0 -
 age - {INTEGER, 8} - INTEGER - s64 - 8 - 16 - [] - 0 -
 location - {STRUCT, 8} - STRUCT - Vector2 - 8 - 24 - ["NoSerialize"] - 0 - 
 
-info age field: {name = "age"; type = 7ff6_5021_4000; offset_in_bytes = 16; 
-flags = 0; notes = []; offset_into_constant_storage = 0; } and has offset 16
+info age 字段: {name = "age"; type = 7ff6_5021_4000; offset_in_bytes = 16; 
+flags = 0; notes = []; offset_into_constant_storage = 0; } 和偏移量 16
 
 */    
 ```
-We can use `type_info()` on a struct definition and then get the struct notes (see (2B). Furthermore you can loop over its members (as in line (3)) to get their names, their type, and if present, flags and attached notes.
-Also the `get_field` method (line (5)) gives you detailed information.
 
-This is an exceedingly powerful tool. It's built right into the language with full support for all types - primitives, enums, structs, procedures, and so on.
+我们可以对结构体定义使用 `type_info()`，然后获取结构体注释（见 (2B)）。此外，还可以遍历其成员（如 (3) 所示），以获取它们的名称、类型，以及如果存在的话，标志和附加注释。
+`get_field` 方法（行 (5)）也提供了详细信息。
 
-## 15.6 Serialization
-The methods discussed in the previous sections provide type info which can be used to _serialize_ structs into strings, and vice-versa _deserialize_ strings into structs. They enable us to write serialization procedures, commonly used e.g. in network replication of entities and save game data, see § 26.10.2
+这是一个极其强大的工具。它直接内置在语言中，对所有类型都有完整支持——包括基本类型、枚举、结构体、过程等。
+## 15.6 序列化
+前面各节讨论的方法提供了类型信息，可用于将结构体序列化为字符串，反之亦可将字符串反序列化为结构体。它们使我们能够编写序列化过程，常用于例如实体网络复制和存档游戏数据，参见 § 26.10.2
 
-## 15.7 Annotations or notes
-It's also possible to add a declarative note (annotation) to a struct, a struct field or a procedure, adding an at-sign (@) after a declaration. For example: to indicate a certain field must not be serialized, add a note **@NoSerialize**, see line (2).
-The note tag is represented as a string, and unlike in Java or C#, is not structured. Its info is stored in the `notes` array of strings of the Type_Info_Struct_Member struct, making it available at compile-time and run-time. Each field can have several notes (see line (4)).
-This can be picked up with introspection, and appropriate actions can be taken accordingly (see § 30.13).  
-You can also add annotations to a struct itself, for example: to indicate which version of the struct definition is used (see line (1)).
-Here is an example of a procedure with a note:  
+## 15.7 注释或说明
+也可以向结构体、结构体字段或过程添加一个声明性说明（注释），在声明后添加一个@符号。例如：要指示某个字段不应被序列化，添加一个 **@NoSerialize** 说明，参见第（2）行。
+该说明标签表示为字符串，与 Java 或 C# 不同，它不是结构化的。其信息存储在 Type_Info_Struct_Member 结构体的 `notes` 字符串数组中，使其在编译期和运行期都可用。每个字段可以有多个说明（参见第（4）行）。
+这可以通过内省获取，并据此采取适当的措施（参见 § 30.13）。
+你也可以向结构体本身添加注释，例如：指示使用的是结构体定义的哪个版本（参见第（1）行）。
+以下是一个带有说明的过程示例：  
 `generate_code :: () { ... } @RunWhenReady`
 
-Notes are also abundantly used within code comments to add useful info for refactoring.
-For example: @TestProcedure, @test, @Incomplete, @Refactor, @Cleanup, @Simplify, @Temporary, @pure ...  
-Example of use: Look up in your code editor all occurrences of @Cleanup when you want to further improve your code.
-You can invent your own sorts of notes, they are not limited.
+注释也广泛用于代码注释中，以添加有助于重构的有用信息。
+例如：@TestProcedure, @test, @Incomplete, @Refactor, @Cleanup, @Simplify, @Temporary, @pure ...  
+使用示例：当你想进一步改进代码时，在代码编辑器中查找所有 @Cleanup 的出现位置。
+你可以发明自己的注释类型，它们没有限制。

@@ -3,82 +3,79 @@ title: 04A More info about the compiler
 section: 上手环境
 ---
 
-# Chapter 4 – More info about the compiler
-## 4.1 General info
+# 第四章 – 关于编译器的更多信息
+## 4.1 一般信息
 
-In its first version, Jai compiled to C, and this C code was compiled with gcc or the LLVM clang C compiler.    
-Now the compiler (written in C++) generates first an IR (intermediate representation) _byte-code_. This is then turned into LLVM IR code and then machine-code through the LLVM tool-chain, or directly into machine-code by the x64 backend.     
+在第一个版本中，Jai 编译为 C 语言，然后使用 gcc 或 LLVM clang C 编译器进行编译。  
+现在编译器（用 C++ 编写）首先生成一种 IR（中间表示）_字节码_。然后通过 LLVM 工具链将其转换为 LLVM IR 代码，再转换为机器码，或者由 x64 后端直接生成机器码。  
 
-The compiler size grew through its evolution:  
-  - at the initial stages: 10,000 LOC (lines of code)  
-	- this expanded to around 50,000 LOC after adding the LLVM backend, macros, operator overloading, multiple return values, unions, etc.   
-	- it jumped to around 75,000 LOC of code after adding inline assembly support   
-	- it is now some 87,000 LOC. (? update ?)   
-The compiler source is proprietary at this time (Jan 2026), and will not be self-hosting (meaning: not written in Jai) in the near future. The compiler is _very fast_: all typical debug-builds even up to 250,000 LOC are processed fully in under 1 s.
+编译器的规模随着其发展而增长：  
+  - 初期阶段：10,000 行代码（LOC）  
+	- 添加 LLVM 后端、宏、运算符重载、多返回值、联合体等后，增长到约 50,000 行代码  
+	- 添加内联汇编支持后，增长到约 75,000 行代码  
+	- 现在约为 87,000 行代码。（？更新？）  
+目前编译器源代码是专有的（2026 年 1 月），在不久的将来不会实现自托管（即：不是用 Jai 编写的）。编译器速度非常快：即使是 250,000 行代码的典型调试构建，也能在不到 1 秒内完成处理。
 
-> To reduce build-time further:
-> * remove the .pdb file before compiling
-> * compile for the x64 backend
+> 为了进一步减少构建时间：
+> * 在编译前删除 .pdb 文件
+> * 为 x64 后端编译
 
-The compiler does not process code in a single-pass, in a lexically ordered way like C++ does. Instead the compiler does multiple passes to find all definitions if it needs to. This means _forward declarations are not needed_, and the _ordering of definitions and declarations is irrelevant_.
+编译器不像 C++ 那样以单次扫描、按词法顺序处理代码。相反，编译器会进行多次扫描以查找所有定义（如果需要的话）。这意味着_前向声明不是必需的_，并且_定义和声明的顺序无关紧要_。
 
-The compiler uses a hand-written _recursive descent top-down parser_. It runs _multi-threaded_ as a kind of job system.  
+编译器使用手动编写的_递归下降自顶向下解析器_。它作为作业系统以_多线程_方式运行。  
 
-Here is an overall schema of the compiler architecture:  
-![Compiler schema](/docs/jai/images/compiler_schema.png)
+以下是编译器架构的总体结构图：  
+![编译器结构图](/docs/jai/images/compiler_schema.png)
 
-As we see in the diagram, Jai source code is first converted to an _abstract syntax tree_ (AST), which is then converted to an internal _byte-code_.
+如图所示，Jai 源代码首先被转换为_抽象语法树_（AST），然后再转换为内部的_字节码_。
 
-The developer can modify the generated AST at compile-time (see Meta-programming and macros § 26), and can access the compiler through a _compiler message loop_ (see § 30.5).
+开发者可以在编译时修改生成的 AST（参见元编程和宏 § 26），并通过_编译器消息循环_访问编译器（参见 § 30.5）。
 
+## 4.2 内部字节码解释器
+Jai 可以在编译期间运行其字节码，例如使用 `#run` 命令。这是可能的，因为编译器包含一个_字节码解释器_。  
 
-## 4.2 Internal byte-code interpreter
-Jai can run programs in its byte-code during compilation, so only at compile-time, for example using the `#run` command. This is possible because the compiler contains a _byte-code interpreter_.    
+当在编译期间运行一个过程（函数）或程序时，其字节码由该解释器执行。结果（例如：值的计算、通过元编程构建过程等，参见 § 26）被反馈到源代码中，然后编译器继续正常工作。  
 
-When a procedure (function) or program is run at compile-time, its byte-code is executed by this interpreter. The results (for example: calculation of values, construction of procedures through meta-programming, etc. see § 26) are funneled back into the source code, and then the compiler continues as normal.  
+在运行时，Jai 可执行文件（二进制文件）直接运行机器码。
 
-At runtime, a Jai executable (binary) is running machine code directly. 
+## 4.3 前端
+上述结构图中的 AST 和字节码框组成前端，主要由 Jon Blow 编写。  
+在编译过程中，该阶段所花费的时间例如报告为：  
+_前端时间：0.078980 秒_
+## 4.4 后端
+后端是将内部字节码转换为可执行机器码的部分。
 
-## 4.3 Front-end
-The AST and byte-code boxes in the schema above form the front-end, which is primarily written by Jon Blow.  
-During compilation, the time this phase takes is for example reported as:  
-_Front-end time: 0.078980 seconds_
+存在两种编译器后端：_x64_ 后端和 _LLVM_ 后端。
 
-## 4.4 Back-ends
-The back-end is the part that converts the internal byte-code to produce the executable machine code.  
+**x64 后端**是由 J. Blow 及其编译器团队从头开始开发的。它将内部字节码转换为 x64 机器码。它生成代码速度快，但没有进行任何代码优化。
+它主要用于开发阶段，但由于 x64 和 llvm 总编译时间的差异可以忽略不计，目前并不需要使用它。
 
-Two compiler backends exist: an _x64_ and an _LLVM_ backend.
+在编译过程中，所花费的时间例如报告为：  
+_x64 时间: 0.534119 秒。_
 
-The **x64 backend** was developed from scratch by J. Blow and his compiler team. It converts the internal byte-code to x64 machine code. It does fast, but naive code generation, without any code optimization.  
-It is intended to be used during the development phase, but because the difference in total compile-time between x64 and llvm is negligible, this isn’t necessary at this moment.  
+**LLVM 后端**是默认的。可以通过 `jai -llvm filename.jai` 显式指定，但作为默认选项，可以省略 `-llvm`。
+在这个 LLVM 编译链中，Jai 内部字节码进一步转换为 LLVM IR 代码。
 
-During compilation , the time this takes is for example reported as:      	
-_x64 time: 0.534119 seconds._
+LLVM 是一个外部编译器 [工具链](https://en.wikipedia.org/wiki/LLVM)，它能够进行更复杂的代码优化，但代价是编译速度更慢。你可以免费获得所有 LLVM 优化，以及 LLVM 支持的所有架构和平台。它更慢，但使用 LLVM 编译发布版本仅在最终发布或特定平台和目标时需要。
+它主要用于生产环境，当部署应用程序时使用。
 
-The **LLVM backend** is the default. It can be explicitlyspecified with: `jai -llvm filename.jai`, but being the default, `-llvm` can be left out.  
-In this LLVM compiler chain, the Jai internal byte-code is further converted to LLVM IR-code.  
+在编译过程中，所花费的时间例如报告为：  
+_llvm 时间: 0.062771 秒。_
 
-LLVM is an external compiler [tool-chain](https://en.wikipedia.org/wiki/LLVM) that does much more elaborate code optimization, but at the expense of slower compilation speed. You get all the LLVM optimizations for free, and the whole range of architectures and platforms that LLVM targets. It's slower, but compiling a release build using LLVM is only needed for a definitive release or for specific platforms and targets.
-It is intended to be used in production, when deploying an app.   
-
-During compilation , the time this takes is for example reported as:  
-_llvm time: 0.062771 seconds._
-
-The sum of front-end time and back-end time is then reported as:    
-_Compiler  time: 0.587162 seconds._    
-	Front-end time + x64 time = Compiler time (for x64 backend)  
-	Front-end time + llvm time = Compiler time (for llvm backend)
-
-## 4.5 Linking
-The backend compiler produces several compiler artifacts in the hidden _.build_ folder (in Windows: .obj, .exp and .lib files). It is the task of the linker (_link.exe_ from MSVC on Windows, _lld-linux_ on Linux, _lld-macos_ on MacOs ) to combine these object files and (sometimes) OS specific libraries statically into one output executable (.exe on Windows).  
-The time this takes is for example reported as:   
+前端时间与后端时间的总和则报告为：    
+_编译时间: 0.587162 秒。_    
+_前端时间 + x64 时间 = 编译时间（对于 x64 后端）_  
+_前端时间 + llvm 时间 = 编译时间（对于 llvm 后端）_
+## 4.5 链接
+后端编译器在隐藏的 _.build_ 文件夹中生成多个编译产物（在 Windows 上为 .obj、.exp 和 .lib 文件）。链接器（在 Windows 上为 _link.exe_ 从 MSVC，在 Linux 上为 _lld-linux_，在 macOS 上为 _lld-macos_）的任务是将这些目标文件和（有时）操作系统特定的静态库合并为一个输出可执行文件（在 Windows 上为 .exe）。  
+链接所花费的时间例如报告为：  
 _Link      time: 0.328986 seconds._
 
-The link phase with the llvm backend on Windows can take about 3-30 x longer than the compilation phase.  
-Finally, the sum of compilation and link time is reported as _Total time:    0.425573 seconds._  
-	Compiler time + Link time = Total time 
+在 Windows 上使用 llvm 后端的链接阶段可能比编译阶段慢 3-30 倍。  
+最后，编译和链接时间的总和报告为 _Total time:    0.425573 seconds._  
+	编译时间 + 链接时间 = 总时间 
 
-Here is a complete example output again:
+这里再次给出一个完整的输出示例：
 
 ```jai
 Stats for Workspace 2 ("Target Program"):
@@ -90,8 +87,8 @@ Compiler  time: 0.096587 seconds.
 Link      time: 0.328986 seconds.
 Total     time: 0.425573 seconds.
 ```
-- Experiment: 
-   Compile the program _4.1_hello_sailor.jai_ (which we will discuss shortly) with both the llvm and x64 backends and compare the different times:
+- 实验： 
+   使用 llvm 和 x64 后端编译程序 _4.1_hello_sailor.jai_（我们稍后将讨论该程序），并比较不同的时间：
 
 **llvm**:
 Lexer lines processed: 9915 (15691 including blank lines, comments.)
@@ -111,32 +108,31 @@ Compiler  time: 0.067830 seconds.
 Link      time: 0.255121 seconds.
 Total     time: 0.322952 seconds.
 
-## 4.6 Architectures  
-One of the big advantages of LLVM is that it is _platform independent_: it can produce executable binary code for a wide variety of platforms, amongst them game consoles.  
-Specifically at this time, Jai supports:  
-    • 	x86 architecture only (and limited Nintendo Switch support).  
-    • 	OS / Platforms: Windows, (Ubuntu) Linux, MacOs support, at least one gaming console
+## 4.6 架构  
+LLVM 的一大优势是它具有 _平台无关性_：它可以为多种平台生成可执行的二进制代码，其中包括游戏主机。  
+目前，Jai 支持：  
+    •  仅支持 x86 架构（以及有限的 Nintendo Switch 支持）。  
+    •  操作系统 / 平台：Windows、Linux（Ubuntu）、macOS 支持，至少一个游戏主机
+## 4.7 调试与发布构建  
+在开发过程中，你将使用正常的 _调试构建_，这是默认选项，因为当你遇到问题时希望获得尽可能多的信息。例如，会生成包含调试信息的 .pdb 文件，显示堆栈跟踪信息，并且必须禁用可能隐藏错误行为的优化。  
 
-## 4.7 Debug and release build
-While developing, you’ll work with normal _debug builds_ which is the default, because you want to have as much info as possible when something goes wrong. For example a .pdb file with debugging info is produced, stack trace info will be shown, and optimizations which can hide erroneous behavior must be disabled.
+在经过充分的测试后，当你决定应用程序已准备好发布时，你将希望部署一个 _发布版本_，该版本针对速度进行了优化。此时你不需要任何调试或堆栈跟踪信息，并且需要启用所有优化。在这一阶段，你将希望使用 llvm 后端和 -release 选项，如：`jai -release program.jai`  
 
-When, after a thorough test process, you decide that your application is production-ready, you will want to deploy a _release version_, optimized for speed. Here you don’t want any debugging or stack-trace info, and you require all optimizations turned on. At this stage you’ll want to use the llvm backend and the -release option, as in:	`jai -release program.jai`
+另一种更可取的方式（因为你可以更精细地调整该过程）是在 Jai 构建系统本身中定义这些设置（参见 § 30.4）。  
 
-Alternatively and advisably (because you can fine-tune the process much more), you can define this in the Jai build-system itself (see § 30.4).
-
-Experiment:
-Compare the size of the generated executable, both for llvm and x64 builds, in debug- and release mode:
-**Size executable :**
+实验：  
+比较使用 llvm 和 x64 构建生成的可执行文件大小，在调试和发布模式下：  
+**可执行文件大小：**  
 ```
-debug-builds:              command:
-x64:  367 Mb test(async)   jai -x64 .\4.1_hello_sailor.jai
-llvm: 268 Mb               jai .\4.1_hello_sailor.jai
-release-builds:
-x64: 314 Mb                jai -release -x64 .\4.1_hello_sailor.jai
-llvm: 122 Mb               jai -release .\4.1_hello_sailor.jai
-```
+调试构建：              命令：
+x64:  367 MB test(async)   jai -x64 .\4.1_hello_sailor.jai
+llvm: 268 MB               jai .\4.1_hello_sailor.jai
+发布构建：
+x64: 314 MB                jai -release -x64 .\4.1_hello_sailor.jai
+llvm: 122 MB               jai -release .\4.1_hello_sailor.jai
+```  
 
-[4B - Options for giving code at the command-line](/jai/01-getting-started/04B_Options_for_giving_code_at_the_command-line)    
-[4C -The Preload module](/jai/01-getting-started/04C_The_Preload_module)    
-[4D - Memory management](/jai/04-memory/04D_Memory_management)    
-[4E - What happens when Jai starts up?](/jai/01-getting-started/04E_What_happens_when_Jai_starts_up)    
+[4B - 命令行中提供代码的选项](/jai/01-getting-started/04B_Options_for_giving_code_at_the_command-line)    
+[4C - 预加载模块](/jai/01-getting-started/04C_The_Preload_module)    
+[4D - 内存管理](/jai/04-memory/04D_Memory_management)    
+[4E - Jai 启动时发生了什么？](/jai/01-getting-started/04E_What_happens_when_Jai_starts_up)

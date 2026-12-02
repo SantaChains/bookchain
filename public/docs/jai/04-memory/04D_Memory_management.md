@@ -3,14 +3,14 @@ title: 04D Memory management
 section: 内存管理
 ---
 
-# 4D - Memory management
-In Jai, developers have complete control over where and when memory is allocated. Jai does an excellent job of _packing_ values in memory so they are close together, which increases runtime performance.   
-Optimal memory use places data **contiguous in memory**, that means memory is assigned in consecutive blocks (having consecutive addresses) that are adjacent to each other.
+# 4D - 内存管理
+在 Jai 中，开发者可以完全控制内存的分配位置和时机。Jai 在内存中对值进行优秀的打包，使它们彼此靠近，从而提高运行时性能。  
+最优的内存使用将数据**连续存储在内存中**，这意味着内存被分配为连续的块（具有连续的地址），并且彼此相邻。  
   
-The compiler knows how much memory each type uses. It also knows the type of each variable. A variable's memory is allocated at type declaration, for example: variable `counter` of type int will allocate 8 bytes. It will occupy one word on a 64 bit machine. 
-
-Variables of a basic type are stored by default in _stack_ memory for performance reasons. This memory is freed automatically when the variable is no longer needed (when it goes out of scope), see § 7.  
-However most of your program's memory will be allocated in the _heap_. Jai has no automatic memory management, so the developer is responsible for releasing (freeing) that memory.
-We'll later (see § 11 and 21) detail the mechanisms Jai offers to do that.
-
-For a good discussion about these two types of memory, see [Stack vs Heap](https://hackr.io/blog/stack-vs-heap).  
+编译器知道每种类型占用多少内存。它也了解每个变量的类型。变量的内存是在类型声明时分配的，例如：类型为 int 的变量 `counter` 会分配 8 字节。它在 64 位机器上占据一个字。  
+  
+基本类型的变量默认存储在 _栈_ 内存中，这是出于性能考虑。当变量不再需要时（当它超出作用域时），该内存会自动释放，详见 § 7。  
+然而，你程序中的大部分内存将分配在 _堆_ 中。Jai 没有自动内存管理，因此开发者需要负责释放（释放）该内存。  
+我们将在后面（详见 § 11 和 21）详细说明 Jai 提供的实现该功能的机制。  
+  
+关于这两种类型内存的详细讨论，参见 [Stack vs Heap](https://hackr.io/blog/stack-vs-heap)。

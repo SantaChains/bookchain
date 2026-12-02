@@ -3,19 +3,19 @@ title: 04B Options for giving code at the command-line
 section: 上手环境
 ---
 
-# 4B - Options for giving code at the command-line
-Remark: For the purposes of this section, delete or comment out the line `n := 42;` in the source code of 4.1_hello_sailor.jai. We are supplying the value of n on the command-line here. 
+# 4B - 命令行中提供代码的选项
+备注：为了本节的目的，请在 4.1_hello_sailor.jai 源代码中删除或注释掉 `n := 42;` 这一行。我们在这里通过命令行提供 n 的值。
 
-With `-run arg`, you can start a #run directive that parses and runs 'arg' as code.  
-      Example:  `jai -run write_string(\"Hello!\n\") 4.1_hello_sailor.jai`   
-The string Hello! is then shown at the start of the compiler output, after which the given program is compiled.
-Remark: In Windows, this only works at a cmd prompt window, not in a Terminal.
+使用 `-run arg`，你可以启动一个 #run 指令，该指令解析并运行 'arg' 作为代码。  
+      示例：`jai -run write_string(\"Hello!\n\") 4.1_hello_sailor.jai`   
+然后字符串 Hello! 会在编译输出的开始显示，之后编译给定的程序。
+备注：在 Windows 中，这仅在 cmd 窗口中有效，而不是在终端中。
 
-With `-add arg`, you can add the string 'arg' to the target program as code.  
-       Example: `jai -add "n := 42" 4.1_hello_sailor.jai`  
-Now the variable n is know in the program, and we can print it out with for example:  `print("%", n);`
+使用 `-add arg`，你可以将字符串 'arg' 添加到目标程序中作为代码。  
+       示例：`jai -add "n := 42" 4.1_hello_sailor.jai`  
+现在程序中知道变量 n，我们可以用例如：`print("%", n);` 来打印它。
 
-See *4.1_hello_sailor.jai*
+查看 *4.1_hello_sailor.jai*
 ```jai
 #import "Basic";
 
@@ -25,15 +25,15 @@ main :: () {
 }
 ```
 
-Which produces as output when run:
+运行时输出如下：
 ```
 Hello, Sailor from Jai!
 n is 42
 ```
 
-The `-verbose` option gives some extra information about what the meta-program is doing, for example:  
+`-verbose` 选项会提供一些关于元程序正在做什么的额外信息，例如：  
 	`jai -run write_string(\"Hello!\n\") -add "n := 42" -verbose 4.1_hello_sailor.jai`  
-shows the following at the start of the compiler output:
+在编译输出的开始显示以下内容：
             
 ```jai
 4.1_hello_sailor.jai

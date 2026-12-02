@@ -3,30 +3,29 @@ title: 08B The scope directives
 section: 语言基础
 ---
 
-# 8B – The #scope directives
+# 8B – #scope 指令
 
-§ 7 talked about the scope of definitions, and in § 8 we saw how files and modules are loaded and imported: Jai cleans up the mess of header-files and namespaces in C/C++  
+§ 7 讨论了定义的作用域，在 § 8 中我们看到了文件和模块是如何被加载和导入的：Jai 清理了 C/C++ 中头文件和命名空间的混乱  
 
-## 8B.1 The #scope_file and #scope_export directives
-Declarations of a source file are _exported_ into application (global) scope. If you want some definitions to only be visible in the file itself (in _file scope_), place these behind the **#scope_file;** directive, like this inside a `file1.jai`:  
+## 8B.1 #scope_file 和 #scope_export 指令
+源文件的声明会被 _导出_ 到应用程序（全局）作用域。如果你想让某些定义仅在文件本身（在 _文件作用域_）中可见，请将这些声明放在 **#scope_file;** 指令之后，例如在 `file1.jai` 中：  
 
 ```
 #scope_file;
 tango :: "File Scope (in file1)";
 ```
 
-So it is advisable to place these declarations after all exported definitions. If you do want to change from file scope again to application (exported) scope, you can do this by writing:  
+因此，建议将这些声明放在所有导出定义之后。如果你想再次从文件作用域切换到应用程序（导出）作用域，可以通过编写：  
 ```
 #scope_export;
 ```
-followed by the declarations that should be in application scope.
+接着是应处于应用程序作用域中的声明来实现。  
 
-## 8B.2 Scope in a module
-Each module has its own scope that is completely sealed off: it cannot see the application scope of your project, and it cannot see other modules.
-If you want to have some definitions only visible within the module, use the `#scope_module;` directive before these definitions.
-
-## 8B.3 An example of using the #scope directives
-See *8.2_file_and_global_scopes.jai* (this is the code of the how_to 151_file_and_global_scopes example by J. Blow):  
+## 8B.2 模块中的作用域
+每个模块都有自己的作用域，完全隔离：它看不到你项目中的应用程序作用域，也看不到其他模块。
+如果你想让某些定义仅在模块内部可见，请在这些定义之前使用 `#scope_module;` 指令。
+## 8B.3 使用 #scope 指令的一个示例
+参见 *8.2_file_and_global_scopes.jai*（这是 J. Blow 的 how_to 151_file_and_global_scopes 示例的代码）：  
 
 ```jai
 #import "Basic";
@@ -85,7 +84,7 @@ file_and_application_scope_in_file_beta :: () {
 tango   :: "File Scope        (in file beta)";
 ```
 
-Compiling `8.2_file_and_global_scopes.jai` and running the executable gives as output:  
+编译 `8.2_file_and_global_scopes.jai` 并运行可执行文件，输出结果为：  
 
 ```
 From the main file:
@@ -104,9 +103,7 @@ Tango:   File Scope        (in file beta)
 Foxtrot: Application Scope (from file alpha).
 ```
 
-Summarized:  
-> #scope_file: all code that follows is private to the file; code is NOT exposed via import/load 
-> #scope_export: restores public scope; code is exposed via import/load  
-> #scope_module: all code that follows is private to the module  
-
-
+总结：  
+> #scope_file：之后的所有代码对文件私有；代码不会通过 import/load 暴露  
+> #scope_export：恢复公共作用域；代码可通过 import/load 暴露  
+> #scope_module：之后的所有代码对模块私有

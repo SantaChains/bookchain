@@ -3,59 +3,58 @@ title: 30A Integrated build system
 section: 系统编程
 ---
 
-# 30 Integrated build system
+# 30 集成构建系统
 
-**A built-in build system**
+**内置的构建系统**
 
-## Intro: What is a meta-program?
-C/C++ compilers do not have a way to specify how to build a program, and are reliant on outside systems foreign to the language to build projects, such as Makefiles, Ninja, and CMake. All these build systems are clunky, need to use a different system for different operating systems, and building a large program can be incredibly messy. 
-In Jai, all you would ever need to compile your code is the Jai language and compiler itself, there are no external dependencies.
+## 引言：什么是元程序？
+C/C++ 编译器没有指定如何构建程序的方法，依赖于语言之外的系统来构建项目，如 Makefile、Ninja 和 CMake。所有这些构建系统都很笨拙，需要为不同的操作系统使用不同的系统，构建大型程序可能会非常混乱。
+在 Jai 中，你只需要 Jai 语言和编译器本身就可以编译你的代码，没有任何外部依赖。
 
-> Jai provides an integrated build process. Essentially, your source code is the project file, and the compile options are specified in your code. You communicate with the compiler using the same language you’re writing the program in.
+> Jai 提供了一个集成的构建流程。本质上，你的源代码就是项目文件，编译选项在代码中指定。你使用编写程序的同一种语言与编译器进行交流。
 
-We learned about compiling a program with the `jai` command in § 3, while all command-line options were reviewed in § 2B.  
+我们在 §3 中学习了使用 `jai` 命令编译程序，而所有命令行选项在 §2B 中进行了回顾。
 
-This chapter talks about building (compiling/linking while setting options) a Jai project through running another Jai program: the **meta-program**, which is usually called `build.jai` (or sometimes `first.jai`).  
-Most of the procedures we will need are defined in module _Compiler_, so we'll import this module in the programs in this chapter. Most of these programs can also be run at compile-time with #run.  
-By convention a procedure called `build()` is run with `#run build()`, but you can also just run a code block with `#run {...}` (see *30.11_using_notes.jai*).  
+本章讨论的是通过运行另一个 Jai 程序来构建（在设置选项的同时编译和链接）Jai 项目：**元程序**，通常称为 `build.jai`（有时也称为 `first.jai`）。
+我们大部分需要的程序都在模块 _Compiler_ 中定义，因此我们在本章的程序中会导入这个模块。这些程序中的大多数也可以使用 #run 在编译时运行。
+按惯例，使用 `#run build()` 运行一个名为 `build()` 的程序，但你也可以直接运行代码块 `#run {...}`（参见 *30.11_using_notes.jai*）。
 
-Your meta-program gets a lot of very useful information about the target program, including:  
-* syntax trees representing every procedure
-* the types of all variables and all expressions
-* information about which declaration each identifier binds to
-You can do a whole lot of stuff with this information and perform analyses that would not be possible in most programming languages.
+你的元程序会获得关于目标程序的大量非常有用的信息，包括：
+* 表示每个过程的语法树
+* 所有变量和所有表达式的类型
+* 每个标识符绑定到哪个声明的信息
+你可以利用这些信息做很多事情，并执行在大多数编程语言中无法实现的分析。
 
-Behind the scenes when you compile a normal Jai program with: `jai main.jai`, the compiler internally runs another meta-program at startup to compile the first workspace. This **default meta-program** does things such as setting up the working directory for the compiler, setting the default name of the output executable based on command-line arguments, and changing between debug and release build based on command-line arguments. It only accepts arguments preceded by a `-`. The source for this meta-program is in *modules/Default_Metaprogram.jai*.  
+当你使用 `jai main.jai` 编译一个普通的 Jai 程序时，编译器在启动时内部运行另一个元程序来编译第一个工作区。这个 **默认元程序** 会执行诸如设置编译器的工作目录、根据命令行参数设置输出可执行文件的默认名称，以及根据命令行参数在调试和发布构建之间切换等操作。它只接受以 `-` 开头的参数。这个元程序的源代码位于 *modules/Default_Metaprogram.jai* 中。
 
-> Any procedure that has the **#compiler** directive is a proc that interfaces with the compiler as a library; it works with compiler internals.
+> 任何带有 **#compiler** 指令的程序都是与编译器作为库进行交互的程序；它与编译器内部进行操作。
+## 30.1 工作区
+你可能已经注意到，每次成功的编译输出（比如说 `jai main.jai`）都会包含这句话：  
+`Workspace 2 ("Target Program") 的统计信息：`  
+这里的“Target Program”指的是 `main.jai`。对于每个由编译器构建的程序，都会使用不同的 **工作区**。  
+一个工作区代表一个完全独立的环境，在其中我们可以编译程序。当编译器启动时，它会为命令行中你指定的第一个文件创建一个工作区。
 
-## 30.1 Workspaces
-You've probably noticed that every successful compile output (let's say `jai main.jai`) contains the sentence:  
-`Stats for Workspace 2 ("Target Program"):`
-The 'Target Program' mentioned here is `main.jai`. For each program that is built by the compiler, a different **workspace** is used.  
-A workspace represents a completely separate environment, inside which we can compile programs. When the compiler starts up, it makes a workspace for the first files that you tell it to compile on the command-line. 
-
-See *30.1_workspaces.jai*:
+查看 *30.1_workspaces.jai*:
 ```jai
 #import "Basic";
 #import "Compiler";
 
 build :: () {
   w2 := get_current_workspace();        // (1)
-  print("The current workspace is %\n", w2); // => The current workspace is 2
+  print("当前工作区是 %\n", w2); // => 当前工作区是 2
  
   w3 := compiler_create_workspace();    // (2)
   if !w3 {                              // (2B)
-    print("Workspace creation failed.\n");
+    print("工作区创建失败。\n");
     return;
   }
   assert(w3 != 0);                      // (2C)
-  print("The workspace w3 is %\n", w3); // => The workspace w3 is 3
+  print("工作区 w3 是 %\n", w3); // => 工作区 w3 是 3
 
   ws4 := compiler_create_workspace("Workspace 4");
-  // do build for workspace 4...
+  // 为工作区 4 进行构建...
   ws5 := compiler_create_workspace("Workspace 5");
-  // do build for workspace 5...
+  // 为工作区 5 进行构建...
 }
 
 main :: () { }
@@ -63,16 +62,15 @@ main :: () { }
 #run build();
 ```
 
-A Workspace is defined in module _Preload_ as just a constant: `Workspace :: s64;`  
-To know the current workspace the compiler is working at, use the procedure `get_current_workspace :: ()` (see line (1)). This returns 0 at run-time.   
-You can ask the compiler to create one or several different new workspaces with the procedure `compiler_create_workspace();` which returns a variable of type Workspace (see line (2)). It can only be run at compile-time. Have a look at the ways to check (2B-C) whether your workspace is ready. 
-Different workspaces run completely separate from each other, one workspace does not affect another workspace.
+一个工作区在模块 _Preload_ 中被定义为一个常量：`Workspace :: s64;`  
+要了解编译器当前正在工作的哪个工作区，可以使用过程 `get_current_workspace :: ()`（见 (1) 行）。该过程在运行时返回 0。   
+你可以通过过程 `compiler_create_workspace();` 要求编译器创建一个或多个不同的新工作区，该过程返回一个类型为 Workspace 的变量（见 (2) 行）。它只能在编译期执行。查看 (2B-C) 行中检查工作区是否准备就绪的方法。  
+不同的工作区彼此完全独立，一个工作区不会影响另一个工作区。
 
-_Why is the workspace for the target program at the command-line called 'Workspace 2'?_  
-When launching the compiler, the Default_Metaprogram that builds your program is started in workspace #1.  
-
-## 30.2 The source file location directives
-See *30.2_location.jai*:
+_为什么命令行中目标程序的工作区被称为 'Workspace 2'？_  
+当启动编译器时，默认的构建你的程序的 Metaprogram 在工作区 #1 中启动。
+## 30.2 源文件位置指令
+查看 *30.2_location.jai*:
 ```jai
 #import "Basic";
 
@@ -92,30 +90,30 @@ main :: () {
     add(2, 4);
 }
 ```
-A few directives exist that can be handy when providing file location information, at run-time as well as during compiling:  
-  **#file**         contains the complete path, filename included of the current file  
-  **#line**         gives the number of the line of code where this directive is used  
-  **#filepath**     contains the path to the current file, without the filename; it can be a remote filepath.  
-  **#location**     given a piece of Code, it can extract the full path to that code, as well as its line number.  
-  **#caller_location**  it gives the line number from where a procedure is called.  
+在运行时以及编译期间提供文件位置信息时，有一些指令可能会很有用：  
+  **#file**         包含当前文件的完整路径，包括文件名  
+  **#line**         给出该指令使用的代码行号  
+  **#filepath**     包含当前文件的路径，不包括文件名；它可以是远程文件路径。  
+  **#location**     给定一段代码，可以提取该代码的完整路径以及其行号。  
+  **#caller_location**  它给出调用过程的行号。  
 
-When using or setting file-paths in Jai, always use the forward slash / as path-separator, even on Windows!
+在 Jai 中使用或设置文件路径时，始终使用正斜杠 / 作为路径分隔符，即使是在 Windows 上！
 
-**Exercise**
-In § 17.1.2 Exercise (5) we made a naive implementation of the assert statement.   
-But now we can show in our code where an assertion fails with `#location`.  
-Moreover with the metaprogramming tools of § 26 (`compiler_get_nodes` used in `code_to_string`, see § 26.15),  we can make the difference between displaying a proc call and its value in displaying an assert, like this:  
+**练习**
+在 § 17.1.2 练习 (5) 中，我们实现了一个简单的 assert 语句。  
+但现在我们可以使用 `#location` 在代码中显示断言失败的位置。  
+此外，使用 § 26 中的元编程工具（如 `compiler_get_nodes` 用于 `code_to_string`，见 § 26.15），我们可以在显示断言时区分显示过程调用与其值，如下所示：  
 ```jai
 assert_eq(42, factorial(3));
   left: 42  expr: 42
   right: 6  expr: factorial(3)
   loc: {"d:/Jai/testing/assert_eq.jai", 30, 15}
 ```
-(see *assert_eq.jai*)
+(见 *assert_eq.jai*)
 
-## 30.3 A minimal build file
-### 30.3.1 Compiling with add_build_file
-See *30.3_build.jai*:
+## 30.3 最小构建文件
+### 30.3.1 使用 add_build_file 编译
+查看 *30.3_build.jai*:
 ```jai
 #import "Basic";
 #import "Compiler";
@@ -141,33 +139,32 @@ build :: () {
     #run build();
 ```
 
-The building process started with `jai build.jai` is done at compile-time when `#run build();` is executed.  
+以 `jai build.jai` 开始的构建过程在执行 `#run build();` 时在编译期完成。  
 
-The first step in the building process is always to create a new workspace w (see line (1)), which will be Workspace 3. So the following workspaces are created:
-* Workspace 1: reserved for inner compiler workings;
-* Workspace 2: reserved for the target program, here `build.jai`;
-* Workspace 3: reserved for the building script (we could call it a script, although it's completely written in Jai);
+构建过程的第一步始终是创建一个新的工作区 w（见行 (1)），它将是工作区 3。因此后续的工作区被创建：
+* 工作区 1：保留用于内部编译器操作；
+* 工作区 2：保留用于目标程序，此处为 `build.jai`；
+* 工作区 3：保留用于构建脚本（我们也可以称之为脚本，尽管它完全用 Jai 编写）；
 
-Then we want to configure the build options. We first get the current build options from the workspace with the procedure `get_build_options(w)`, which returns an instance of the struct `Build_Options`. This struct is defined in module _Compiler_, and contains some 45 options you can tweak about how the compilation works!  
+然后我们想要配置构建选项。我们首先通过过程 `get_build_options(w)` 从工作区获取当前的构建选项，该过程返回一个 `Build_Options` 结构体实例。该结构体定义在 _Compiler_ 模块中，包含一些 45 个可以调整的选项，用于控制编译方式！  
 
-In this first example, we only set the field `output_executable_name` (line (3)).  
-After all necessary build options have been configured, we write them back to the workspace with the proc `set_build_options` (see line (4)).  
+在这个第一个示例中，我们只设置了字段 `output_executable_name`（行 (3)）。  
+在配置完所有必要的构建选项后，我们通过过程 `set_build_options` 将其写回工作区（见行 (4)）。  
 
-Then we add a file which has to be compiled with the proc `add_build_file` (see line (5)). This takes a string with the complete source file path and the workspace. You can pass the complete path in any form you like, here the file was constructed with tprint for convenience, using the current path `#filepath` and name `main.jai`.  
+然后我们添加一个需要编译的文件，通过过程 `add_build_file`（见行 (5)）。它接受一个包含完整源文件路径的字符串和工作区。你可以以任何你喜欢的形式传递完整路径，此处使用 tprint 构造文件路径，使用当前路径 `#filepath` 和文件名 `main.jai`。  
 
-In this simple case, `add_build_file("main.jai", w);` works as well. If you have other files to compile, add them one by one with `add_build_file("file.jai", w);`. The compiler will automatically build any files included with the `#load` directive.
+在这种简单情况下，`add_build_file("main.jai", w);` 也能正常工作。如果你有其他文件需要编译，可以依次使用 `add_build_file("file.jai", w);` 添加。编译器会自动构建任何通过 `#load` 指令包含的文件。
 
-Without line (6), compilation of the build program `30.3_build.jai` produces the specified `program.exe`, but also an executable for the build program itself (in our case named `30.exe`). Normally, you're not interested in an executable for the build process itself. To disable its generation, use line (6):
+如果没有行 (6)，构建程序 `30.3_build.jai` 的编译会生成指定的 `program.exe`，同时也会生成构建程序本身的可执行文件（在我们的情况下名为 `30.exe`）。通常你并不关心构建过程本身的可执行文件。要禁用其生成，使用行 (6)：
 `set_build_options_dc(.{do_output=false});`
-_dc means During Compile, and we specify that we don't want any output.
+_dc 表示在编译期间，我们指定不需要任何输出。
 
-If you don't want to see the generated strings either in .build, you can add: `set_build_options_dc(.{write_added_strings=false});`
-This means no executable for the build program itself is generated and no statistics for its compilation are shown (Workspace 2).
+如果你也不希望在 .build 中看到生成的字符串，可以添加：`set_build_options_dc(.{write_added_strings=false});`
+这意味着不会生成构建程序本身的可执行文件，也不会显示其编译的统计信息（工作区 2）。
+### 30.3.2 使用 add_build_string 编译
+在之前的示例中，我们使用了 `add_build_file()` 函数将源文件添加到编译过程中。另一种方法是将代码作为多行字符串使用 `add_build_string()`，如下所示的最小示例：
 
-### 30.3.2 Compiling with add_build_string
-In the previous example, we used the `add_build_file()` proc to add source files to compile to the process. Another way of doing this is to the code as a multiline string with `add_build_string()`, as in the following minimal example:
-
-See *30.3B_build_add_build_string.jai*:
+查看 *30.3B_build_add_build_string.jai*：
 ```jai
 #import "Basic";
 #import "Compiler";
@@ -195,23 +192,22 @@ main :: () {
 #run build();
 ```
 
-In this case, we deliver the whole program as one big string in the line following (1), and add it to be compiled in line (2). Nothing prevents you from dividing the program text in several (meaningful) part strings, calling add_build_string for every string.  
-Now build it wit the command `jai 30.3B_build_add_build_string.jai`, and run the resulting binary `build_string.exe`, which outputs:  
+在这种情况下，我们在行 (1) 后将整个程序作为一大字符串传递，并在行 (2) 中将其添加到编译过程中。没有任何限制阻止你将程序文本分成几个（有意义的）部分字符串，并为每个字符串调用 `add_build_string`。  
+现在使用命令 `jai 30.3B_build_add_build_string.jai` 来构建它，并运行生成的二进制文件 `build_string.exe`，它会输出：  
 `This program was built with meta-program 30.3B_build_add_build_string.jai`
 
-Why is this useful? Because working in this way, the code string could be generated by meta-programming at compile-time, instead of being hardcoded in a source file!
+为什么这有用？因为以这种方式工作，代码字符串可以通过元编程在编译期生成，而不是硬编码在源文件中！
 
-> The meta-program `build.jai` has an empty main entry: main :: () {} so as not to get the 'No entry point' compiler error.
+> 元程序 `build.jai` 具有一个空的 main 入口：main :: () {}，以避免出现 'No entry point' 编译器错误。
 
-When you run the executable `program.exe`, you get the output from `main.jai`:
-`This program was built with a meta-program build.jai`.
+当你运行可执行文件 `program.exe` 时，会从 `main.jai` 得到输出：  
+`This program was built with a meta-program build.jai`
 
-A build file can instantiate multiple workspaces, to build various different kinds of binaries (executables, static/dynamic libraries). Each build is completely separate from all the others.
+一个构建文件可以实例化多个工作区，以构建各种不同类型的二进制文件（可执行文件、静态/动态库）。每个构建过程与其他构建过程完全独立。
 
-> The use of a build() function is not mandatory: your build file could just be a #run { ... }, as illustrated in 30.7_generate_llvm_bitcode.
-
-### 30.3.3 The #placeholder directive
-See *30.12_placeholder.jai*:
+> 使用 `build()` 函数不是必须的：你的构建文件可以只是一个 `#run { ... }`，如 30.7_generate_llvm_bitcode 中所示。
+### 30.3.3 #placeholder 指令
+参见 *30.12_placeholder.jai*:
 ```jai
 #import "Basic";
 
@@ -228,14 +224,13 @@ main :: () {
    // => TRUTH is true, is a constant? true
 }
 ```
-The **#placeholder** directive specifies to the compiler that a particular symbol will be defined/generated by the compile-time meta-program.  
-In the program code, the constant TRUTH is 'announced' in line (1), it only gets declared in the #run block with the proc `add_build_string` in line (2). The 2nd argument in line (2) is the workspace, -1 is a value indicating the current workspace. Note how `#import "Compiler";` also can be done in the #run block.  
-`add_build_string` adds a string as a piece of code to the program.  
+**#placeholder** 指令告诉编译器某个符号将会由编译期元程序定义/生成。  
+在程序代码中，常量 TRUTH 在行 (1) 中被“宣布”，它只在行 (2) 的 #run 块中通过 `add_build_string` 过程声明。行 (2) 中的第二个参数是工作区，-1 是表示当前工作区的值。注意 `#import "Compiler";` 也可以在 #run 块中完成。  
+`add_build_string` 将一个字符串作为代码片段添加到程序中。  
 
-The first argument is a string, the second argument is the workspace (see § 30.1) you want to add it to. You can do all sorts of complex string manipulation to create complex meta-programming code, then add it to your build in string format. 
-
-## 30.4 The build options
-See *30.4_build_options.jai*:
+第一个参数是一个字符串，第二个参数是你要添加到的工作区（参见 §30.1）。你可以进行各种复杂的字符串操作来创建复杂的元编程代码，然后以字符串格式将其添加到构建中。
+## 30.4 构建选项
+查看 *30.4_build_options.jai*:
 ```jai
 #import "Basic";
 #import "Compiler";
@@ -264,7 +259,7 @@ build :: () {
     target_options.stack_trace = false;
     target_options.backtrace_on_crash = .OFF;
 
-    target_options.array_bounds_check = .ON; // values: .OFF / .ON / .ALWAYS
+    target_options.array_bounds_check = .ON; // 取值: .OFF / .ON / .ALWAYS
     target_options.cast_bounds_check  = .FATAL; 
     target_options.null_pointer_check = .ON;
     target_options.relative_pointer_bounds_check = .ON
@@ -288,13 +283,13 @@ main :: () {}
 #run build();
 ```
 
-Specifying the build options for an application is far more easier than writing the program. In Jai all build scripting is done within the language itself, and in the same environment as the rest of the code. This avoids having to use an external build tool (like make or Visual Studio project files that bring their own complications), and makes the building process **cross-platform** and **consistent**.
+指定应用程序的构建选项比编写程序要容易得多。在 Jai 中，所有的构建脚本都是在语言本身中完成的，并且与其余代码处于相同的环境中。这避免了使用外部构建工具（如 make 或 Visual Studio 项目文件，它们会带来自身的复杂性），并使构建过程 **跨平台** 且 **一致**。
 
-The `set_build_file_path` proc let's you specify where you want the output executable to be written:
+`set_build_file_path` 函数让你指定输出可执行文件的路径：
 `set_build_file_path("./");`  
-This setting puts the output executable in the current folder; which is the default.
+此设置将输出可执行文件放在当前文件夹中；这是默认值。
 
-A few of the most important build options are shown in the program above and discussed below. You can simply print out the Building_Struct options for inspection as done in line (1) and following, producing this output (see program code for complete output) while running the command `jai 30.4_build_options.jai`:
+程序中展示了几个最重要的构建选项，并在下面进行了讨论。你可以像代码中第 (1) 行及之后那样简单地打印出 Building_Struct 选项以供检查，运行命令 `jai 30.4_build_options.jai` 时会产生如下输出（详见程序代码以获取完整输出）：
 
 ```
 Build_Options for Workspace 3 are: {
@@ -307,13 +302,13 @@ Build_Options for Workspace 3 are: {
         use_visual_studio_message_format = false;
 ...
 ```
-### 30.4.1 The optimization level
-This is set with the procedure `set_optimization`, for example:   
+### 30.4.1 优化等级
+通过调用 `set_optimization` 过程来设置，例如：  
 `set_optimization(*target_options, Optimization_Type.DEBUG, true);`     
-for debug, or:  
+用于调试，或：  
 `set_optimization(*target_options, Optimization_Type.OPTIMIZED);`   
-for release.
-The Optimization_Type enum values defined in module `Compiler` are:  
+用于发布版本。
+在模块 `Compiler` 中定义的 `Optimization_Type` 枚举值为：  
 ```jai
     DEBUG                :: 0;
     VERY_DEBUG           :: 1;
@@ -323,93 +318,92 @@ The Optimization_Type enum values defined in module `Compiler` are:
     OPTIMIZED_VERY_SMALL :: 5; 
 ```
 
-Optimized builds take much longer (10x) time than debug builds, but are around 2x as fast as an un-optimized build.
-This automatically turns OFF all runtime checks, and specifies a number of optimizations for LLVM code production.
+优化构建的编译时间比调试构建长得多（约 10 倍），但比未优化构建快约 2 倍。
+这会自动关闭所有运行时检查，并指定 LLVM 代码生成的若干优化选项。
 
-**Remark**
-Most (if not all) optimization settings included in `30.4_build_options.jai` are automatically turned on or off by using `set_optimization` with the appropriate `Optimization_Type` enum values. They are added here only so that we can discuss them. In a normal program `set_optimization` is sufficient, you would not have to add additional optimization settings.
+**备注**
+`30.4_build_options.jai` 中包含的大多数（如果不是全部）优化设置，通过使用 `set_optimization` 并传入适当的 `Optimization_Type` 枚举值，会自动开启或关闭。它们在这里仅用于讨论。在正常程序中，`set_optimization` 即可，无需添加额外的优化设置。
 
-To enable bytecode inlining, use: `target_options.enable_bytecode_inliner = true;`   
-To stop making a .pdb file, use:  `target_options.emit_debug_info=.NONE;`
+要启用字节码内联，使用：`target_options.enable_bytecode_inliner = true;`   
+要停止生成 .pdb 文件，使用：`target_options.emit_debug_info=.NONE;`
 
-### 30.4.2 The output type
-Possible values are: .NO_OUTPUT; .DYNAMIC_LIBRARY; .STATIC_LIBRARY; .OBJECT_FILE; with as default .EXECUTABLE;
-(For examples of usage, see how_to/400_workspaces.jai and Jai\examples\output_types)
+### 30.4.2 输出类型
+可能的值为：.NO_OUTPUT; .DYNAMIC_LIBRARY; .STATIC_LIBRARY; .OBJECT_FILE; 默认为 .EXECUTABLE;
+（使用示例请参见 how_to/400_workspaces.jai 和 Jai\examples\output_types）
 
-### 30.4.3 The output executable name
-This is only the filename of the executable, it includes no extension.
+### 30.4.3 输出可执行文件名
+这只是可执行文件的文件名，不包含扩展名。
 
-### 30.4.3B The output path
-This is the path where the executable (and the other compiler artifacts, such as the .pdb) will be written.
+### 30.4.3B 输出路径
+这是可执行文件（以及其他编译器生成的文件，如 .pdb）将被写入的路径。
 
-### 30.4.3C The import path
-If you need to import modules from another folder than the standard *jai\modules*, use options.import_path as shown here.
+### 30.4.3C 导入路径
+如果你需要从不同于标准 *jai\modules* 的文件夹导入模块，请使用 `options.import_path` 如此处所示。
 
-### 30.4.4 The backend options
-Current options are .LLVM and .X64; X64 is the fastest backend.
+### 30.4.4 后端选项
+当前选项为 .LLVM 和 .X64；X64 是最快的后端。
 
-### 30.4.5 Info about runtime errors and crashes
-The `stack_trace` option is by default true. For a release build, set `target_options.stack_trace = false;`  
-The `backtrace_on_crash` option is by default .ON
+### 30.4.5 运行时错误和崩溃信息
+`stack_trace` 选项默认为 true。对于发布版本，设置 `target_options.stack_trace = false;`  
+`backtrace_on_crash` 选项默认为 .ON
 
-### 30.4.6 Checks at runtime
-Array bounds operations, castings and null pointer checks can be turned ON or FATAL/NONFATAL (for cast checks) at runtime to increase robustness of your program, they are so by default. If you are very sure, you can turn them OFF to increase performance.
-
+### 30.4.6 运行时检查
+数组边界操作、类型转换和空指针检查可以在运行时开启或设置为 FATAL/NONFATAL（针对类型转换检查），以提高程序的健壮性，默认情况下这些检查是开启的。如果你非常确定，可以关闭它们以提高性能。
 ### 30.4.7 runtime_storageless_type_info
-Example: `target_options.runtime_storageless_type_info = true;`      
-With this option, you can specify whether type_table info is available at runtime (see § 26.1). By default its value is _false_, but if you set its value to _true_, the type table info is not available at runtime, which reduces the executable's size. You’re than basically saying "I don’t want all that data", but you still can use Type_Info and the `type_info` function
-This could be useful when writing for an embedded system.
+示例：`target_options.runtime_storageless_type_info = true;`      
+通过此选项，您可以指定类型表信息在运行时是否可用（参见 § 26.1）。默认值为 _false_，但如果您将其设置为 _true_，则运行时将不可用类型表信息，这会减少可执行文件的大小。您基本上是在说“我不需要所有这些数据”，但您仍然可以使用 Type_Info 和 `type_info` 函数
+这在编写嵌入式系统代码时可能很有用。
 
-### 30.4.7B Dead code elimination
+### 30.4.7B 死代码消除
 `target_options.dead_code_elimination = .ALL;`
-Normally code that isn't called at run-time (so called dead-code) is NOT compiled: the dead code is eliminated.  
-For example a proc that gives a compile error when called won't give any error if not called.  
-You can stop this dead-code elimination with this line in your build file:     
+通常，未在运行时调用的代码（所谓的死代码）不会被编译：死代码会被消除。  
+例如，一个在调用时会引发编译错误的函数，如果未被调用则不会产生任何错误。  
+您可以通过在构建文件中添加以下行来停止此死代码消除：     
 `target_options.dead_code_elimination = .NONE;`  
-ALternatively, there is the `-no_dce` compiler command-line option (see § 2B).
+或者，可以使用编译器命令行选项 `-no_dce`（参见 § 2B）。
 
-### 30.4.8 Optimizing LLVM or X64 build
-Llvm_options or X64_Options exist for this purpose, but to work with these you have to have a deeper knowledge of the backends.
+### 30.4.8 优化 LLVM 或 X64 构建
+为此目的存在 Llvm_options 或 X64_Options，但要使用这些选项，您必须对后端有更深入的了解。
 
-The LLVM backend options contains many compiler options for optimizing code, turning features of LLVM on or off. Here is a list of some of the flags for the LLVM Options given the `target_options.llvm_options` struct:
+LLVM 后端选项包含许多用于优化代码、开启或关闭 LLVM 功能的编译器选项。以下是 LLVM 选项中的一些标志，给定 `target_options.llvm_options` 结构：
 
 ```
 .enable_tail_calls = false; 
 .enable_loop_unrolling = false;
 .enable_slp_vectorization = false; 
 .enable_loop_vectorization = false; 
-// .reroll_loop = false;  // disabled since LLVM 15  (??)
+// .reroll_loop = false;  // 自 LLVM 15 起禁用 (??)
 .verify_input = false; 
 .verify_output = false;
 .merge_functions = false;
-// .disable_inlining = true;    // disabled since LLVM 15  (??)
-// .disable_mem2reg = false;    // disabled since LLVM 15  (??)
+// .disable_inlining = true;    // 自 LLVM 15 起禁用 (??)
+// .disable_mem2reg = false;    // 自 LLVM 15 起禁用 (??)
 ```
 
-The -O3, -O2, -O1 optimization levels for LLVM can be changed by setting the code_gen_optimization_level field to 3, 2, 1 respectively. For example:  
+通过将 `code_gen_optimization_level` 字段设置为 3、2、1 分别对应 -O3、-O2、-O1 的优化级别，可以更改 LLVM 的 -O3、-O2、-O1 优化级别。例如：  
 `target_options.llvm_options.code_gen_optimization_level = 2`  
-will set the LLVM options to -O2.
+将设置 LLVM 选项为 -O2。
 
-### 30.4.8B Setting machine-level asm options
-See 28.6.1
+### 30.4.8B 设置机器级汇编选项
+参见 28.6.1
 
-All possible options can be found in module _Compiler_.
-You can set additional module import paths with the option `.import_path`, which is an array of strings.
+所有可能的选项都可以在模块 _Compiler_ 中找到。
+您可以使用选项 `.import_path` 设置额外的模块导入路径，它是一个字符串数组。
 
-### 30.4.9 Debug- and Release builds
-You could make one build file which contains both the debug- and the release-options, like this:
+### 30.4.9 调试和发布构建
+您可以创建一个包含调试和发布选项的构建文件，如下所示：
 
-See *build_debug_release.jai*:
+参见 *build_debug_release.jai*：
 ```jai
 #import "Basic";
 #import "Compiler";
 
 build_debug :: () {
-  // insert debug compile options here...
+  // 在此处插入调试编译选项...
 }
 
 build_release :: () {
-  // insert release compile options here...
+  // 在此处插入发布编译选项...
 }
 
 main :: () {}
@@ -418,36 +412,35 @@ main :: () {}
 // #run build_release();
 ```
 
-For suitable debug / release options, see § 30.8
-To build for production (release), you would do only `#run build_release();`, or use the command-line option `-run build_release()` while executing  
-`jai build_debug_release.jai`
-
-### 30.4.10 Preventing the output of compiler messages
-If you want a cleaner output, add this code line to the build:
+有关合适的调试 / 发布选项，请参见 § 30.8
+要为生产（发布）构建，您只需执行 `#run build_release();`，或在执行  
+`jai build_debug_release.jai` 时使用命令行选项 `-run build_release()`
+### 30.4.10 防止编译器消息输出
+如果你想让输出更干净，可以将以下代码行添加到构建中：
 ```jai
 target_options.text_output_flags = 0; 
 ```
-This line disables most of the text output from the compiler.
+这一行会禁用编译器的大部分文本输出。
 
-## 30.5 Changing the default meta-program
-Here is how to substitute the default meta-program with your own:  
-Your own meta-program should be a module (let's call it Build, but any name is ok). This Build module must be in a folder Build (either in the default `jai/modules` folder or in a dedicated `modules_folder`) containing a file module.jai. This file has to contain a `build()` proc and a `#run build()` (it should not contain a `main` proc).  
-You can start from 30.3_build.jai or _modules/Minimal_Metaprogram.jai_ to make your Build() module. You can then use your meta-program as follows: 
+## 30.5 更改默认的元程序
+以下是替换默认元程序为自定义元程序的方法：  
+你的自定义元程序应该是一个模块（我们可以称之为 Build，但任何名称都可以）。这个 Build 模块必须位于一个名为 Build 的文件夹中（要么在默认的 `jai/modules` 文件夹中，要么在一个专用的 `modules_folder` 中），该文件夹包含一个名为 module.jai 的文件。该文件必须包含一个 `build()` 函数和一个 `#run build()`（它不应该包含一个 `main` 函数）。  
+你可以从 30.3_build.jai 或 _modules/Minimal_Metaprogram.jai_ 开始创建你的 Build() 模块。然后你可以按照以下方式使用你的元程序： 
 `jai main.jai -- meta Build`  
-if Build is in the default jai/modules folder, or  
+如果 Build 在默认的 jai/modules 文件夹中，或者  
 `jai main.jai -- import_dir "d:/Jai/my_modules" meta Build`  
-if Build is in a dedicated _d:/Jai/my_modules_.
+如果 Build 在一个专用的 _d:/Jai/my_modules_ 中。
 
-If you want to use other plugins, look at the *Default_Metaprogram* module where it calls the plugin callbacks, and call them at the same time in your own metaprogram.
+如果你想使用其他插件，请查看 *Default_Metaprogram* 模块，其中调用了插件回调函数，并在你的自定义元程序中同时调用它们。
 
 
-(The compiler accepts either -- or --- as the delimiter of hardcoded compiler arguments.)
+（编译器接受 -- 或 --- 作为硬编码编译参数的分隔符。）
 
-> To summarize:  
-1) You can either use the Default_Metaprogram:  
+> 总结：  
+1) 你可以使用 Default_Metaprogram：  
 `jai main.jai -optional_flags`  
-Default_Metaprogram takes care of translating the option flags into build options (see § 30.4)  
-2) Or you can write your own build program `build.jai`(which is a metaprogram, and adds the file `main.jai` which must be compiled), so in this case you don't use Default_Metaprogram:    
+Default_Metaprogram 会将选项标志转换为构建选项（参见 § 30.4）  
+2) 或者你可以编写自己的构建程序 `build.jai`（这是一个元程序，它添加了需要编译的文件 `main.jai`），因此在这种情况下你不需要使用 Default_Metaprogram：    
 `jai build.jai`   
-3) Or (as explained in § 30.5) you can also replace the Default_Metaprogram by your own Build module as follows:  
-`jai main.jai -- meta Build`  
+3) 或者（如 § 30.5 所述），你也可以通过以下方式用自定义的 Build 模块替换 Default_Metaprogram：  
+`jai main.jai -- meta Build`

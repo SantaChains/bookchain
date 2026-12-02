@@ -3,18 +3,17 @@ title: 12A Basics of structs
 section: 语言基础
 ---
 
-# Chapter 12 - Basics of structs
+# 第12章 - 结构体基础
 
-Every programming language needs a kind of data structure to define some kind of entity, having several characteristics, called **fields** (also called member variables), which can be of different types. The solution to this is the **struct** type, that is common in many other languages, and is a kind of lightweight version of a class.
+每种编程语言都需要一种数据结构来定义某种实体，该实体具有若干特性，称为**字段**（也称为成员变量），这些字段可以是不同的类型。解决这个问题的方法是使用**结构体**类型，这种类型在许多其他语言中都很常见，它是类的一种轻量级版本。
 
-Also because composite types like arrays and strings are defined internally as a struct, we need to have a basic knowledge of that concept first, before discussing arrays and strings.
-
-## 12.1 Struct declarations
-See *12.1_struct_declarations.jai*:
+此外，由于像数组和字符串这样的复合类型在内部也是以结构体的形式定义的，因此在讨论数组和字符串之前，我们首先需要了解这一概念的基础知识。
+## 12.1 结构体声明
+见 *12.1_struct_declarations.jai*:
 
 ```jai  
 #import "Basic";
-#import "Math"; // contains Vector2 struct
+#import "Math"; // 包含 Vector2 结构体
 
 Entity :: struct {
     serial_number: int;
@@ -26,22 +25,22 @@ Person :: struct {
     location        : Vector2;
 }
 
-// default values:
+// 默认值:
 Vector2d :: struct {
   x : float = 1;
   y : float = 4;
 }
 
-//  Uninitialized struct
+// 未初始化的结构体
 Vector2un :: struct {
     x: float = ---;
     y: float = ---;
 }
 
-//  Uninitialized member(s):
+// 未初始化的成员:
 Vector3un :: struct {
     x: float = 1;
-    y: float = ---; // uninitialized
+    y: float = ---; // 未初始化
     z: float = 3;
 }
 
@@ -58,7 +57,7 @@ main :: () {
     v4 : Vector2un;
     print("% %\n", v4.x, v4.y); // => 0 0
     print("%\n", type_of(v4)); // => Vector2un
-    // (4) Undefined behavior, could print anything, mostly "0 0"
+    // (4) 未定义行为，可能打印任何内容，大多是 "0 0"
 
     bob : Person;
     bob.name = "Robert";           // (5)
@@ -69,18 +68,18 @@ main :: () {
     print("%\n", bob); // (8) => {"Robert", 42, {64.139999, -21.92}}
     assert(type_of(bob) == Person);
 
-    // struct literals:
+    // 结构体字面量:
     vec2 := Vector2.{2.0, 6.28}; // (9)
-    // same as:
+    // 同样可以写成:
     vec3 : Vector2;
     vec3 = .{2.0, 6.28};
     vec4:= Vector2.{y = 6.28, x = 2.0}; 
     print("%\n", vec2); // => {2, 6.28}
     bob2 := Person.{"Robert", 42, Vector2.{64.139999, -21.92}}; // (10)
     print("%\n", type_of(bob2)); // => Person
-    print("%\n", size_of(Person)); // => 32 // (bytes)
+    print("%\n", size_of(Person)); // => 32 // (字节)
 
-    // formatting printout of structs:
+    // 结构体格式化输出:
     v3d := Vector3.{1.0, 2.0, 3.0};
     print("v3d = %\n", formatStruct(v3d,    // (10)
         use_long_form_if_more_than_this_many_members = 2, 
@@ -115,7 +114,7 @@ v3d = {
 */
 ```
 
-Here is an example of a declaration of a struct that represents a 2-dimensional point. It is called `Vector2`, and is defined in module _Math_ (as are the also common `Vector3` and `Vector4`):
+以下是一个表示二维点的结构体声明示例。它被称为 `Vector2`，定义在模块 _Math_ 中（`Vector3` 和 `Vector4` 也定义在该模块中）：
 
 ```jai
 Vector2 :: struct {
@@ -123,10 +122,10 @@ Vector2 :: struct {
     y: float;
 }
 ```
-A struct name starts with a capital letter. Use _ to separate multiple parts, such as: `Ice_Cream_Info`.   
-The **struct** keyword is mandatory, and its body contains an enumeration of its **fields** in the form `field1: type1;`
+结构体名称以大写字母开头。使用 _ 分隔多个部分，例如：`Ice_Cream_Info`。  
+**struct** 关键字是必须的，其主体包含其 **字段** 的枚举，形式为 `field1: type1;`。
 
-When two or more fields have the same type, there is a shorter syntax: 
+当两个或多个字段具有相同类型时，有更简短的语法：
 
 ```jai
 Vector3 :: struct {
@@ -134,7 +133,7 @@ Vector3 :: struct {
 }
 ```
 
-Here is a struct which describes a Person entity:
+以下是一个描述 Person 实体的结构体：
 
 ```jai
 Person :: struct {
@@ -143,41 +142,40 @@ Person :: struct {
     location        : Vector2;
 }
 ```
-All struct fields are _public_: they can be read and even changed everywhere! This means that any function can modify and change a structs member fields. There is a convention to prefix fields which should be private by `_`, but the compiler does not enforce that: there is no built in feature to make a member field private. A struct field can be of type void, for example to put notes on struct members that do not take up space (see *13.1_unions.jai*).
+所有结构体字段都是_公开_的：它们可以在任何地方被读取甚至修改！这意味着任何函数都可以修改和改变结构体的成员字段。有一种惯例是用下划线_前缀来标记应该私有的字段，但编译器并不强制执行这一点：没有内置功能可以让成员字段私有。结构体字段可以是void类型，例如用来在结构体成员上添加注释，这些成员不占用空间（参见*13.1_unions.jai*）。
 
-A struct definition must occur in a data scope (see § 7).
+结构体定义必须出现在数据作用域中（参见 § 7）。
 
-Declaring a struct doesn't allocate memory, it just defines a kind of template or blue-print for a data structure to be defined in imperative scope. An **instance** or object of a struct is created with for example:  
-`bob: Person;`
-Here the instance is `bob`, and the struct is `Person`. When this code executes, memory is allocated. When nothing else is specified, all members get their default zero values.
+声明一个结构体不会分配内存，它只是定义一种在命令式作用域中定义数据结构的模板或蓝图。一个**实例**或对象可以通过例如：  
+`bob: Person;`  
+来创建。这里实例是`bob`，结构体是`Person`。当这段代码执行时，会分配内存。如果没有其他说明，所有成员都会被赋予默认的零值。
 
-> A struct cannot be casted to a bool.
+> 结构体不能被转换为布尔值。
+## 12.2 创建结构体变量  
+当定义一个结构体时并没有定义变量，因此此时还没有分配内存。  
+你需要定义一个结构体变量，例如：`v: Vector2;`  
+这个变量 v **是在栈上定义的**，在 § 12.5 中我们将看到如何使用 New 在堆上创建结构体。  
+所有数据值在内存中都是连续的，也就是说：它们按照定义的顺序依次打包在一起。
 
-## 12.2 Making struct variables
-When defining a struct no variable is defined, so no memory is allocated yet.  
-You have to define a struct variable, like this:  `v: Vector2;`
-This variable v **is defined on the stack**, in § 12.5 we'll see how to make a struct on the heap with New.  
-All data values are contiguous in memory, that is: they are packed together successively in the order in which they are defined.
+如何访问结构体字段中的数据？  
+只需使用点号（.）表示法，如在第（1）行所示的 `v.x`。  
+> . 默认进行解引用，这与 C/C++ 不同  
+在这里我们看到字段会获得默认的零值。  
+在第（2）和（5）行中我们看到如何更改字段数据，字段作为赋值的左操作数被写入：  
+`bob.name = Robert;`  
+（注意不需要使用 a :=，因为字段的类型已经声明！）
 
-How can we access the data in a field?  
-Simply by using the dot (.) notation, as in `v.x` shown in line (1).  
-> . dereferences by default, unlike in C/C++
-Here we see that fields get default zero-values.
-In lines (2) and (5) we see how field data can be changed, the field is written as left-hand-side of an assignment:   
-`bob.name = Robert;`
-(Note that a := is not needed, because the fields type has already been declared!)
+如果你不想使用默认的零值怎么办？  
+1) 你可以提供其他默认值，如在 `Vector2d` 中所示（见第（3）行）。  
+（如果字段有默认值，可以使用 := 符号推断其类型。）  
+2) 你可以使用 --- 留空字段，如在 `Vector2un` 中所示（见第（4）行）。  
+3) 或者你可以混合使用默认值和未初始化值，如在 `Vector3un` 中所示。
 
-What if you don't want default zero-values?  
-1) You can give other default values, like in `Vector2d` (see line (3)).
-(If a field has a default value, its type can be inferred by using := notation.)
-2) You can leave the fields uninitialized with ---, like in `Vector2un` (see line (4)).
-3) Or you can make a mix of default and uninitialized values, like in `Vector3un`.
+## 12.3 嵌套结构体  
+Person 中的 location 字段本身是一个 Vector2 结构体，这就是为什么它被称为 **嵌套结构体**：一个包含在另一个结构体中的结构体。请注意如何通过使用 . 表示法“深入”访问和更改嵌套结构体的字段，例如：`bob.location.x`  
+（但也可以参见 § 12.7 了解如何缩短这种表示法。）
 
-## 12.3 Nested structs
-The location field in Person is itself a Vector2 struct, that's why it is called a **nested struct**: a struct that is contained in another struct. Note how you can access and change the fields of a nested struct by 'drilling down' with the . notation, like:   `bob.location.x  
-(But also see § 12.7 for how to shorten this notation.)
-
-Here are two examples of nested structs:
+以下是两个嵌套结构体的例子：
 
 ```jai
 Node :: struct {           
@@ -198,28 +196,26 @@ Broadcaster :: struct {
     }
 }
 ```
+## 12.4 结构体字面量
+查看行 (0)、(7) 和 (8)：print 知道如何打印结构体，结果形式为：`{field_value1, ..., field_valuen}`，例如 {"Robert", 42, {64.139999, -21.92}}。打印结构体可以正常工作，即使对于嵌套结构体也是如此。
 
-## 12.4 Struct literals
-Look at the lines (0), (7) and (8): print knows how to print out a struct, and the result is of the form: `{field_value1, ..., field_valuen}`, like {"Robert", 42, {64.139999, -21.92}}. Printing structs just works, even for nested structs. 
+`print` 还可以使用 `formatStruct` 过程，这为打印结构体提供了额外的功能（见行 (10)）。
 
-`print` can also make use of the `formatStruct` proc, which gives additional functionality for printing out structs (see line (10)).
-
-This suggests that there is a much easier way to make a struct variable called **struct literals**. Instead of declaring it, and then assigning a value to each field, you can just do:  
+这表明有一种更简单的方式来创建名为 **结构体字面量** 的结构体变量。而不是先声明它，再为每个字段赋值，你可以直接这样做：  
 ```jai
 vec2 := Vector2.{2.0, 6.28}; 
 bob2 := Person.{"Robert", 42, Vector2.{64.139999, -21.92}}; 
 ```
-The Struct_Name. prefix is needed to inform the compiler which struct type is defined here. Note that all values provided in a struct literal must be constant, you can't use variables. Struct literals can only use values that are constant at compile-time.
+`Struct_Name.` 前缀用于告知编译器此处定义的是哪种结构体类型。请注意，在结构体字面量中提供的所有值必须是常量，不能使用变量。结构体字面量只能使用编译期常量值。
 
-In struct literals you can also name the fields, like `field = value`. This allows you to give the values in a different order, and fields that have default values don't need to be specified. 
+在结构体字面量中，你也可以命名字段，如 `field = value`。这允许你以不同的顺序提供值，并且具有默认值的字段不需要特别指定。
 
-Here is a simple way to reset a struct (also an anonymous struct) to its default values:  `john_doe := Person.{};`
+这里有一种简单的方法将结构体（包括匿名结构体）重置为其默认值：`john_doe := Person.{};`
 
-**Exercise:**
-Make a Super_Node struct variable with values 42 and 108; use the long and literal notation(See *making_struct.jai*)
-
-## 12.5 Making structs on the heap
-See the code example *12.2_struct_heap.jai*:
+**练习：**
+创建一个 Super_Node 结构体变量，其值为 42 和 108；使用长格式和字面量表示法（参见 *making_struct.jai*）
+## 12.5 在堆上创建结构体
+查看代码示例 *12.2_struct_heap.jai*:
 
 ```jai
 #import "Basic";
@@ -245,23 +241,23 @@ main :: () {
     print("%\n", << ps);           // => {"Jim", 67}
 }
 ```
-In line (1) we use New to create our struct variable on the heap. Line (2) says the variable is now a pointer to a location in the heap, of type *Person. That's why in line (3) an address is printed. To print out the values, now you have to dereference << the variable, see line (4).  
-Also, because the allocation is on the heap, remember to free the memory with `free` as in lines (5A) and (5B), Jai doesn't warn you when you forget it! The struct literal notation can be used as in (5C), but we have to dereference because it is a pointer.
+在行 (1) 中我们使用 New 来在堆上创建我们的结构体变量。行 (2) 表示变量现在是一个指向堆中某个位置的指针，类型为 *Person。这就是为什么在行 (3) 中打印的是地址。要打印出值，现在必须解引用 << 变量，见行 (4)。  
+此外，由于分配是在堆上进行的，记得使用 `free` 来释放内存，如行 (5A) 和 (5B) 所示，Jai 在你忘记时不会发出警告！结构体字面量记法可以像 (5C) 那样使用，但我们必须解引用因为它是一个指针。
 
-Why would you use structs on the heap?  
-The stack is limited in size. If your program needs a whole lot of structs, better use the heap. But for faster memory management: keep things on structs by value (so on the stack) where possible.
+为什么要在堆上使用结构体？  
+栈的大小是有限的。如果你的程序需要大量结构体，最好使用堆。但为了更快的内存管理：尽可能将结构体按值存储（即在栈上）。
 
-> Module _Basic_ also contains a proc `Dynamic_New`, which is like New, but can be used when you don't know the type at compile-time: 
+> 模块 _Basic_ 还包含一个过程 `Dynamic_New`，它类似于 New，但可以在编译期不知道类型时使用：
 ```
 z := Dynamic_New(T);  
 defer free(z);
 ```
 
-## 12.6 Recursive structs
-A recursive struct is a struct that has as one (or more) of its fields a struct of its own type. This must be a pointer to that type, see § 12.6.4. Recursive structs can be used to build more complex data structures like linked-lists and trees.
+## 12.6 递归结构体
+递归结构体是指其一个（或多个）字段是自身类型的结构体。这必须是一个指向该类型的指针，见 § 12.6.4。递归结构体可用于构建更复杂的 数据结构，如链表和树。
 
-### 12.6.1 Linked List
-In code example *12.3_linked_list.jai*, we see how we can build a simple linked list, where each node has a 'payload' field `data`, and a `next` field that points to the next node:
+### 12.6.1 链表
+在代码示例 *12.3_linked_list.jai* 中，我们看到了如何构建一个简单的链表，其中每个节点有一个 'payload' 字段 `data`，以及一个 `next` 字段指向下一个节点：
 
 ```jai
 #import "Basic";
@@ -272,10 +268,10 @@ LinkedList :: struct {
 }
 
 main :: () {
-    lst := New(LinkedList); // lst is of type *LinkedList
+    lst := New(LinkedList); // lst 是类型 *LinkedList
     lst.data = 0;
 
-    a :=  New(LinkedList);  // a is of type *LinkedList
+    a :=  New(LinkedList);  // a 是类型 *LinkedList
     a.data = 12;
     lst.next = a;
     
@@ -287,7 +283,7 @@ main :: () {
     c.data = 36;
     b.next = c;
 
-    c.next = null; // the list ends here for the time being
+    c.next = null; // 当前链表结束于此
 
     print("Our list is: %\n", lst); // => Our list is: 1e0_7637_0080        
     print("Our << list is: %\n", << lst); 
@@ -296,12 +292,12 @@ main :: () {
     print("List data is % -> % -> % -> % \n", lst.data, a.data, b.data, c.data); 
     // => List data is 0 -> 12 -> 24 -> 36
 
-    // free memory:
+    // 释放内存:
     free(a); free(b); free(c); free(lst);
 }
 ```
-### 12.6.2 Double Linked List
-This can be defined as:
+### 12.6.2 双向链表
+这可以定义为：
 
 ```jai
 LinkedList :: struct {  
@@ -316,8 +312,8 @@ Node :: struct {
 }
 ```
 
-### 12.6.3 Tree
-We can define a Tree data structure as follows:
+### 12.6.3 树
+我们可以定义一个树数据结构如下：
 
 ```jai
 Tree :: struct {
@@ -327,10 +323,10 @@ Tree :: struct {
 }
 ```
 
-Later on we'll see (§ 26.6-7) how to read/print/process such structs, node by node. 
+之后我们会看到（§ 26.6-7）如何逐个节点地读取/打印/处理此类结构体。
 
-### 12.6.4 Circular dependencies
-A program containing the following struct definition:
+### 12.6.4 循环依赖
+包含以下结构体定义的程序：
 ```jai
 Node :: struct {
     owned_a: Node;
@@ -339,16 +335,16 @@ Node :: struct {
 }
 ```
 
-gives the compiler error:  
-`Error: The program contains circular dependencies.     
+会给出编译错误：  
+`错误：程序中包含循环依赖。  
 
-Cycle:
-  [0] declaration of 'owned_a' (d:/Jai/testing/test.jai:4)
-      depends on [1]
+循环：
+  [0] 'owned_a' 的声明 (d:/Jai/testing/test.jai:4)
+      依赖于 [1]
   [1] Node (d:/Jai/testing/test.jai:3)
-      depends on [0]
+      依赖于 [0]
 `
-Use a pointer to get rid of the error:
+使用指针来消除该错误：
 ```jai
 Node :: struct {
     owned_a: *Node;
@@ -356,11 +352,10 @@ Node :: struct {
     value: int = 0;
 }
 ```
+## 12.7 结构体命名空间
+如果能够不用加上结构体变量名就使用结构体的字段，那会很方便吗？这是可能的！一个结构体定义了一个**命名空间**，你可以使用**using**关键字在局部创建该命名空间，以实现内存智能的组合。这样你就不再需要使用变量名了。
 
-## 12.7 A structs namespace
-Wouldn't it be nice if you could use the fields of a struct without having to prefix them with their struct-variable's name? That's possible! A struct defines a **namespace**, which you can locally create with the **using** keyword, to allow memory-smart composition. Then you don't need to use the variable's name anymore.
-
-See *12.4_using.jai*:
+参见*12.4_using.jai*:
 ```jai
 #import "Basic";
 
@@ -375,7 +370,7 @@ Patient :: struct {
 
 main :: () {
     pat1 : Patient;        // (1B)
-    // pat1.pe.name = "Johnson"; // can be shortened as:
+    // pat1.pe.name = "Johnson"; // 可以简写为:
     pat1.name = "Johnson"; // (2)
     pat1.disease = "Bronchitis";
     print("Patient is: %\n", pat1); // => Patient is: {{"Johnson"}, "Bronchitis"}
@@ -385,30 +380,27 @@ main :: () {
     print("Patient has name: %\n", name); // => Patient has name: Johnson
 }
 ```
-Line (1) tells us Patient can use the namespace of Person. That's why in line (2) (where we normally would write pat1.pe.name) we don't need to use Person in order to access the `name` field. Line (3) shows us that we can even use `pat1` as a namespace.  
-The keyword using lets you import namespaces, as we did with enums. `pe` is not a keyword here, it can be replaced by any other word, for example `using person: Person`.
-Instead of declaration (1B), we could have written line (4), so that we could use the fields of pat1 without writing pat1.field, just write field.
-**using** allows us to refer to a contained struct's members without referencing that struct. It allows you to bring the member variables of a struct into the scope of another struct (like sub-classing but no methods/overriding) or a proc (like a method, see § 12.16).   
-This mimics a kind of _inheritance_: Patient is like a subtype of the supertype Person.  
-Jai uses _composition_ instead of inheritance and can reference the fields of the 'parent' struct directly. Jai doesn't have classes and inheritance, but as we see here: first class composition works like inheritance!
-    **Favor composition over inheritance.**
+第(1)行告诉我们Patient可以使用Person的命名空间。这就是为什么在第(2)行（我们通常会写pat1.pe.name）不需要使用Person就可以访问`name`字段的原因。第(3)行显示我们甚至可以将`pat1`用作一个命名空间。  
+**using**关键字允许你导入命名空间，就像我们导入枚举一样。这里的`pe`不是关键字，可以替换为任何其他词，例如`using person: Person`。
+而不是声明(1B)，我们也可以写第(4)行，这样就可以在不写pat1.field的情况下使用pat1的字段，只需写field。
+**using**允许我们引用一个包含结构体的成员，而无需引用该结构体。它允许你将一个结构体的成员变量引入另一个结构体（如同子类但没有方法/重写）或一个过程（如同方法，参见§ 12.16）的范围中。  
+这模拟了一种_继承_：Patient就像一个Person的子类型。  
+Jai使用_组合_而不是继承，并可以直接引用'父'结构体的字段。Jai没有类和继承，但正如我们在这里看到的：一等公民的组合就像继承一样！
+**优先使用组合而非继承。**
 
-(See § 23B for a more complete example).
+（参见§ 23B以获得更完整的示例）
 
-See this [Discussion about OOP](https://en.wikipedia.org/wiki/Entity%E2%80%93component%E2%80%93system)
+参见此[关于面向对象编程的讨论](https://en.wikipedia.org/wiki/Entity%E2%80%93component%E2%80%93system)
 
-> In a large program with many structs, `using` can give rise to field-name collisions. To avoid this, use the `except` modifier to avoid these field name(s):  
+> 在包含许多结构体的大程序中，`using`可能会导致字段名冲突。为了避免这种情况，可以使用`except`修饰符来避免这些字段名：  
 > `using,except(length) position: Vector3_With_Length;`   
-> As the exact opposite, the `only` modifier imports only the names that are in its list: `using,only(w, y) orientation: Quaternion;`  
-> `using,map(proc)` can be used to map duplicate names to other names.
-> (see how_to/044)
+> 作为完全相反的情况，`only`修饰符只导入其列表中的名称：`using,only(w, y) orientation: Quaternion;`  
+> `using,map(proc)`可用于将重复的名称映射到其他名称。
+> （参见how_to/044）
+## 12.8 #as 指令
+如果我们想要使用 §12.7 中的 `using` 的功能，并且能够将结构体子类型变量隐式转换为结构体父类型变量，这可以通过 **#as** 指令实现：
 
-
-
-## 12.8 The #as directive
-What if we want the power of `using` from § 12.7 and the ability to implicitly cast a variable of the struct subtype to a variable of the struct supertype? This is accomplished with the **#as** directive:
-
-See *12.6_#using_as.jai*:
+参见 *12.6_#using_as.jai*：
 
 ```jai
 #import "Basic";
@@ -427,7 +419,7 @@ Employee :: struct {    // (2)
     profession: string;
 }
 
-// Example 2:
+// 示例 2:
 Number :: struct {      // (5)
   #as i: int;
   f: float = 3.14;
@@ -447,32 +439,31 @@ main :: () {
     print("%\n", emp1); // => {{"Gates"}, "software engineer"}
 
     p1: Person;
-    // p1 = pat1;     // (3) Error: Type mismatch: incompatible structs (wanted 'Person', given 'Patient').
+    // p1 = pat1;     // (3) 错误：类型不匹配：不兼容的结构体（期望 'Person'，给出 'Patient'）。
     p1 = emp1;
     print("%\n", p1); // (4) => {"Gates"}
 
-    // Example 2:
+    // 示例 2:
     num := Number.{42, 3.1415};
     print("num is %\n", num); // => num is {42, 3.1415}
     function(num); // (6 )=> i is 42
 }
 ```
 
-In this example we have our Patient subtype from before, but in line (1) an Employee subtype is defined with #as: 
-`using #as p: Person;`  
-We see the difference when comparing lines (3) and (4):
-- in (3) we attempt to assign a Patient to a Person variable, this errors out!
-- in (4) we assign an Employee to a Person variable, this works, but evidently only retains the `name` in p1.
+在这个例子中我们有之前定义的 Patient 子类型，但在第 (1) 行中定义了一个使用 #as 的 Employee 子类型：`using #as p: Person;`  
+我们在比较第 (3) 行和第 (4) 行时可以看到区别：
+- 在 (3) 中我们尝试将 Patient 赋值给 Person 变量，这会报错！
+- 在 (4) 中我们将 Employee 赋值给 Person 变量，这可以工作，但显然只保留了 p1 中的 `name`。
 
-So #as means we can implicitly cast from the subtype to the supertype!  
-This means that Employee is effectively a **subclass** of Person, whereas Patient is not!
-(`using #as p: Person;`  can also be written as:  `#as using p: Person;` )
+所以 #as 表示我们可以将子类型隐式转换为父类型！  
+这意味着 Employee 实际上是一个 **子类**，而 Patient 不是！
+(`using #as p: Person;` 也可以写成：`#as using p: Person;` )
 
-A slightly different way of using #as is demonstrated in Example 2. Here, #as indicates that a struct can implicitly cast to one of its members `i`, and in line (6) `num` is passed to the function as an int.
-More than one field can be prefixed with #as.
+示例 2 展示了 #as 的另一种使用方式。在这里，#as 表示结构体可以隐式转换为其成员 `i`，并在第 (6) 行中，`num` 被作为 int 传递给函数。
+多个字段可以前缀 #as。
 
-Here is an example of a how to start a building a game entity system:  
-See *12.12_#as_using_entities.jai*:
+以下是一个如何开始构建游戏实体系统的示例：  
+参见 *12.12_#as_using_entities.jai*：
 ```jai
 #import "Basic";
 
@@ -502,23 +493,22 @@ main :: () {
 }
 ```
 
-#as is also used in the Type_Info_ types, discussed in § 16.2
+#as 也在 §16.2 讨论的 Type_Info_ 类型中使用。
 
-**Exercise**  
-Declare a Point3D struct with 3 float coordinates x, y and z.
-Make a pnt variable of type Point2D, initialize it as a struct literal. Then print out the coordinates without writing pnt.x, and so on (see exercises/12/using.jai).
-
-## 12.9 Using a structs namespace for better storage management
-Suppose our application uses a struct Entity, with a number of fields that are used very much, and the rest is used much less. We could then place the frequently needed fields in an Entity_Hot struct, to be placed on the stack. The less needed fields could be placed in an Entity_Cold struct, to be allocated on the heap.  
-Our Entity struct could now be composed with pointers to these two parts as follows:
+**练习**  
+声明一个 Point3D 结构体，包含 3 个 float 坐标 x、y 和 z。
+创建一个类型为 Point2D 的 pnt 变量，将其初始化为结构字面量。然后在不写 pnt.x 等的情况下输出坐标（参见 exercises/12/using.jai）。
+## 12.9 使用结构体命名空间实现更好的存储管理
+假设我们的应用程序使用了一个名为 Entity 的结构体，其中一些字段被频繁使用，而其余字段则使用得较少。我们可以将那些经常需要的字段放在一个名为 Entity_Hot 的结构体中，并将其存储在栈上。而较少使用的字段则可以放在一个名为 Entity_Cold 的结构体中，并在堆上分配。  
+我们的 Entity 结构体现在可以由指向这两个部分的指针组成，如下所示：
 
 ```jai
 Entity_Hot :: struct {
-    // most-used fields, stored in stack
+    // 最常用的字段，存储在栈上
 }
 
 Entity_Cold :: struct {
-    // less-used fields, stored on heap
+    // 使用较少的字段，存储在堆上
 }
 
 Entity :: struct {
@@ -527,10 +517,10 @@ Entity :: struct {
 }
 ```
 
-Now fields can even be switched (for example based on the target platform) from Hot to Cold or vice-versa without having to change the code!
+现在字段甚至可以根据目标平台在 Hot 和 Cold 之间切换，而无需更改代码！
 
-## 12.10 Pointer to struct
-See *12.5_pointer_to_struct.jai*:
+## 12.10 指向结构体的指针
+参见 *12.5_pointer_to_struct.jai*:
 
 ```jai
 #import "Basic";
@@ -550,36 +540,35 @@ main :: () {
     print("The value rob points to is %\n", << rob); 
     // => The value rob points to is {"Robert", 42, {64.139999, -21.92}}
 
-    // 2nd example:
+    // 第二个示例：
     Entity :: struct {
         serial_number: int;
     }
 
-    e: Entity;              // e is a variable of type Entity
+    e: Entity;              // e 是类型为 Entity 的变量
     e.serial_number = 0349825645;
-//    ptr: *Entity;           // (3) ptr is a pointer to an Entity struct - a declaration
-//    ptr = *e;               // (4) ptr is a pointer to e - initialization
-    // shorter:
+//    ptr: *Entity;           // (3) ptr 是指向 Entity 结构体的指针 - 声明
+//    ptr = *e;               // (4) ptr 是指向 e 的指针 - 初始化
+    // 更短的写法：
     ptr := *e;                // (5)
     print("e's value is: %\n", << ptr); // => e's value is: {349825645}
 }
 ```
 
-In line (1) we see how a pointer variable rob is created as a pointer to a struct variable. Its type is *Person.
-In the 2nd example we note that a struct can also be declared in a local scope.
-The short definition of a pointer to a struct:  `ptr := *e;`  
-can be divided into:    
-    `ptr: *Entity;`  // declaration  
-    `ptr = *e;`      // assignment
+在 (1) 行中，我们看到如何创建一个指向结构体变量的指针变量 rob。它的类型是 *Person。  
+在第二个示例中，我们注意到结构体也可以在局部作用域中声明。  
+指向结构体的指针的简短定义：`ptr := *e;`  
+可以分为：    
+    `ptr: *Entity;`  // 声明  
+    `ptr = *e;`      // 赋值
+## 12.11 结构体对齐
+通过将结构体的某些成员字段对齐到 64 字节，可以在 64 位系统上实现内存分配的缓存对齐。这也可以用于全局变量。  
+**#align** 指令负责将结构体成员字段相对于结构体起始位置进行对齐。如果起始位置是 64 字节对齐的，并且一个成员字段有 #align 64，则该字段也将是 64 字节对齐的。#align 32 和 #align 16 也是如此。它同样适用于栈上的声明。  
+结构体的起始位置必须正确地进行 #align 对齐，否则无法正常工作。  
+这可以提高内存效率，并减少对缓存敏感的数据结构的缓存缺失。当你想要进行 SIMD（见 § 28）或需要更大对齐的结构时使用它。  
+它在以下示例中使用：
 
-## 12.11 Struct alignment
-By aligning certain member fields of structs to 64 byte, we can make memory allocation cache-aligned on 64 bit systems. This can also be done for global variables.  
-The **#align** directive takes care of aligning struct member fields relative to the start of the struct. If the start is 64 byte aligned, and a member field has #align 64, then this field will also be 64 byte aligned. The same goes for `#align 32` and `#align 16`. It also works for declarations on the stack.
-The start of the struct must be #align-ed correctly, otherwise it won't work. 
-This enhances memory efficiency and reduces cache misses for cache-sensitive data-structures. Use it when you want to do SIMD (see § 28) or you need something with a bigger alignment. 
-It is used in the following example:
-
-See *12.7_struct_align.jai*:
+见 *12.7_struct_align.jai*:
 ```jai
 #import "Basic";
 
@@ -605,25 +594,24 @@ main :: () {
 }
 ```
 
-The `Accumulator.accumulation` field and `global_var` in lines (1) and (2) are 64 byte cache-aligned. Line (3) shows that indeed the address of `global_var` is divisible by 64. An instance of a struct like defined in (1B) is also 64 byte-aligned, see (4B).  
-`#align` is often accompanied by the directive **#no_padding** as in (1C), meaning no additional empty bytes are added to align with word-size (this only seems to work when each member has **#align 1** added).
-(For a good explanation of what padding is, see [Structure Padding in C](https://www.javatpoint.com/structure-padding-in-c))
-
-## 12.12 Making definitions in an inner module visible with using
-Create a module TestInside with this content:
+在第 (1) 和 (2) 行中，`Accumulator.accumulation` 字段和 `global_var` 是 64 字节缓存对齐的。第 (3) 行显示了 `global_var` 的地址确实能被 64 整除。像 (1B) 中定义的结构体实例也是 64 字节对齐的，见 (4B)。  
+`#align` 通常与 **#no_padding** 指令一起使用，如 (1C) 所示，表示不添加额外的空字节以对齐到字大小（这似乎只有在每个成员都添加了 **#align 1** 时才有效）。  
+（关于填充的详细解释，请参见 [C 中的结构体填充](https://www.javatpoint.com/structure-padding-in-c)）
+## 12.12 使用 using 使内模块中的定义可见
+创建一个名为 TestInside 的模块，内容如下：
 ```
 Struct1 :: struct {
     number: int;
 }
 ```
-(You can do this by creating a TestInside.jai in c:\jai\modules or in d:\jai\The_Way_To_Jai\my_modules and compiling with -import_dir "d:\jai\The_Way_To_Jai\my_modules".)
+（你可以通过在 c:\jai\modules 或 d:\jai\The_Way_To_Jai\my_modules 中创建 TestInside.jai 文件，并使用 -import_dir "d:\jai\The_Way_To_Jai\my_modules" 编译来实现此操作。）
 
-Also create a module TestScope with this content:
+同时创建一个名为 TestScope 的模块，内容如下：
 ```
 #import "TestInside";
 ```
 
-Now create a `12.8_inner_module_test.jai` with as content:
+现在创建一个名为 `12.8_inner_module_test.jai` 的文件，内容如下：
 ```jai
 #import "Basic";
 #import "TestScope";
@@ -634,19 +622,19 @@ main :: () {
 }
 ```
 
-Compile `12.8_inner_module_test.jai` with:  
+使用以下命令编译 `12.8_inner_module_test.jai`：  
 `jai 12.8_inner_module_test.jai -import_dir d:\jai\The_Way_To_Jai\my_modules"`  
-This gives the `Error: Undeclared identifier 'Str'`. The reason is that the definition of Struct1 gets into #scope_module in module TestScope, and is not visible inside our program.  
+这会得到错误 `Error: Undeclared identifier 'Str'`。原因是 Struct1 的定义进入了模块 TestScope 的 #scope_module 中，并且在我们的程序中不可见。  
 
-If you want `Struct1` to be visible inside the program, change the content of TestScope to:  
+如果你想让 `Struct1` 在程序中可见，将 TestScope 的内容更改为：  
 ```
 using TestInside :: #import "TestInside"; 
 ```
 
-Then we can make an instance s1 of Struct1, and print out its value {42}. 
+这样我们就可以创建 Struct1 的实例 s1，并打印其值 {42}。
 
-## 12.13 Struct parameters
-See *12.9_struct_parameters.jai*
+## 12.13 结构体参数
+参见 *12.9_struct_parameters.jai*
 ```jai
 #import "Basic";
 
@@ -670,15 +658,15 @@ main :: () {
 }
 ```
 
-As you can see in line (1), a struct can take one or more parameters, even with default values. They are used to set some member fields.
-Line (2) shows that we can give another value for the parameter(s) when a struct is instantiated.
-Also a struct can use outer constant values.
+如你在行 (1) 中所见，结构体可以接受一个或多个参数，甚至带有默认值。它们用于设置某些成员字段。
+行 (2) 显示了我们可以在实例化结构体时为参数提供另一个值。
+结构体还可以使用外部常量值。
 
-What if we pass Type as a parameter?
-### 12.13.1 Struct parameters of type Type
-(Example taken from how_to/160_type_restrictions)  
+如果我们传递 Type 作为参数会怎样？
+### 12.13.1 类型为 Type 的结构体参数
+（示例取自 how_to/160_type_restrictions）  
 
-See *12.10_struct_parameters_type.jai*
+参见 *12.10_struct_parameters_type.jai*
 ```jai
 #import "Basic";
 
@@ -688,7 +676,7 @@ Entity :: struct (Payload: Type) {           // (1)
 
 proc :: (x: Entity) {                        // (3) 
     print("type_of(x) is %\n", type_of(x));  // (4)
-    // => type_of(x) is Entity(Payload=(anonymous struct))
+    // => type_of(x) is Entity(Payload=(匿名结构体))
     print("x is %\n", x);
     // => x is {{"Volodimir", false}}
 }
@@ -699,13 +687,13 @@ main :: () {
 }
 ```
 
-In line (1) we define a struct with a Type parameter:  
+在行 (1) 中我们定义了一个带有 Type 参数的结构体：  
 `Entity :: struct (Payload: Type)`
-In line (2), we make an Entity instance with an anonymous struct as Payload. This is confirmed in `proc`, when printing out the type of x in line (4).  
-`proc` is also very flexible as to which type it can take as parameter. It is an early example of polymorphism, which we will explore much deeper in § 22.
+在行 (2) 中，我们创建了一个 Payload 为匿名结构体的 Entity 实例。这在 `proc` 中打印 x 的类型时得到确认。  
+`proc` 也可以接受多种类型的参数，这是一个多态的早期示例，我们将在 § 22 中深入探讨。
 
-## 12.15 Anonymous structs
-An **anonymous struct** can be defined as follows:
+## 12.15 匿名结构体
+一个 **匿名结构体** 可以如下定义：
 ```jai
 struct {
      x: int;
@@ -713,10 +701,10 @@ struct {
      z: int;
 }
 ```
-(see an example of using this in § 12.13.1)
+（参见 § 12.13.1 中的使用示例）
 
-Here is an example of using an anonymous struct:  
-See *12.13_anonymous struct.jai*:
+以下是使用匿名结构体的一个示例：  
+参见 *12.13_anonymous struct.jai*:
 ```jai
 #import "Basic";
 
@@ -748,14 +736,14 @@ main :: () {
     print("variable is: %", variable); // => variable is: u64
 }
 ```
-`state` defined in line (1) is not a real struct, because it is not defined as a constant with ::
-This can be a useful grouping for data that only has one copy, or when creating complex data structures mixing anonymous unions and structs together (see line (2)).
+行 (1) 中定义的 `state` 不是一个真正的结构体，因为它没有使用 :: 定义为常量。
+这在只有一份数据拷贝或创建混合匿名联合体和结构体的复杂数据结构时可能很有用（参见行 (2)）。
 
-## 12.16 Member procs
-Unlike classes in C++, Java, or any other object-oriented language, structs in Jai do not have member functions associated with them. There is no concept of functions “belonging” to a particular struct object or any other datatype. Functions can be declared inside structs, but these are only using the struct as a namespace. So its use is not recommended.
+## 12.16 成员过程
+与 C++、Java 或任何其他面向对象语言中的类不同，Jai 中的结构体没有与之关联的成员函数。不存在函数“属于”某个特定结构体对象或其他数据类型的概念。函数可以在结构体中声明，但这些函数只是将结构体用作命名空间。因此，其使用并不推荐。
 
-Here is an example of showing what is possible:   
-See *12.14_member_procs.jai*:
+以下示例展示了可能实现的内容：   
+参见 *12.14_member_procs.jai*:
 ```jai
 #import "Basic";
 
@@ -768,7 +756,7 @@ Obj :: struct {
 
 main :: () {
     o: Obj;
-    // o.set_x(100); // Not allowed: Error: Not enough arguments: Wanted 2, got 1
+    // o.set_x(100); // 不允许：错误：参数不足：需要 2 个，但只提供了 1 个
     Obj.set_x(*o, 100);
     print("o is %", o); // => o is {100}
     set_x(*o, 42);

@@ -3,47 +3,45 @@ title: 21A Memory Allocators and Temporary Storage
 section: 内存管理
 ---
 
-# 21 – Memory Allocators and Temporary Storage
+# 21 – 内存分配器与临时存储
 
-## 21.1 General remarks
-The default allocator is `rpmalloc` and so doesn't depend on the libc `malloc` of the operating system.
+## 21.1 一般说明
+默认的分配器是 `rpmalloc`，因此不依赖于操作系统中的 libc `malloc`。
 
-### 21.1.1 Overview of allocation and freeing methods
-Previously (see § 11) we saw how to use alloc / New and free for using heap memory:  
-- alloc(n) is used to allocate n bytes of (by default) heap memory (like malloc in C), free to release it 
-- if you know the data type you want to allocate memory for, use `New`, for example: New(int) (see § 11.2)
-- New and free is also used for structs (see § 12.5) (same as new in C++)
-- NewArray or New and array_free, free for static arrays (see § 18.3)
-- array_reserve and array_free or free for dynamic arrays (see § 18.4)
-- sprint and free for dynamically building strings (see § 19.1)
-- free_buffers to release the memory of a String Builder (see § 19.5)
-- to_c_string() and free for C strings (see § 19.7)
+### 21.1.1 分配与释放方法概述
+之前（参见 § 11）我们看到了如何使用 alloc / New 和 free 来使用堆内存：  
+- alloc(n) 用于分配 n 字节的（默认）堆内存（类似于 C 中的 malloc），free 用于释放它  
+- 如果你知道要分配内存的数据类型，可以使用 `New`，例如：New(int)（参见 § 11.2）  
+- New 和 free 也用于结构体（参见 § 12.5）（与 C++ 中的 new 相同）  
+- NewArray 或 New 和 array_free，free 用于静态数组（参见 § 18.3）  
+- array_reserve 和 array_free 或 free 用于动态数组（参见 § 18.4）  
+- sprint 和 free 用于动态构建字符串（参见 § 19.1）  
+- free_buffers 用于释放字符串构建器的内存（参见 § 19.5）  
+- to_c_string() 和 free 用于 C 字符串（参见 § 19.7）
 
-For these methods, the heap is just a giant storage facility.
-The compiler does not check whether memory is freed, so this is your responsibility as a developer.
-Doing a free for every object allocated on the heap can be cumbersome and forgotten.
-Luckily Jai also has in-built special storage mechanisms for data structures, called **Allocators**, that can help tremendously in this respect. And there is also a built-in **memory-leak detector**!(see § 21.5).
+对于这些方法，堆只是一个巨大的存储设施。  
+编译器不会检查内存是否被释放，因此这是你作为开发者的责任。  
+对堆上每个对象执行 free 可能繁琐且容易被遗忘。  
+幸运的是，Jai 还内置了用于数据结构的特殊存储机制，称为 **分配器**，这在这一方面可以提供极大的帮助。此外，还内置了一个 **内存泄漏检测器**！（参见 § 21.5）
 
-### 21.1.2 Use defer when possible
-Whenever you allocate on the heap (alloc, New, NewArray, [..]Type, and so on), use `defer free(object)` immediately after creating it. But this works only when you use that object right there in your current procedure and then don't need it anymore, because defer calls the free at the end of the current proc.
+### 21.1.2 尽可能使用 defer
+每当在堆上分配（alloc、New、NewArray、[..]Type 等），在创建它之后立即使用 `defer free(object)`。但只有在你当前过程内立即使用该对象，之后不再需要它时，这种方法才有效，因为 defer 会在当前过程结束时调用 free。
 
-### 21.1.3 Different sorts of memory allocation
-According to Jon Blow, there are roughly four categories of lifetimes:
-1) Extremely short lived. Can be thrown away by end of function.  
-2) Short lived + well defined lifetime. Memory allocated "per frame".  
-3) Long lived + well defined owner. Uniquely owned by a subsystem.  
-4) Long lived + unclear owner. Heavily shared, unknown when it may be accessed or freed.  
+### 21.1.3 不同类型的内存分配
+根据 Jon Blow 的说法，内存的生命周期大致可以分为四类：  
+1) 极短生命周期。可以在函数结束时丢弃。  
+2) 短生命周期 + 明确的生命周期。内存按帧分配。  
+3) 长生命周期 + 明确的所有者。由一个子系统唯一拥有。  
+4) 长生命周期 + 不明确的所有者。被大量共享，不知道何时可能被访问或释放。  
 
-Most program allocations fall in category 1.   
-Category 4 allocations should be rare in well written programs.   
-Categories 2 and 3 are best served by arena allocators, like temporary storage (see § 21.3) or a Pool (see § 34.3).
+大多数程序的内存分配属于第一类。  
+第四类分配在良好编写的程序中应很少见。  
+第二类和第三类分配最适合使用 arena 分配器，如临时存储（参见 § 21.3）或一个 Pool（参见 § 34.3）。
+## 21.2 分配器
+在 § 18.4 中我们发现，Resizable_Array 的定义包含一个字段 `allocator : Allocator`。
+分配器是你用来为对象分配内存的专门方式。它们的专门之处在于它们能非常高效地存储数据，并且通常有更简单的内存释放机制。
 
-
-## 21.2 Allocators
-In § 18.4 we discovered that the definition of a Resizable_Array contains a field `allocator : Allocator`.
-Allocators are specialized ways you can invoke to allocate memory for an object. They are specialized in the sense that they store data very efficiently, and they often have simpler mechanisms for freeing memory.  
-
-An Allocator is defined in _Preload_ as a struct:
+分配器在 _Preload_ 中定义为一个结构体：
 ```jai
 Allocator :: struct {
     proc: Allocator_Proc;
@@ -51,42 +49,41 @@ Allocator :: struct {
 }
 ```
 
-A proc of type `Allocator_Proc` is basically a function pointer, for example it can be used as an argument like:                    
+类型为 `Allocator_Proc` 的 proc 基本上是一个函数指针，例如它可以作为参数使用，如：                    
 `proc = my_allocator_proc,`  
-where `my_allocator_proc` is a function that allocates memory.
+其中 `my_allocator_proc` 是一个分配内存的函数。
 
-Here is the signature of `Allocator_Proc` from module _Preload_:
+这是来自模块 _Preload_ 的 `Allocator_Proc` 签名：
 ```jai
 Allocator_Proc :: #type (mode: Allocator_Mode, size: s64, old_size: s64, old_memory: *void,  
 allocator_data: *void) -> *void;
 ```
 
-For example module _Basic_ defines a proc `alloc_string`, which can take a specific allocator to store the string:  
+例如模块 _Basic_ 定义了一个 proc `alloc_string`，它可以接受一个特定的分配器来存储字符串：  
 `alloc_string :: (count: int, allocator: Allocator = .{}) -> string`
 
-The default allocator is .{}, which initializes an Allocator with its default values.
+默认分配器是 .{}，它用默认值初始化一个 Allocator。
 
-Also a dynamic array arrdyn could store its data in an allocator Alloc1:  
+另外，一个动态数组 arrdyn 可以将其数据存储在分配器 Alloc1 中：  
 `arrdyn.allocator = Alloc1;`
 
-A struct Node could be allocated like:  
+一个结构体 Node 可以这样分配：  
 `New(Node, allocator = Alloc1);`
 
-You can also write your own allocators.
+你也可以编写自己的分配器。
 
-(For an in-depth discussion see *how_to/800_allocators.jai*.)
+（如需深入了解，请参见 *how_to/800_allocators.jai*。）
 
-**Global data**  
-This data is needed until the end of the program. It's no use freeing it, because after the program exits, the memory is automatically reclaimed by the OS. You can make the memory debugger (see § 21.4) not count global data as a leak by using the following proc:  
-` this_allocation_is_not_a_leak(some_global_data);`  
+**全局数据**  
+这种数据需要保留到程序结束。它没有释放的必要，因为程序退出后，内存会自动被操作系统回收。你可以通过使用以下 proc 让内存调试器（参见 § 21.4）不将全局数据视为泄漏：  
+` this_allocation_is_not_a_leak(some_global_data);`
+## 21.3 临时存储
+临时存储是一种特殊的分配器，更具体地说是一种简单的线性分配器 / 块分配器。  
+分配是一个简单的内存块递增操作。对象不能单独释放。
 
-## 21.3 Temporary storage
-Temporary storage is a special kind of Allocator, more specifically a simple linear allocator / bump allocator.  
-An allocation is a simple increment into a block of memory. Objects can not be freed individually.  
+它在 _Preload_ 模块中定义为一个结构体，模块 _Basic_ 包含支持函数，使使用临时存储变得非常容易。其内存位于 Context（见 § 25）中。
 
-It is defined as a struct in the _Preload_ module, and module _Basic_ contains support routines to make working with temporary storage very easy. Its memory resides in the Context (see § 25).
-
-Here is the struct's definition:
+以下是结构体的定义：
 ```jai
 Temporary_Storage :: struct {  
     data:     *u8;
@@ -109,22 +106,21 @@ Temporary_Storage :: struct {
 }
 ```
 
-It's a linear allocator, the fastest kind, it is much faster than malloc. It helps your program run faster while also providing many of the benefits of garbage collected languages. Normally Temporary_Storage will allocate heap memory, but see § 21.4.4   
-There is a pointer `data` to the start of free memory. If enough free memory is available to service your request, this pointer is advanced and returns the result. If there's not enough free memory, we ask the OS for more RAM.  
-Because Temporary_Storage is expected to be for small-to-medium-sized allocations, we don't expect this to happen very often (and if we want, we can pre-allocate all the memory and lock it down so that the OS is never consulted.)  
+它是一种线性分配器，是最快的类型，比 malloc 快得多。它帮助你的程序运行得更快，同时提供许多垃圾回收语言的好处。通常 Temporary_Storage 会分配堆内存，但请参见 § 21.4.4  
+有一个指针 `data` 指向自由内存的起始位置。如果可用的自由内存足够满足你的请求，这个指针会向前移动并返回结果。如果自由内存不足，我们会向操作系统请求更多的 RAM。  
+由于 Temporary_Storage 预期用于小到中等规模的分配，我们不期望这种情况经常发生（如果需要，我们可以预先分配所有内存并锁定它，使得操作系统永远不会被咨询。）
 
-When does the memory get freed?  
-_Fire and forget!_
-It happens when your program  calls `Basic.reset_temporary_storage()`.   When does this happen?  
-Whenever you want, but many programs have a natural time at which it is best to call this. For example, interactive programs like games or phone applications tend to run in a loop, drawing one frame for each iteration of the loop. You can call `reset_temporary_storage()` at the end (or beginning) of each frame. This makes a clear boundary that you know temporarily-allocated memory cannot cross: at the end of the loop, it's all gone. You can't free individual items in Temporary Storage. Also, don't keep pointers to things in Temporary Storage.
+内存何时被释放？  
+_一发即弃！_  
+当你的程序调用 `Basic.reset_temporary_storage()` 时发生。这时发生吗？  
+你想要的时候，但许多程序有一个自然的时间点，此时调用它最为合适。例如，交互式程序如游戏或手机应用通常在一个循环中运行，每个循环迭代绘制一帧。你可以在每帧的开始或结束处调用 `reset_temporary_storage()`。这为你提供了一个清晰的边界，你知道临时分配的内存不能跨越这个边界：在循环结束时，所有内存都已释放。你不能单独释放 Temporary Storage 中的项目。此外，不要保留指向 Temporary Storage 中对象的指针。
 
-> What happens when Temporary Storage is completely occupied?
-> In a debug build, if the `high_water_mark` exceeds the temporary storage memory capacity, temporary storage will default back to the normal heap allocator to allocate more memory. In a release build, your program might crash, or have memory corruption problems. Use the memory-leak detector discussed in § 21.4 to investigate such cases.
+> 当 Temporary Storage 被完全占用时会发生什么？
+> 在调试构建中，如果 `high_water_mark` 超过了临时存储内存容量，临时存储将默认回到正常的堆分配器以分配更多内存。在发布构建中，你的程序可能会崩溃，或出现内存损坏问题。使用 § 21.4 中讨论的内存泄漏检测器来调查此类情况。
 
-> When is Temporary_Storage appropriate? When your memory allocations have a (relatively) short life-time.  
-> When is Temporary_Storage NOT appropriate? If your data need to live beyond the current frame, or be seen by a separate thread that doesn't re-join before you reset the memory.
-
-A typical game loop goes like this:
+> 当 Temporary_Storage 适用时？当你的内存分配具有（相对）较短的生命周期。
+> 当 Temporary_Storage 不适用时？如果你的数据需要存活超过当前帧，或被一个不在此前重新连接的独立线程看到。
+一个典型的游戏循环如下：
 
 ```jai
 while true {
@@ -135,13 +131,12 @@ while true {
             reset_temporary_storage(); // (1)
 }
 ```
-In line (1), the memory is freed and a new cycle can begin.
+在第(1)行，内存被释放并且可以开始新的循环。
 
-`temp` is an abbreviation for `__temporary_allocator` (the long variable name for Temporary Storage).  
-The procedure `push_allocator(temp)` is used to set temporary storage as the current allocator (see § 25.3).
-
-## 21.4 Examples of using Temporary Storage
-See *21.1_temp_storage.jai*:
+`temp` 是 `__temporary_allocator` 的缩写（Temporary Storage 的长变量名）。  
+过程 `push_allocator(temp)` 用于将临时存储设置为当前分配器（参见 § 25.3）。
+## 21.4 使用临时存储的示例
+查看 *21.1_temp_storage.jai*:
 ```jai
 #import "Basic";
 
@@ -174,23 +169,23 @@ main :: () {
 }
 ```
 
-_Basic_ defines a function `temporary_alloc`, that is just like `alloc` but uses Temporary_Storage. 
+_Basic_ 定义了一个函数 `temporary_alloc`，它与 `alloc` 类似，但使用 Temporary_Storage。 
 
-## 21.4.1 Storing strings in temp with tprint
-`talloc_string :: (count: int) -> string` is the equivalent of `alloc_string` that uses Temporary Storage, see it used in line (6).  
-But even easier to use is the `tprint` proc, which is the equivalent of `sprint` (see § 19.4.5) that uses Temporary Storage.
-It is defined as: 
+## 21.4.1 使用 tprint 将字符串存储在 temp 中
+`talloc_string :: (count: int) -> string` 是 `alloc_string` 的等价物，它使用 Temporary Storage，见行 (6) 中的使用。  
+但更简单的是使用 `tprint` 过程，它与 `sprint`（见 § 19.4.5）等价，但使用 Temporary Storage。
+它定义为: 
 `tprint :: (format_string: string, args: .. Any) -> string;`  
-It is used in line (2).
+它在行 (2) 中被使用。
 
->  Use tprint to create a string, but without having to think about freeing the memory. 
+> 使用 tprint 创建字符串，而无需考虑释放内存。
 
-## 21.4.2 Storing arrays and string builders in temp
-Line (1) shows how to use the temporary allocator for creating a dynamic array. When this array resizes, it will use Temporary_Storage to get its memory. If you need this frequently, you can write your own `make_array` proc.
-Line (6B) shows how to store a string builder in temporary storage; this makes calling `free_buffers` unnecessary.
+## 21.4.2 将数组和字符串构建器存储在 temp 中
+行 (1) 展示了如何使用临时分配器创建动态数组。当此数组调整大小时，它将使用 Temporary_Storage 获取内存。如果你经常需要这样做，可以编写自己的 `make_array` 过程。
+行 (6B) 展示了如何将字符串构建器存储在临时存储中；这使得调用 `free_buffers` 不必要。
 
-## 21.4.3 Using New with temp
-As we saw in § 21.2, New can take any defined Allocator, so also `temp`. This can be done with the following code:
+## 21.4.3 使用 New 与 temp
+正如我们在 § 21.2 中看到的，New 可以接受任何定义的 Allocator，因此也可以使用 `temp`。可以通过以下代码实现：
 
 ```jai
 Node :: struct {
@@ -200,27 +195,26 @@ Node :: struct {
 
 node  := New(Node, allocator = temp);
 
-// static arrays:
+// 静态数组:
 array := NewArray(10, int, temp);
 
-// dynamic arrays:
+// 动态数组:
 arrdyn: [..] int;
 arrdyn.allocator = temp;
 ```
 
-## 21.4.4 Using Temporary Storage on the Stack
-This can be done by using the `auto_release_temp` macro (defined in module _Basic_) to set the mark. Then you can allocate whatever you want temporarily, then release all the memory at once when the stack unwinds by setting the mark back to the original location with `auto_release_temp()`.
+## 21.4.4 在栈上使用临时存储
+可以通过使用 `auto_release_temp` 宏（在模块 _Basic_ 中定义）来设置标记。然后你可以临时分配任何你需要的内容，当栈展开时，通过将标记设置回原始位置调用 `auto_release_temp()` 来一次性释放所有内存。
 
-## 21.4.5 How much memory is allocated in temp?
-This is given by the field: `context.temporary_storage.total_bytes_occupied`.  
-We see in line (5) that it goes back to 0 after the temp memory has been reset in (4).
-
-## 21.5 Memory-leak detector
-To cope with a possible problem of memory-leakage, Jai has a built-in memory-leak detector. It can be activated by importing _Basic_ like this:
+## 21.4.5 临时存储分配了多少内存？
+这由字段 `context.temporary_storage.total_bytes_occupied` 给出。  
+我们在行 (5) 中看到，在 (4) 中重置临时内存后，它会回到 0。
+## 21.5 内存泄漏检测器
+为了解决可能的内存泄漏问题，Jai 语言内置了一个内存泄漏检测器。它可以通过导入 _Basic_ 来激活，如下所示：
 `#import "Basic"()(MEMORY_DEBUGGER=true);`  
-This hooks alloc(), free(), and realloc() with routines that record allocations and frees. Enabling the MEMORY_DEBUGGER will slow down your program, so use it only when solving memory-issues.
+这会将 alloc()、free() 和 realloc() 函数与记录分配和释放的程序挂钩。启用 MEMORY_DEBUGGER 会使程序变慢，因此只在解决内存问题时使用。
 
-See *21.2_leak_detect.jai*:
+参见 *21.2_leak_detect.jai*:
 ```jai
 #import "Basic"()(MEMORY_DEBUGGER=true);
 
@@ -235,7 +229,7 @@ main :: () {
     log_leak_report(report);        // (4)
 }
 
-/* When memory is not freed:
+/* 当内存未释放时：
 ** Summary 0: **
 {count = 1; bytes = 100; allocations_since_last_visualizer_update = 1; bytes_allocated_since_last_visualizer_update = 100;  
 alloc_site_trace = 1ca_ada2_85e8; allocator_proc = procedure 0x7ff6_5518_14f0; group_info = null; }
@@ -249,37 +243,33 @@ Total: 100 bytes in 1 allocation.
 Marked as non-leaks: 0 bytes in 0 allocations.
 */
 
-/* When freed:
+/* 当释放时：
 Total: 0 bytes in 0 allocations.
 
 Marked as non-leaks: 0 bytes in 0 allocations.
 */
 ```
 
-In line (1) we allocate 100 bytes which is never freed. Starting the leak detector in line (3), and showing its log report through line (4) shows that these 100 bytes, allocated in line (1) were never freed. Line (3B) also gives raw data about the non-freed allocations, to be used/filtered in a report or graphic.
-If we do free them, we get the 2nd output.  
-You can ask for a memory leak report at any time in the program.
-If the output is too verbose, there are ways to alleviate that (see modules/Basic/examples/memory_debugger.jai)
+在第(1)行我们分配了100字节的内存，但从未释放。在第(3)行启动泄漏检测器，并通过第(4)行显示其日志报告，表明这些在第(1)行分配的100字节内存从未被释放。第(3B)行还提供了关于未释放分配的原始数据，可用于报告或图形的过滤。
+如果我们释放它们，就会得到第二个输出。  
+你可以在程序的任何时间请求内存泄漏报告。
+如果输出过于冗长，有办法减轻这种情况（参见 modules/Basic/examples/memory_debugger.jai）
 
-The Visual Memory Debugger tool in module _Basic_ can communicate the collected information about memory allocations to an external visualization client like `examples/codex_view`.
+模块 _Basic_ 中的可视化内存调试工具可以将收集到的内存分配信息传递给外部可视化客户端，如 `examples/codex_view`。
 
-**Exercise**  
-Try this out on program 18.5_array_for.jai, without and with free (see leak_array_for.jai).
+**练习**  
+尝试在程序 18.5_array_for.jai 上进行测试，不释放和释放（参见 leak_array_for.jai）。
 
-`push_allocator` can be used with temp, see § 25.2.
+`push_allocator` 可与 temp 一起使用，参见 § 25.2。
+## 21.6 检查哪个分配器拥有某个分配
+以下程序正是如此，这在调试时可能很有用。
+(// v 0.1.072: 第52行的断言对于 rpmalloc 不再起作用 ?? )
 
-## 21.6 Check which allocator owns an allocation
-The following program does just that, which could be useful while debugging.
-(// v 0.1.072: assert in line 52 doesn't work anymore for rpmalloc ?? )
-
-See *21.3_allocators_check.jai*:
+参见 *21.3_allocators_check.jai*:
 ```jai
-// An example that uses several different allocators, then asks them all
-// who owns which memory.
+// 使用多个不同分配器的一个示例，然后询问它们谁拥有哪块内存。
 //
-// Note that this is probably not the kind of thing you want to do at runtime
-// in the steady state, as it may not be very fast, but it could be a very helpful
-// debugging facility.
+// 注意，这可能不是在稳定状态下运行时想要做的事情，因为它可能不是很高效，但可以成为一个非常有用的调试工具。
 //
 
 #import "Basic";
@@ -296,7 +286,7 @@ main :: () {
     c := Allocator.{flat_pool_allocator_proc, *flat};
     d := Allocator.{rpmalloc_allocator_proc, null};
 
-    // rpmalloc needs explicit init right now, but others don't.
+    // rpmalloc 需要显式初始化，但其他分配器不需要。
     d.proc(.STARTUP, 0, 0, null, null);  
     
     ma := alloc(1000, allocator=a);
@@ -352,6 +342,6 @@ Querying all allocators for address: 217_28aa_0080
 */
 ```
 
-The program works with four different allocators a-d. It allocates 1000 bytes with each of them (ma-md). For each allocation, it then queries all allocators to check which allocator owns that allocation.
+该程序使用四个不同的分配器 a-d。它使用每个分配器分配 1000 字节（ma-md）。然后对于每个分配，它查询所有分配器以检查哪个分配器拥有该分配。
 
-Here is how you could write a simple [scratch allocator](https://github.com/onelivesleft/jai-string/tree/main/Scratch) by Iain King, which only ever allocates two pieces of memory: the buffer we are reading from and the buffer we are writing to. This could be useful when you want to perform a series of string operations, one after another; for example: replacing HTML character markers with the actual characters.
+以下是如何编写一个简单的 [scratch 分配器](https://github.com/onelivesleft/jai-string/tree/main/Scratch) 的示例，由 Iain King 编写，该分配器只分配两个内存块：我们从中读取的缓冲区和我们写入的缓冲区。这在你想要依次执行一系列字符串操作时可能很有用；例如：将 HTML 字符标记替换为实际字符。

@@ -3,16 +3,16 @@ title: 23A Polymorphic arrays and structs
 section: 进阶特性
 ---
 
-# 23 Polymorphic arrays and structs
+# 23 多态数组和结构体
 
-Much like we did in § 22 to make the types of function arguments and return values generic, we can also do something similar for arrays and structs.
+和我们在 § 22 中为函数参数和返回值类型做泛型处理类似，我们也可以对数组和结构体做类似的操作。
 
-## 23.1 Polymorphic arrays
-In § 22 we already used arguments of a generic array type [] $T. 
-The following example shows that this can also be done for the size of the array with something like [$N]:  
+## 23.1 多态数组
+在 § 22 中我们已经使用了泛型数组类型 [] $T 的参数。
+以下示例展示了也可以用类似 [$N] 的方式表示数组的大小：  
 `x: [$N] $T`
 
-See *23.1_array_polymorph.jai*:
+参见 *23.1_array_polymorph.jai*:
 ```jai
 #import "Basic";
 
@@ -25,14 +25,14 @@ main :: () {
     describe_array(x); // => An array of 4 items of type s64
 }
 ```
-N and T have to be known at compile-time.
-Of course, $T can be replaced by a type like int, so that a parameter is only used for the size.
+N 和 T 必须在编译期已知。
+当然，$T 可以被替换为像 int 这样的类型，这样参数仅用于表示大小。
 
-## 23.2 A more general map procedure
-We can use this to generalize our earlier map example 22.7_map.jai:  
+## 23.2 更通用的 map 过程
+我们可以利用这一点来泛化我们之前的 map 示例 22.7_map.jai：  
 `map :: (array_a: [$N] $T, f: (T)-> T ) -> [N] T`
 
-See *23.2_map2.jai*:
+参见 *23.2_map2.jai*:
 ```jai
 #import "Basic";
 
@@ -52,12 +52,11 @@ main :: () {
 }
 ```
 
-This way we get the size passed as a generic parameter. If the applied lambda doesn't change the type T of the items, we can replace R by T as well.
+这样我们就可以将大小作为泛型参数传递。如果应用的 lambda 不改变项目类型 T，我们也可以将 R 替换为 T。
+## 23.3 多态结构体
+我们也可以使用泛型参数传递给一个结构体。以下是一个例子，我们使用多态来定义一个数组作为结构体字段，传递项类型 T 和项数量 N：
 
-## 23.3 Polymorphic structs
-We can also use generic parameters to pass to a struct. Here is an example where we use polymorphism to define an array as a struct field, passing the item type T and the number of items N:  
-
-See *23.10_poly_structs1.jai*:
+见 *23.10_poly_structs1.jai*:
 ```jai
 #import "Basic";
 
@@ -66,19 +65,19 @@ Vec :: struct($T: Type, $N: s64) {   // (1)
 }
 
 main :: () {
-    // a simple vector of 3 floats
+    // 一个简单的包含 3 个浮点数的向量
     Vec3 :: Vec(float, 3);          // (2)
     v1 := Vec3.{.[1,2,3]};
 
-    // a big vector of 1024 ints 
+    // 一个包含 1024 个整数的大向量 
     BigVec :: Vec(int, 1024);       // (3)
 }
 ```
-The struct is defined in line (1). When making a polymorph struct type Vec3 in line (2), T becomes float and N 3. In line (3) for type BigVec, T becomes int and N 1024.
+结构体在第 (1) 行定义。在第 (2) 行创建多态结构体类型 Vec3 时，T 变为 float，N 为 3。在第 (3) 行创建类型 BigVec 时，T 变为 int，N 为 1024。
 
-In the following example we use polymorphism to define a 2D array as a struct field:
+在以下例子中，我们使用多态来定义一个二维数组作为结构体字段：
 
-See *23.3_poly_structs2.jai*:
+见 *23.3_poly_structs2.jai*:
 ```jai
 import "Basic";
 
@@ -95,14 +94,13 @@ main :: () {
   print("its dimensions are (%, %)\n", twod.M, twod.N);  // (5) 
   // => its dimensions are (5, 2)
 }
-
 ```
 
-The struct is defined in line (1). In line (2) we use #bake_arguments to bake in one of the dimensions. In line (3) the other dimension is passed when declaring a struct twod.
-Line (4) shows the initial struct. Line (5) shows that we can access the passed parameters on the struct variable's name.
-The polymorph arguments M and N have to be compile-time constants. They can have default values: `TwoD :: struct (M: int = 3, N: int = 3)`
+结构体在第 (1) 行定义。在第 (2) 行我们使用 #bake_arguments 来固定其中一个维度。在第 (3) 行声明结构体 twod 时传递另一个维度。
+第 (4) 行展示了初始结构体。第 (5) 行展示了我们可以访问结构体变量名称上的传递参数。
+多态参数 M 和 N 必须是编译期常量。它们可以有默认值：`TwoD :: struct (M: int = 3, N: int = 3)`
 
-Here is how we can write the double linked list from § 12.6.2 more generally:
+下面是如何更一般地编写第 § 12.6.2 节中的双链表：
 
 ```jai
 LinkedList :: struct (T: Type) {  
@@ -117,12 +115,11 @@ Node :: struct (T: Type) {
 }
 ```
 
-T is a generic type, it can be any type given when a struct instance is made, for example:  `lst := New(LinkedList(s64));` or  lst := New(LinkedList(string));
+T 是一个泛型类型，它可以在创建结构体实例时传入任何类型，例如：`lst := New(LinkedList(s64));` 或 `lst := New(LinkedList(string));`
+## 23.4 限制多态过程参数的类型
+在以下结构体定义（见第(1)行）中：
 
-## 23.4 Restricting the type of polymorphic proc arguments
-In the following struct definition (see line (1)):
-
-See *23.4_restrict_type.jai*:
+查看 *23.4_restrict_type.jai*:
 ```jai
 #import "Basic";
 
@@ -136,30 +133,30 @@ main :: () {
     print("ps type = %\n", ps.T); // => ps type = s64
     print("ps is %\n", ps); // => ps is {42}
 
-    // comparing types:              // (3)
+    // 比较类型:              // (3)
     assert(type_of(ps) == PolyStruct(int));
     assert(ps.T == int);
     print("%\n", type_of(ps)); // => PolyStruct(T=s64)
-    // assert(type_of(ps) == PolyStruct); // Assertion failed!
+    // assert(type_of(ps) == PolyStruct); // 断言失败!
 }
 ```
 
-The  type T has to be declared when making an instance of the struct (in line (2), here T becomes int).
-T is accessible via `ps.T` (see line (3)).
-When comparing types in line (3) and following, you have to specify the complete type (struct type + concrete generic type).
+类型 T 在创建结构体实例时必须声明（在第(2)行中，此处 T 变为 int）。
+T 可通过 `ps.T` 访问（见第(3)行）。
+在第(3)行及之后的类型比较中，必须指定完整的类型（结构体类型 + 具体泛型类型）。
 
-If `PolyStruct` is a struct type with generic type T, you can tell the compiler that `proc1` can only accept PolyStruct instances by declaring it as:  
-`proc1(x : PolyStruct($T))`
+如果 `PolyStruct` 是具有泛型类型 T 的结构体类型，你可以通过声明为：  
+`proc1(x : PolyStruct($T))` 告诉编译器 `proc1` 只能接受 PolyStruct 实例。
 
-## 23.5 The $T/Base syntax
-However, often this is too restrictive. We can also indicate that x has to be a 'subclass' of PolyStruct. This you can do via the **/** notation:
+## 23.5 $T/Base 语法
+然而，这通常过于严格。我们也可以表示 x 必须是 PolyStruct 的“子类”。这可以通过 **/** 符号实现：
 `proc1(x : $T/PolyStruct)`  
-Matching for $T will not work unless the target type matches PolyStruct, involving strongly-typed typechecking.
-Important is that x doesn't have to be of the PolyStruct type!
-It can simply incorporate a PolyStruct via e.g. `using ps: PolyStruct;` This enables also component based systems where each struct links via `using _c: SomeComponent;`
+匹配 $T 将不会起作用，除非目标类型与 PolyStruct 匹配，涉及强类型类型检查。
+重要的是 x 不必是 PolyStruct 类型！
+它可以通过例如 `using ps: PolyStruct;` 简单地包含一个 PolyStruct。这使得基于组件的系统也得以实现，其中每个结构体通过 `using _c: SomeComponent;` 进行链接。
 
-Example:   
-Given the following polymorphic struct:
+示例:   
+给定以下多态结构体：
 ```jai
 Hash_Table :: struct (K: Type, V: Type, N: int) {
   keys: [N] K;
@@ -167,7 +164,7 @@ Hash_Table :: struct (K: Type, V: Type, N: int) {
 }
 ```
 
-all of the following procedure declarations are correct:
+以下所有过程声明都是正确的：
 ```jai
 proc1 :: (table: Hash_Table($K, $V, $N), key: K, value: V) { } 
 proc2 :: (table: $T/Hash_Table, key: T.K, value: T.V) { }
@@ -175,20 +172,18 @@ proc3 :: (table: $T, key: T.K, value: T.V) { }
 proc4 :: (table: Hash_Table, key: table.K, value: table.V) { }
 ```
 
-proc4 is called `implicit polymorphism`
+proc4 被称为 `隐式多态`
+## 23.6 $T/interface 对象语法
+`$T/interface Object` 表示 $T 必须具有 struct Object 的字段。这类似于其他语言中的 **traits**、**interfaces** 或 **concepts**。
+这允许你进行鸭子类型编程。
 
-
-## 23.6 The $T/interface Object syntax
-`$T/interface Object` indicates that the $T must have the fields that struct Object has. This is similar to **traits**, **interfaces** or **concepts** in other languages. 
-This allows you to do duck typing.
-
-See *23.6_interface.jai*:
-(Example from how_to/160_type_restrictions)
+参见 *23.6_interface.jai*:
+（示例来自 how_to/160_type_restrictions）
 ```jai
 #import "Basic";
 
 Color :: enum u8 { RED; YELLOW; GREEN; ORANGE; MAUVE; };  
-    
+      
 Matchable :: struct {
     name:   string;
     color:  Color;
@@ -225,20 +220,19 @@ main :: () {
     // => The entirety of x is {0, "Hello", "Kurt Russell", void, RED}
 }
 ```
-In the example above, we see that the procedure `discuss` Match structs, but also Thing structs, in general any struct that has a name and a type field.
+在上面的例子中，我们看到过程 `discuss` 可以匹配 Match 结构体，也可以匹配 Thing 结构体，总的来说，任何具有 name 和 type 字段的结构体都可以。
 
-See this applied in module _Math/module.jai_ and _Math/matrix.jai_.
-See also the use of a polymorphic struct when constructing an SOA data design in § 26.10.2
+参见模块 _Math/module.jai_ 和 _Math/matrix.jai_ 中的应用。
+另参见 § 26.10.2 中使用多态结构体构建 SOA 数据设计的用法。
+## 23.7 #bake_constants 指令
+我们已经在 § 17.9 中讨论过 #this。在 § 22.5 中我们谈到了 #bake_arguments，你可以在编译期将参数的值烘焙进去。还有一种 **#bake_constants** 指令，你可以用它将多态类型烘焙成具体类型。换句话说：一个多态过程会被预编译为特定类型。  
 
-## 23.7 The #bake_constants directive
-We already discussed #this in § 17.9. In § 22.5 we talked about #bake_arguments, where you can bake in the value of a parameter at compile time. There is also a **#bake_constants** directive, where you can bake in a polymorphic type with a concrete type. In other words: a polymorphic procedure is precompiled for a specific type.  
-
-See *23.7_bake_constants.jai*:
+参见 *23.7_bake_constants.jai*:
 ```jai
 #import "Basic";
 #import "Math";
 
-// Example 1:
+// 示例 1:
 display_xy :: (v: $T) {                             // (1)
    print("x coordinate is %\n", v.x); 
    print("y coordinate is %\n", v.y); 
@@ -246,7 +240,7 @@ display_xy :: (v: $T) {                             // (1)
 
 baked1 :: #bake_constants display_xy(T = Vector2);  // (2)
 
-// Example 2:
+// 示例 2:
 random :: () -> $T { 
     value := 0xcafe;  
     return cast(T) value;
@@ -255,7 +249,7 @@ random :: () -> $T {
 random_s32 :: #bake_constants random(T = s32);   // (5)
 random_u8  :: #bake_constants random(T = u8);    // (6)
 
-// Example 3:
+// 示例 3:
 named_bake_test :: (a1: $A, a2: A, b1: $B, b2: B) -> A, B { // (9)
     a_sum := a1 + a2;
     b_product := b1 * b2;
@@ -270,11 +264,11 @@ main :: () {
     // => x coordinate is 1
     // => y coordinate is 2
     v3 := Vector3.{1, 2, 3};
-    // baked1(v3); // Error: Type mismatch: incompatible structs (wanted 'Vector2', given 'Vector3').
+    // baked1(v3); // 错误：类型不匹配：不兼容的结构（期望 'Vector2'，给出 'Vector3'）。
 
-    // random();  // (4) Error: Compile-time variable 'T' is needed but was not specified.
+    // random();  // (4) 错误：需要编译期变量 'T' 但未指定。
     print("%\n", random_s32() ); // (7) => 51966
-    // print("%\n", random_u8() ); // (8) Cast bounds check failed.  Number must be in [0, 255]; it was 51966.
+    // print("%\n", random_u8() ); // (8) 转换边界检查失败。数值必须在 [0, 255] 范围内；它为 51966。
 
     sum, product := nbt(1, 2, 3, 4);  // (11)
     print("Sum is %, product is %\n", sum, product);
@@ -282,17 +276,16 @@ main :: () {
 }
 ```
 
-In the example 1 above we have a polymorphic proc `display_xy` in line (1). Suppose we decide to restrict calls to `display_xy` to the argument type Vector2. We can do this by using the #bake_constants directive as in line (2).  
-`baked1` is called a **baked method**: we have effectively created a proc with the signature like (using T: Vector2). Now the call baked1(v2) works fine (see (3)), but baked1(v3) won't compile because v3 is of a different type Vector3.
-In example 2, we have a proc `random` that specifies a polymorphic return type $T. A call to it like random() as in line (4) doesn't specify T and gives an error. But baking in a type like in (5-6) works, as shown in line (7); (8) crashes because the value doesn't fit in a u8.  
-In example 3 in lines (9-10), we bake in multiple types as named arguments, and call this baked proc in line (11).
- 
-#bake_constants makes the argument type fixed at compile-time, in other words: it bakes in the generic type(s) into a pre-compiled procedure, eliminating branches and optimizing the code path. It converts the polymorphic function into a non-polymorphic one.
+在上面的示例 1 中，我们有一个多态过程 `display_xy` 在行 (1) 中。假设我们决定限制对 `display_xy` 的调用仅限于参数类型 Vector2。我们可以通过使用 #bake_constants 指令如行 (2) 中所示来实现这一点。  
+`baked1` 被称为 **烘焙方法**：我们实际上创建了一个具有类似签名（使用 T: Vector2）的过程。现在调用 baked1(v2) 可以正常工作（见 (3)），但 baked1(v3) 将无法编译，因为 v3 是类型不同的 Vector3。  
+在示例 2 中，我们有一个过程 `random`，它指定了多态返回类型 $T。像行 (4) 中那样调用它而不指定 T 会报错。但像 (5-6) 中那样烘焙类型则可以正常工作，如行 (7) 所示；(8) 会崩溃，因为值无法放入 u8 中。  
+在示例 3 的行 (9-10) 中，我们以命名参数的形式烘焙了多个类型，并在行 (11) 中调用了这个烘焙过程。  
 
-## 23.8 Polymorphic struct using #this and #bake_constants
-(Example taken from how_to_/050_this)
+#bake_constants 在编译期固定了参数类型，换句话说：它将通用类型烘焙进一个预编译的过程，消除分支并优化代码路径。它将多态函数转换为非多态函数。
+## 23.8 使用 #this 和 #bake_constants 的多态结构体
+（示例取自 how_to_/050_this）
 
-See *23.5_bake_constants_struct.jai*:
+查看 *23.5_bake_constants_struct.jai*:
 ```jai
 #import "Basic";
 
@@ -322,17 +315,16 @@ main :: () {
 }
 ```
 
-Line (1) presents a very simple polymorphic function `printer`. Line (2) defines a polymorphic struct with generic T and N. Field `pointer` points to itself with #this. What is new is that this struct contains a proc, which bakes in the #this (which is Polymorphic_Struct) into printer.  
-In line (4), we declare an instance of Polymorphic_Struct, with T == float and N == 3; we do the same in (5) for T == string and N == 2. We print these out in line (6).  
-In line (7), we call proc on p0 with p0.proc, and give it p0 as parameter; this means T becomes the type of #this, which is here p0. This call to printer prints out p0. The same goes for `p1.proc(p1);`
+第 (1) 行展示了一个非常简单的多态函数 `printer`。第 (2) 行定义了一个带有泛型 T 和 N 的多态结构体。字段 `pointer` 使用 #this 指向自身。新的是，这个结构体包含一个 proc，它将 #this（即 Polymorphic_Struct）烘焙到 printer 中。  
+在第 (4) 行，我们声明了一个 Polymorphic_Struct 实例，其中 T == float 且 N == 3；我们在 (5) 行对 T == string 和 N == 2 做同样的事情。我们在第 (6) 行打印这些实例。  
+在第 (7) 行，我们使用 p0.proc 并传入 p0 作为参数调用 proc；这意味着 T 变为 #this 的类型，这里是 p0。这个对 printer 的调用会打印出 p0。`p1.proc(p1);` 的情况也是一样的。
+## 23.9 实现一个简单的接口
+（来自 Jai 社区维基片段：接口/特征）
 
-## 23.9 Implementing a simple interface
-(Example from Jai Community-Wiki Snippets: Interface/Trait)
+大多数高级语言都有一个接口（也称为特征）的概念，类可以实现该接口。这意味着类提供了接口函数的实现，然后我们可以将类的对象当作接口对象来使用。
+我们可以通过目前已学习的多态概念在 Jai 中实现类似的功能：
 
-Most higher-level languages have a concept of interface (also called trait) which a class can implement. This means that the class provides implementations for the interface's functions, and then we can use an object of the class as if it where an interface object.  
-We can do something similar in Jai with the polymorphic concepts we have learned so far:
-
-See *23.8_impl_interface.jai*:
+参见 *23.8_impl_interface.jai*:
 ```jai
 #import "Basic";
 
@@ -387,19 +379,17 @@ main :: () {
 {[12345, 42, 0, 2021]}
 */
 ```
-The code above defines a trait `SomeTrait` as a struct in line (1), with functions `get` and `set`, with starting implementations in lines (2) and (3).  
-A concrete struct ExSomeTrait can now implement the trait via ` using #as _t: SomeTrait(#this, ex_get, ex_set);` as shown in line (4). It must implement its own versions of get and set, namely: `ex_get` and `ex_set`.  
-Now we can call the trait's procs on an ExSomeTrait instance f as `f.get()` or `get(f, )`, and the same for set. Line (5) shows that we can pass an ExSomeTrait instance in a proc argument which only specifies `SomeTrait`. 
+上述代码在第 (1) 行定义了一个名为 `SomeTrait` 的特征，作为结构体，包含 `get` 和 `set` 函数，在第 (2) 和 (3) 行提供了初始实现。
+现在可以通过 ` using #as _t: SomeTrait(#this, ex_get, ex_set);` 如第 (4) 行所示，使具体结构体 `ExSomeTrait` 实现该特征。它必须实现自己的 `get` 和 `set` 版本，即 `ex_get` 和 `ex_set`。
+现在我们可以像调用特征的函数一样调用 `ExSomeTrait` 实例 `f` 的 `f.get()` 或 `get(f, )`，`set` 也是如此。第 (5) 行显示我们可以将 `ExSomeTrait` 实例作为参数传递给仅指定 `SomeTrait` 的函数。
 
-Much more complete implementations of traits in Jai have already been made, but this needs full-blown meta-programming (see § 26).
+Jai 中已经实现了更完整的特征，但这需要完整的元编程（参见 § 26）。
+## 23.10 广播器设计模式
+`Broadcaster` 是一种典型的模式，允许通过调用其订阅者的回调函数来发送 `Events`。
 
-## 23.10 The broadcaster design pattern
-The `Broadcaster` is a typical design pattern and allows to send `Events` to it's subscribers by in turn calling their callbacks.
-
-See *23.9_broadcaster.jai*:
+参见 *23.9_broadcaster.jai*:
 ```jai
-// The Broadcaster is a typical design pattern and allows to send Events 
-// to it's subscribers by in turn calling their callbacks
+// Broadcaster 是一种典型的模式，允许通过调用其订阅者的回调函数来发送 Events
 #import "Basic";
 
 Event :: struct {
@@ -469,7 +459,7 @@ Hello from a Subscriber: "nothing"
 */
 ```
 
-**Some wise words of Jonathan Blow about polymorphism**
-" If lots of procedures in your program are polymorphic, you pay for this in compile time, and possibly also in understandability of the program. Polymorphism is powerful, but historically, when people start writing code that is over-generic, it becomes hard to understand and modify. In general, don't get carried away making things polymorphic if they do not need to be. "
+**Jonathan Blow 关于多态的一些智慧话语**
+" 如果你的程序中有很多多态过程，你将在编译期为此付出代价，也可能在程序的理解性上付出代价。多态是强大的，但历史上，当人们开始编写过于通用的代码时，它会变得难以理解和修改。一般来说，不要为了不需要多态而过度使用多态。"
 
-[23B - A showcase of inheritance](/jai/05-advanced/23B_A_showcase_of_inheritance_using_structs_as_and_polymorphism)  
+[23B - 继承的展示](/jai/05-advanced/23B_A_showcase_of_inheritance_using_structs_as_and_polymorphism)

@@ -3,20 +3,20 @@ title: 06B Times and dates
 section: 语言基础
 ---
 
-# Chapter 6B – Times and dates
+# 第六章B – 时间和日期
 
-Jai uses Apollo Time as its basis for working with time. Defined in module _Basic_, this is a cross-platform time implementation that has both high precision and very long range. Apollo Time is a 128-bit integer, defined as the number of femtoseconds since the Apollo 11 Moon Landing. There are 10e15 femtoseconds in one second.
+Jai 使用 Apollo 时间作为处理时间的基础。定义在模块 _Basic_ 中，这是一个跨平台的时间实现，具有高精度和非常大的时间范围。Apollo 时间是一个 128 位整数，定义为自阿波罗 11 号登月以来的飞秒数。一秒中有 10e15 个飞秒。
 
-The common operations like +, - and so on are operator overloaded, and coded in inline assembly for speed.
+常见的操作如 +、- 等都进行了运算符重载，并用内联汇编编写以提高速度。
 
-## 6B.1 - Getting the current time
+## 6B.1 - 获取当前时间
 
-See *6B.1_Apollo_time.jai*:
+参见 *6B.1_Apollo_time.jai*:
 ```jai
 #import "Basic";
 
 main :: () {
-    // Apollo time:
+    // Apollo 时间:
     now := current_time_consensus();  // (1)
     print("Now in Apollo Time: %\n", now);
 
@@ -46,26 +46,24 @@ Date in Local is: 15 January 2026, 16:58:24
 */
 ```
 
-The `to_calendar` proc gives you a struct from which you can extract all useful datetime info. If you just need the current datetime as a string, use to_calendar on this struct as in (2).
+`to_calendar` 函数可以为您提供一个结构体，从中可以提取所有有用的日期时间信息。如果您只需要当前日期时间作为字符串，可以像 (2) 中那样使用此结构体调用 `to_calendar`。
+## 6B.2 - 测量时间
+我们通过调用 sleep_milliseconds(100) 来测量时间间隔，该调用会暂停执行 100 毫秒：
 
 
-## 6B.2 - Measuring time
-We measure the time-lapse invoked by calling sleep_milliseconds(100), which suspends execution for 100 ms:
-
-
-See *6B.2_measuring_time.jai*:
+查看 *6B.2_measuring_time.jai*:
 ```jai
 #import "Basic";
 
 main :: () {
-    // _Basic_ time:
+    // _Basic_ 时间:
     start_time := seconds_since_init();
     sleep_milliseconds(100);
     elapsed := seconds_since_init() - start_time;
     print("Sleep 100 ms took % ms\n", elapsed * 1000); 
     // => Sleep 100 ms took 114.5402 ms
    
-    // Apollo time:    
+    // Apollo 时间:    
     start := current_time_monotonic();              // (3)
     sleep_milliseconds(100);
     end := current_time_monotonic();
@@ -74,14 +72,14 @@ main :: () {
     print("Sleep 100 ms Apollo took %\n",  duration); 
     // =>  {109085200000000, 0}
     print("%\n",  to_float64_seconds(duration) * 1000 ); 
-    // This is 109,0852 ms
+    // 这是 109,0852 ms
 }
 ```
 
-Measuring the time it takes for a procedure or any piece of code to run is as simple as calculating end_time - start_time. This can be done with the Basic function `seconds_since_init()`.
+测量一个过程或任何代码段运行所需的时间，只需计算 end_time - start_time。这可以通过 Basic 函数 `seconds_since_init()` 实现。
 
-The proc `current_time_monotonic` is called in line (3). 
-It returns an instance of Apollo_Time, which is a struct:  
+在行 (3) 中调用了 proc `current_time_monotonic`。  
+它返回一个 Apollo_Time 实例，这是一个结构体：  
 
 ```jai
 Apollo_Time :: struct {
@@ -89,20 +87,19 @@ Apollo_Time :: struct {
     high: s64;
 }
 ```
-(A monotonic clock is a time source that won't ever jump forward or go backward, due to NTP or Daylight Savings Time updates).
+（单调时钟是一种时间源，由于 NTP 或夏令时更新，它永远不会向前跳跃或倒退）。
 
-In line (3B), we ask for the current time again, and subtract it from the previous time.This gives us a very accurate way to measure time-spans.
+在行 (3B) 中，我们再次获取当前时间，并将其从之前的当前时间中减去。这为我们提供了一种非常精确的方式来测量时间间隔。
 
-Use `current_time_consensus` as in §6B.1 for getting calendar dates. 
-Use `current_time_monotonic` for getting time when doing simulations.
+使用 `current_time_consensus` 如 §6B.1 所述来获取日历日期。  
+使用 `current_time_monotonic` 来获取模拟时的时间。
 
-For other examples of Apollo Time, see modules/Basic/examples/time.jai
+其他 Apollo 时间示例，请参见 modules/Basic/examples/time.jai
 
 
-## 6B.3 - Getting a random number from time
-In § 6.2.9 we saw a few routines to get random numbers, however they do repeat the same series of numbers when the program starts again. A better way is to work with a random seed, and what else could be better than a number in femtoseconds like the Apollo time? So this is a good way to get a random number:  
+## 6B.3 - 从时间获取随机数
+在 § 6.2.9 中我们看到了几种获取随机数的例程，然而当程序再次启动时，它们会重复相同的数字序列。更好的方法是使用一个随机种子，还有什么比 Apollo 时间中的飞秒数更合适的呢？因此，这是获取随机数的好方法：  
 
 `random_seed(current_time_monotonic().low);`
 
-This proc doesn't return anything, but stores the value in `context.random_state` where it is automatically picked up by the other `random_` procs (see § 25 for Context).
-
+这个 proc 不返回任何值，但会将值存储在 `context.random_state` 中，它会被其他 `random_` procs 自动拾取（参见 § 25 对 Context 的说明）。

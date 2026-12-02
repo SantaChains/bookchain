@@ -3,166 +3,160 @@ title: 20A Debugging
 section: 进阶特性
 ---
 
-# Chapter 20 - Debugging
+# 第20章 - 调试
 
-Sometimes it is not immediately obvious what causes your program to behave differently than expected. It (hopefully) is an error in the program's logic, which tends to be easy to detect. But it can also be due to poor memory management, or some unexpected but valid compiler behavior. In the worst case it could be a compiler bug.  
-The quest for the bug's cause is even more urgent when a crash of a program occurs. In Jai's case this can be at run-time, but also in compile-time execution. 
-In all these cases we need a good debugging tool that allows us to find the cause quickly. Let's see what Jai and its ecosystem have to offer on this front.  
+有时候你的程序行为与预期不同，其原因并不明显。这（希望）是程序逻辑中的错误，通常比较容易检测。但有时也可能是因为内存管理不佳，或者一些意想不到但有效的编译器行为。最糟糕的情况可能是编译器本身的错误。  
+当程序崩溃时，寻找错误原因就更加紧迫。在Jai中，这可能发生在运行时，也可能发生在编译期执行时。  
+在所有这些情况下，我们需要一个良好的调试工具，以便快速找到原因。让我们看看Jai及其生态系统在这方面提供了哪些工具。
 
-First we focus on a very obvious case,  
-See *20.1_crash.jai*:
+首先我们关注一个非常明显的情况，  
+查看 *20.1_crash.jai*:
 
 ```jai
-// #run main(); // uncomment this for debugging at compile-time
+// #run main(); // 取消注释以在编译期进行调试
 
 main :: () {
     a := 0;
-    b := 1 / a; // (1) Causes a crash
+    b := 1 / a; // (1) 会导致崩溃
     
-    write_string("Done!"); // (2) will never be reached!
+    write_string("Done!"); // (2) 将永远不会被打印!
 }
 ```
-In line (1), we divide by zero, which is always going to crash. The string "Done!" from line (2) will never be printed.
-(Try out that b := 1/0 will result in a compiler error: Error: Division by zero.)
-Simply running this gives the following output on Windows:
+在行(1)中，我们进行了除以零的操作，这将始终导致崩溃。行(2)中的字符串"Done!"将永远不会被打印。
+（尝试运行 b := 1/0 将导致编译器错误：错误：除以零。）
+仅仅运行这个程序在Windows上会得到以下输出：
 ```
-The program crashed. Printing the stack trace:
+程序崩溃。打印堆栈跟踪：
 handle_exception                  c:\jai\modules\Runtime_Support_Crash_Handler.jai:211
-... (skipping OS-internal procedures)
+... (跳过操作系统内部过程)
 main                              d:\Jai\The_Way_to_Jai\examples\20\20.1_crash.jai:5   
 ```
 
-From it we see that Jai has a crash handler module for runtime support, and that the crash occurred in line (5), which our editor tells us is indeed the line `b := 1/a;`
+从中我们可以看到Jai有一个用于运行时支持的崩溃处理模块，并且崩溃发生在行(5)，我们的编辑器告诉我们这确实是行 `b := 1/a;`
 
-## 20.1 Some general strategies
-Jai or the OS will almost always show a message when a program crashes. To rule out the possibility of a crash with no output, there is this nice trick: have  
+## 20.1 一些通用策略
+Jai或操作系统在程序崩溃时几乎总是会显示一条消息。为了排除没有输出的崩溃可能性，有一个不错的技巧：在 `main()` 的第一行设置  
 `defer print ("Program ended gracefully.\n");`  
-as the very first line in `main()`.  
-That way, if this output is not shown, you know the program ended with a silent crash.  
-*If you don't see this, something bad happened.*
+这样，如果这个输出没有显示，你就知道程序以无声崩溃的方式结束。  
+*如果你看不到这个输出，说明发生了不好的事情。*
 
-### 20.1.1 Print debugging
-Locate the bug to a certain procedure `proc1` by putting `print("Entering proc1");` and `defer print("Exiting proc1");` statements in each procedure that is suspect. 
+### 20.1.1 打印调试
+通过在每个可疑的程序过程中插入 `print("Entering proc1");` 和 `defer print("Exiting proc1");` 语句，将错误定位到某个特定的程序过程 `proc1` 中。
 
 ```jai
-proc1 :: () {  // possibly contains a bug?
+proc1 :: () {  // 可能包含错误？
   print("Entering proc1\n");
   print("var v is %\n", v);
   defer print("Exiting proc1\n");
 }
 ```
 
-When you have found the faulty procedure, display the value of variables with print statements like `print("var v is %\n", v);`  
-Or when it is a pointer use:  `print("pointer ptr points to %\n", <<ptr);`  
-The obvious disadvantage is that this is a lot of work, and the extra lines litter your code.  
-But you can also do this at compile-time! Quickly check the value or type of some variable `var1` in a very hot code path by just letting the compiler print it using 
+当你找到有错误的程序过程后，使用打印语句如 `print("var v is %\n", v);` 显示变量的值。  
+或者当它是一个指针时，使用：`print("pointer ptr points to %\n", <<ptr);`  
+明显的缺点是这需要大量工作，而且额外的行会弄乱你的代码。  
+但你也可以在编译期这样做！只需让编译器打印出某个变量 `var1` 的值或类型，就可以快速检查非常热的代码路径中的变量 `var1` 的值或类型，使用 
 `#run print("value: %, type: %", var1, type_of(var1));`  
-This will not show when you run the program.
-
-### 20.1.2 Assert debugging
-A somewhat better solution is to use assert statements to test conditions (see § 6.1.3). When you know a variable var must have the value val, you can put  
+这不会在你运行程序时显示。
+### 20.1.2 断言调试
+一种稍好的解决方案是使用断言语句来测试条件（参见 § 6.1.3）。当你知道变量 var 必须具有值 val 时，你可以在适当的位置写下  
 `assert(var == val);`  
-at appropriate places.
-When an assert fails, you know something went wrong in the proc in which it executed.
+当断言失败时，你知道在执行该语句的函数中出现了问题。
 
-A big advantage compared to `print` is that you can leave the `assert` statements in your code. This is done by writing `ENABLE_ASSERT=false`, through importing _Basic_ like this:  `#import "Basic"()(ENABLE_ASSERT=false);`  
-(ENABLE_ASSERT is a program parameter for _Basic_, and is by default true, see § 8.7).
-That way you can leave the asserts in your code and they will not be compiled. So there will be no performance penalty, but you can quickly enable them in production code by changing this parameter to true to hunt for a problem!  
-We already showed you the use of assert to catch dereferencing null pointer errors (see § 10.3). Also have a look at the very close relative `#assert` in § 20.2.1
+与 `print` 相比，一个大优势是你可以保留代码中的 `assert` 语句。这是通过编写 `ENABLE_ASSERT=false` 来实现的，例如通过导入 _Basic_ 的方式：`#import "Basic"()(ENABLE_ASSERT=false);`  
+（ENABLE_ASSERT 是 _Basic_ 的一个程序参数，默认为 true，参见 § 8.7）。
+这样你就可以在代码中保留断言，它们不会被编译。因此不会有性能损失，但你可以通过将此参数改为 true 来快速启用它们，以便在生产代码中查找问题！  
+我们已经展示了如何使用断言来捕捉空指针解引用错误（参见 § 10.3）。也请查看 § 20.2.1 中非常类似的 `#assert`。
 
-## 20.2 Debugging compile-time execution
-In principal (although rarely) a program can crash at compile-time execution. But because we can run any normal program also at compile-time, we can examine the crash at compile-time and see if it is easier to find the bug then and there.
-> A remark here: there are some subtle differences between compile-time and run-time execution of code. So it can occur that a run-time bug does not appear at compile-time, for example: string literals can be changed at compile-time, but not in run-time!
+## 20.2 编译期执行调试
+原则上（尽管很少见）程序可能在编译期执行时崩溃。但由于我们可以在编译期运行任何正常程序，因此可以检查崩溃并查看是否更容易在此时找到错误。
+> 一个备注：编译期和运行期代码执行之间有一些微妙的差异。因此可能出现运行期错误在编译期不会出现的情况，例如：字符串字面量可以在编译期更改，但不能在运行期！
 
-### 20.2.1 #assert debugging
-You can also do compile-time asserts with the **#assert** directive.
-These take the form:	`#assert condition message`  
-This only runs at compile time.
+### 20.2.1 #assert 调试
+你也可以使用 **#assert** 指令进行编译期断言。
+这些指令的形式为：`#assert condition message`  
+这仅在编译期运行。
 
-See *20.2_assert.jai*:
+参见 *20.2_assert.jai*:
 ```jai
 #assert true "This will never be shown\n";
 #assert false "I just wanted you to fail\n";
 
-// => at compile-time:
-// Error: Compile-time assertion failed. "I just wanted you to fail"
+// => 在编译期：
+// 错误：编译期断言失败。"I just wanted you to fail"
 
 //     #assert true "This will never show\n";
 //     #assert false "I just wanted you to fail\n";
 
-// Info: In Workspace 2 ("Target Program"), building target 'assert'.
+// 信息：在工作区 2（"目标程序"）中，构建目标 'assert'。
 ```
 
-If the condition is false, the compilation stops and shows:
-	Error: Compile time assertion failed
-	message.  
-This can be used to check that critical conditions are met before compiling and running.
+如果条件为 false，编译会停止并显示：
+	错误：编译期断言失败
+	message。  
+这可用于在编译和运行之前检查关键条件是否满足。
 
-Compile and runtime asserts can be combined as follows (here we want to check that y is different from 0):
+编译期和运行期断言可以结合使用（这里我们想检查 y 是否不等于 0）：
 ```jai
 #if is_constant(y) {  
-    #assert(y != 0);      // Compile-time assertion
+    #assert(y != 0);      // 编译期断言
 } else {
-    assert(y != 0);       // Run-time assertion
+    assert(y != 0);       // 运行期断言
 }
 ```
-
-### 20.2.2 The compile-time interactive Jai debugger
-How can we debug when running at compile-time? Simply add `#run main();` at the start or end of the source code of program 20.1. When you now compile, you get the following output:
+### 20.2.2 编译期交互式 Jai 调试器
+如何在编译期运行时进行调试？只需在程序 20.1 的源代码开头或结尾添加 `#run main();`。当你现在编译时，会得到以下输出：
 ```
 >jai 20.1_crash.jai
-Error: Jai encountered an exception running the program and is terminating.
+错误：Jai 在运行程序时遇到了异常并终止。
 
-Command line arguments:
+命令行参数：
   jai  20.1_crash.jai
 
-This crash happened during compile-time execution of Workspace #2, so it may be a bug
-in the user-level program, not in the compiler.
+此崩溃发生在编译期执行工作区 #2 期间，因此可能是用户程序中的错误，而不是编译器的错误。
 
-Here's a stack trace of the user-level program:
+以下是用户程序的堆栈跟踪：
 
                     main (D:/Jai/The_Way_to_Jai/examples/20/20.1_crash.jai:5,10)
             body of #run (D:/Jai/The_Way_to_Jai/examples/20/20.1_crash.jai:1,6)
 
-If you want to interactively debug crashes in compile-time execution,  
-run the compiler with the -debugger command-line option.
+如果你想在编译期执行时交互式调试崩溃，请使用 -debugger 命令行选项运行编译器。
 ```
 
-Again the output shows us that the problem occurred in line 5. The last line also tells us how to start Jai's **built-in interactive debugger**. Drop into the interactive debugger at the crash site, by starting the compilation with:  
+输出再次显示问题发生在第 5 行。最后一行也告诉我们如何启动 Jai 的 **内置交互式调试器**。通过以下命令在崩溃点进入交互式调试器：
 
 `jai -debugger 20.1_crash.jai`
 
-We now get the same output as before, followed by:
+我们现在得到与之前相同的输出，接着是：
 ```
-    b := 1 / a; // (1) Causes a crash
+    b := 1 / a; // (1) 引发崩溃
 
    3|        binop   v2, v3 / v1
 v3 = 1, v1 = 0
 >
 ```
 
-showing the crash line, with the line of Jai byte code which went wrong, together with the values of the variables! This is enough to solve our trivial problem, but there is also an interactive **debugger prompt >**  
-Typing **?** at the > prompt shows you the possible commands in this debugger:
+显示了崩溃行，以及导致错误的 Jai 字节码行，以及变量的值！这足以解决我们这个简单的错误，但还有一个交互式 **调试器提示符 >**  
+在 > 提示符处输入 **?** 可以查看此调试器中的可用命令：
 ```
-------------------------- Command Help -------------------------
-c, cont, continue: Continue running, without the debugger stopping for each instruction.
+------------------------- 命令帮助 -------------------------
+c, cont, continue: 继续运行，不为每条指令暂停调试器。
 
-n, next: Execute the next instruction.
+n, next: 执行下一条指令。
 
-q, quit: Quit the compiler (closing all workspaces).
+q, quit: 退出编译器（关闭所有工作区）。
 
-r, return, finish: Run until we return from the current procedure.
+r, return, finish: 运行直到从当前过程返回。
 
-v(number): Print that value number. Example: v5.
+v(number): 打印该值编号。例如：v5。
 
-w, where: Show the current call stack.
+w, where: 显示当前调用栈。
 
-?, h, help: Print this help text.
+?, h, help: 打印此帮助文本。
 ----------------------------------------------------------------
 >
 ```
 
-You can see the current call stack with w, show all variable values with vn, and continue execution with n:
+你可以使用 w 查看当前调用栈，使用 vn 显示所有变量值，并使用 n 继续执行：
 ```
 > v3
 v3 = 1
@@ -174,13 +168,12 @@ v1 = 0
 >
 ```
 
-With this tool you can debug every Jai program.
-To debug your entire program in the bytecode debugger, you can do `#run main()`.
+使用此工具可以调试每一个 Jai 程序。
+要使用字节码调试器调试整个程序，你可以执行 `#run main()`。
+### 20.2.3 #dump 指令
+有时在追踪问题时，查看由一个过程生成的字节码可能会很有用。这个字节码可以通过 **#dump** 指令在编译期显示出来：
 
-### 20.2.3 The #dump directive
-Sometimes in tracking a problem it can be useful to examine the byte code generated by a procedure. This byte code is made visible at compile-time by the **#dump** directive:
-
-See *20.6_dump.jai*
+参见 *20.6_dump.jai*
 ```jai
 #import "Basic";
 
@@ -193,12 +186,12 @@ main :: () {
 }
 
 /*
-Disassembly of 'add' at d:/Jai/testing/test.jai:3
-- Stack size 0
+'add' 的反汇编代码位于 d:/Jai/testing/test.jai:3
+- 栈大小 0
 
--------- Basic Block 0 -------- defines v4-20 --------
+-------- 基本块 0 -------- 定义 v4-20 --------
 
-           (no dominating)
+           (无支配)
 
    0|        binop   v4, v1 + v2
    1| return_value   v4 -> 1
@@ -206,14 +199,12 @@ Disassembly of 'add' at d:/Jai/testing/test.jai:3
    */
 ```
 
-We place the directive right before the function body starts (see line (1)). Then the generated byte code is displayed in the compiler output, right before the linker output.
+我们将指令放在函数体开始之前（见行 (1)）。这样生成的字节码会在编译器输出中，链接器输出之前显示出来。
+## 20.3 使用 Visual Studio 的外部调试器调试运行时崩溃
+在 Windows 上，我们希望使用 **Visual Studio**（VS）的外部调试器（要跟随本教程，您必须安装至少 Microsoft Visual Studio Community Edition 2019）。  
+为此，我们需要 _Debug_ 模块。程序 20.3_crash.jai 与 20.1 相同，只是添加了使用 Debug 的代码：
 
-
-## 20.3 Debugging a run-time crash with an external debugger from Visual Studio
-On Windows, we'll want to connect with the external debugger from **Visual Studio**, (VS) which is Windows' flagship IDE (To follow along you'll have to install at least Microsoft Visual Studio Community Edition 2019).   
-To do this, we need the _Debug_ module. Program 20.3_crash.jai is the same as 20.1, only the code for using Debug was added:
-
-See *20.3_crash.jai*:
+查看 *20.3_crash.jai*:
 ```jai
 Debug :: #import "Debug";   // (1)
 #import "Basic";
@@ -222,34 +213,33 @@ main :: () {
     Debug.init();           // (2)
 
     a := 0;
-    b := 1 / a;         // Causes a crash
+    b := 1 / a;         // 引发崩溃
 
-    print("Done!");     // will never be reached!
+    print("Done!");     // 将永远不会到达!
 }
 ```
-This includes line (1) for importing the Debug module, and giving it the `Debug` name, so we can must its proc's with this name. In line (2) at the start of the program, this module is initialized.
-Now compile the Jai program so that a .exe and a .pdb file (called 20.exe and 20.pdb) are generated:  `jai 20.3_crash.jai`
-Then when you run this program, a debugger window will pop up (Choose Just-In-Time debugger on Windows) with the text: "Select a debugger to attach to 20.exe".
-Click OK: this will start up the VS 2019 Debugger.  
-Then Visual Studio starts loading a lot of symbol files for dll’s, this can take a few minutes (this only occurs the first time). Then you'll see a window:
-`Exception thrown: 20.exe has triggered a breakpoint.`  
+这包括第 (1) 行用于导入 Debug 模块，并给它命名为 `Debug`，以便我们可以使用这个名字调用其过程。在第 (2) 行，程序开始时初始化了该模块。
+现在编译 Jai 程序，以生成 .exe 和 .pdb 文件（名为 20.exe 和 20.pdb）：`jai 20.3_crash.jai`
+然后运行此程序时，会弹出一个调试器窗口（在 Windows 上选择即时调试器），显示文本：“选择一个调试器附加到 20.exe”。
+点击 OK：这将启动 VS 2019 调试器。  
+然后 Visual Studio 开始加载许多 dll 的符号文件，这可能需要几分钟（这仅在第一次发生）。然后您会看到一个窗口：
+`异常抛出：20.exe 触发了断点。`  
 
-Close this window, a breakpoint is then hit in Runtime_Support.jai, and the Disassembly screen is shown.
-Enter F10 (or F11) a number of times, and then the following window is shown:
-`Unhandled exception at 0x00007FF654CE074B in 20.exe: 0xC0000094: Integer division by zero.`  
-In the Disassembly window, the statement `b := 1 / a;` is shown, and in the Locals window on the left you see the values of a and b.
-Stop the Debugging session (SHIFT+F5) 
-On closing click OK when VS asks you to save the 20.sln solution file.
+关闭此窗口，然后在 Runtime_Support.jai 中击中了一个断点，显示了反汇编屏幕。
+多次按 F10（或 F11），然后显示以下窗口：
+`未处理的异常在 0x00007FF654CE074B 处的 20.exe：0xC0000094：整数除以零。`  
+在反汇编窗口中，显示了语句 `b := 1 / a;`，在左侧的局部变量窗口中可以看到 a 和 b 的值。
+停止调试会话（SHIFT+F5）  
+关闭时，当 VS 询问您保存 20.sln 解决方案文件时，请点击 OK。
 
-Now open the sln file again (double-click) with VS. Choose "Start with debugging" (F5) from the menu and VS shows the .jai source file on the line where the crash occurs: `Unhandled exception at 0x00007FF6A973BFBB in 20.exe: 0xC0000094: Integer division by zero`. Stop the debugging session.  
-Now you can put breakpoints in the .jai file (click in the grey margin beside a code line). Start with Debugging and the VS debugger will stop there. The values of variables are shown in the Debug / Windows / Locals screen. Move forward in the execution with F11 or F10, or with the Debug menu items.
+现在再次打开 sln 文件（双击）使用 VS。从菜单中选择“以调试方式启动”（F5），VS 会显示 .jai 源文件在崩溃发生的行：`未处理的异常在 0x00007FF6A973BFBB 处的 20.exe：0xC0000094：整数除以零`。停止调试会话。  
+现在您可以在 .jai 文件中设置断点（点击代码行旁边的灰色边距）。开始调试，VS 调试器会在该位置停止。变量的值在 Debug / 窗口 / 局部变量屏幕上显示。使用 F11 或 F10，或使用调试菜单项继续执行。
 
-![VS Debugging](/docs/jai/images/VSdebug1.png)
+![VS 调试](/docs/jai/images/VSdebug1.png)
+## 20.4 调试通用代码
+如果你已经定位到错误发生的位置，可以在 Jai 代码中某个位置附加到调试器。
 
-## 20.4 Debugging general code
-If you have located the neighborhood where the error occurs, it is possible to attach to the debugger somewhere inside the Jai code.
-
-See *20.4_debugging.jai*:
+查看 *20.4_debugging.jai*:
 ```jai
 #import "Basic";
 Debug :: #import "Debug";
@@ -288,52 +278,48 @@ ac: Tokyo
 */
 ```
 
-Insert this code at the line in your program where you want to start the debug session:
+将此代码插入到你希望开始调试会话的程序行中：
 ```
 Debug.attach_to_debugger();
 Debug.breakpoint();
 ```
 
-Now compile and then execute the program. When the breakpoint is reached, a dialog window asks to attach the VS debugger to the running program. Then you enter the session, where you can move with F11 and F10, and so on. Possibly you see assembler, and code from Runtime_support.jai. Eventually, you’ll end up in the Jai program. You can also set new breakpoints in the Jai code.
+现在编译并执行程序。当到达断点时，会弹出一个对话框询问将 VS 调试器附加到正在运行的程序。然后进入调试会话，你可以使用 F11 和 F10 进行导航，等等。你可能会看到汇编代码，以及来自 Runtime_support.jai 的代码。最终，你会进入 Jai 程序。你也可以在 Jai 代码中设置新的断点。
 
-![VS Debugging general code](/docs/jai/images/VSdebug2.png)
+![VS 调试通用代码](/docs/jai/images/VSdebug2.png)
 
-**Exercise**  
-Debug the code of *debugging2.jai* when inside the nested loop i gets the value 3.
+**练习**  
+在嵌套循环中 i 得到值 3 时调试 *debugging2.jai* 的代码。
 
+## 20.5 使用 natvis 调试
+通过使用 natvis 文件，可以使得调试更加方便（特别是对于复合数据结构如数组、结构体、Type_Infos 和一些 Math 模块类型）。
 
-## 20.5 Debugging with natvis
-Debugging can be made a bit nicer (especially for compound data structures like arrays, structs, Type_Infos and some Math module types) with a natvis file for Microsoft Visual Studio.
+natvis 支持文件可以在发行版的 editor_support\msvc\jai.natvis 和 jai.natstepfilter 中找到。安装方法如下：
 
-The natvis support files can be found in the distribution in editor_support\msvc\jai.natvis and jai.natstepfilter.
-Install them as follows:
-
-1. Copy jai.natvis and jai.natstepfilter to "%USERPROFILE%\Documents\Visual Studio 2022\Visualizers" or "C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\Common7\Packages\Debugger\Visualizers" for Visual Studio 19.
-2. When compiling your project, pass -natvis as a parameter to the jai compiler.  For example, "jai first.jai -natvis"
+1. 将 jai.natvis 和 jai.natstepfilter 复制到 "%USERPROFILE%\Documents\Visual Studio 2022\Visualizers" 或 "C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\Common7\Packages\Debugger\Visualizers"（适用于 Visual Studio 19）。
+2. 在编译项目时，将 -natvis 作为参数传递给 jai 编译器。例如，"jai first.jai -natvis"
 
 `jai 20.5_array_of_structs.jai -natvis`
 
-Then run the executable with the Debug instructions as specified in the previous §.
+然后按照前一节所述的调试指令运行可执行文件。
 
-Instructions for how to install or customize a natvis file are available [here](https://docs.microsoft.com/en-us/visualstudio/debugger/create-custom-views-of-native-objects).
-For more info see [this article](https://simoncoenen.com/blog/programming/Natvis).
+有关如何安装或自定义 natvis 文件的说明，请参见 [此处](https://docs.microsoft.com/en-us/visualstudio/debugger/create-custom-views-of-native-objects)。
+如需更多信息，请参见 [这篇文章](https://simoncoenen.com/blog/programming/Natvis)。
+## 20.6 WinDbg 调试工具
+在 Windows 平台上进行调试，一个新的工具是 WinDbg 预览应用，它可在 Microsoft Store 中免费获取（处于预览阶段）。它可以用于调试内核模式和用户模式代码，分析崩溃转储，并在代码执行时检查 CPU 寄存器。  
+你可以从 Microsoft Store 免费下载它（https://apps.microsoft.com/store/detail/windbg-preview/9PGJGD53TN86），无需安装 Visual Studio 即可获得良好的调试体验。
 
-## 20.6 The WinDbg debugging tool
-For debugging on the Windows platform, a new tool is the WinDbg Preview app, which is in preview (for free) available from the Microsoft Store. It can be used to debug kernel-mode and user-mode code, analyze crash dumps, and examine the CPU registers while the code executes.  
-You can download it from the Microsoft Store for free at (https://apps.microsoft.com/store/detail/windbg-preview/9PGJGD53TN86), giving you a decent debugging experience without having to install Visual Studio.
+编译你的源文件并启动可执行文件。
+从菜单栏中选择“文件” -> “开始调试” -> “启动可执行文件”。  
+打开源文件以打开 .jai 源文件，在其中你可以设置断点并逐步执行代码。使用“局部变量”和“监视”窗口来监控变量：  
 
-Compile your source file and start the executable.
-From the File menu, Start Debugging, Launch Executable.  
-Open source file to open the .jai source file, where you can put breakpoints and step through your code. Use the Locals and Watch windows to monitor variables:  
+![WinDbg 窗口](/docs/jai/images/WinDbg.png)
 
-![WinDbg window](/docs/jai/images/WinDbg.png)
+如需更多关于 Windows 调试的信息，请参阅（https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/debugger-download-tools）。
 
-For more info on Windows debugging, consult (https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/debugger-download-tools).
+## 20.7 一些通用信息
+_Basic_ 模块提供了一个内置的内存调试器，详见 § 21.4 中的使用方法。
 
-## 20.7 Some general info
-The _Basic_ module provides an in-built memory debugger, see § 21.4 for how to use it.
+对于 Linux 和 macOS，正在构建一个名为 **Smash** 的用 Jai 编写的调试器：[Smash](https://github.com/rluba/smash)。
 
-For Linux and macOS a debugger written in Jai called **Smash** is being built: [Smash](https://github.com/rluba/smash).
-
-Jonathan Blow uses Visual Studio for debugging the compiler (C++), and uses [RemedyBG](https://remedybg.itch.io/remedybg) for debugging the Sokoban game.    
-
+Jonathan Blow 使用 Visual Studio 来调试编译器（C++），并使用 [RemedyBG](https://remedybg.itch.io/remedybg) 来调试 Sokoban 游戏。

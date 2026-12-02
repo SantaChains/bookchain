@@ -3,15 +3,15 @@ title: 18A Arrays
 section: 数组与字符串
 ---
 
-# Chapter 18 - Arrays
+# 第 18 章 - 数组
 
-Arrays are the work horses of Jai. Whenever you need a series of items of the same type that are packed together in memory for maximum performance, use an **array**.  
-Another definition of an array could be: an indexed list of values.  
-Because in almost all cases all items of an array are of the same type, an array is called a _homogeneous_ type. But if you really want to, you can make an array with item type Any (see § 9.4 and § 16.1). Such an array could contain very different kinds of data, but is probably not very useful.    
-Arrays are a datatype built into the compiler, to improve performance and avoid some of the errors common in C ("C’s biggest mistake is conflating pointers with arrays", Jon Blow).   
-Jai supports both static (fixed) and dynamic arrays, and array views.
-Module _Preload_ defines an array type as:
- 
+数组是 Jai 的主要工具。每当您需要一组相同类型的项，并且这些项在内存中紧密打包以获得最佳性能时，使用一个 **数组**。  
+数组的另一个定义可以是：一个通过索引访问的值列表。  
+由于在几乎所有情况下，数组中的所有项都是相同类型，因此数组被称为 _同构_ 类型。但如果您真的想的话，也可以创建一个项类型为 Any 的数组（参见第 9.4 节和第 16.1 节）。这样的数组可以包含非常不同的数据类型，但可能并不太有用。  
+数组是一种内置在编译器中的数据类型，以提高性能并避免 C 语言中常见的某些错误（“C 的最大错误是将指针与数组混为一谈”，Jon Blow）。  
+Jai 支持静态（固定）数组和动态数组，以及数组视图。  
+模块 _Preload_ 将数组类型定义为：
+
 ```jai
 Array_Type :: enum u32 {
         FIXED     :: 0;
@@ -19,9 +19,8 @@ Array_Type :: enum u32 {
         RESIZABLE :: 2;
     } 
 ```
-
-## 18.1. Array literals
-See *18.1_array_literals.jai*:
+## 18.1. 数组字面量
+见 *18.1_array_literals.jai*:
 
 ```jai
 #import "Basic";
@@ -36,28 +35,28 @@ Good_Fruit :: enum {
 }
 
 main :: () {
-    numbers := int.[1, 3, 5, 7, 9];  // (1) array literal
-    // numbers2 := .[1, 3, 5, 7, 9]; // (1B) => Error: This declaration is bound to a struct or array literal that did not specify its type, so there is no way to know its type.
+    numbers := int.[1, 3, 5, 7, 9];  // (1) 数组字面量
+    // numbers2 := .[1, 3, 5, 7, 9]; // (1B) => 错误：此声明绑定到一个未指定类型的结构体或数组字面量，因此无法确定其类型。
     print("count is %, and data is %.\n", numbers.count, numbers.data); // (2)
     // => count is 5, and data is f8_01ba_f828.
     print("%\n", type_of(numbers)); // (3) => [5] s64
-    print("%\n", type_of([4]int) == type_of([5]int)); // (4) => true because both are Type
+    print("%\n", type_of([4]int) == type_of([5]int)); // (4) => true 因为两者都是 Type
 
-    // Error when defined as follows:   
+    // 定义如下时会出错：   
     // numbers2: []int = .[1, 3, 5, 7, 9];   // (4B)
     // numbers2[2] = 42;
     /*
-    The program crashed because of an access violation writing location 0x7ff69f8aa118.
-    This address is in the read only section .rdata of the program.
-    A common mistake is to write to a constant string or array, 
-    which is put by the compiler in a read only section of the program.
+    程序崩溃是因为写入了只读区域 0x7ff69f8aa118 的位置。
+    该地址位于程序的只读区域 .rdata 中。
+    一个常见错误是向常量字符串或数组写入，
+    这些由编译器放置在程序的只读区域中。
     */
 
-    // empty array literal:
+    // 空数组字面量：
     emp := string.[]; // (5)
     print("% - %\n", emp.count, emp.data); // => 0 - null
     // arr1 : [4]float = float.[10.0, 20.0, 1.4, 10.0]; // (6)
-    // shorter:
+    // 更短的写法：
     arr1: = float.[10.0, 20.0, 1.4, 10.0];
     print("arr1 is % \n", arr1); // (7) => arr1 is [10, 20, 1.4, 10]
     print("The 3rd item is %\n", arr1[3]); // (8) => The 3rd item is 10
@@ -86,28 +85,25 @@ main :: () {
 }
 ```
 
-In line (1) we define an int array literal, in general the syntax is: `type.[item1, ..., itemn]`  
-Line (1B) shows that indicating the type as prefix is necessary.
-Every array has a `count` and `data` field (see § 18.4.2 and 18.5): the count gives the number of items in the array, and data is a pointer to the 1st item.  
-As we see from line (3), it's type is `[5] s64`, [] is the typical array notation, 5 is the count (or size), and s64 is the items type, which is equivalent to int.  
-This type shows that the array literal is in fact a **static array**. Line (4) shows that [4]int and [5]int have the same type Type. Empty array literals will have their count pointer not set to 0; their data pointer is guaranteed to be null.  
-When trying to define an array literal as in (4B), note that you cannot change any items, because it is stored as read-only!  
+在行 (1) 中我们定义了一个 int 数组字面量，一般语法是：`type.[item1, ..., itemn]`  
+行 (1B) 显示了在字面量前指定类型是必要的。
+每个数组都有一个 `count` 和 `data` 字段（参见 § 18.4.2 和 18.5）：`count` 表示数组中的元素个数，`data` 是指向第一个元素的指针。  
+从行 (3) 可以看出其类型是 `[5] s64`，`[]` 是典型的数组表示法，5 是元素个数（或大小），`s64` 是元素类型，等同于 int。  
+这种类型表明数组字面量实际上是一个 **静态数组**。行 (4) 显示 [4]int 和 [5]int 具有相同的类型 Type。空数组字面量的 count 指针不会被设置为 0；其 data 指针保证为 null。  
+当尝试像 (4B) 那样定义数组字面量时，需要注意不能更改任何元素，因为它被存储为只读！
+在第(6)行我们看到一个类型声明的静态数组，然后初始化为一个数组字面量。定义可以包含完整的类型，但也可以进行推断。在第(7)行我们看到数组可以作为一个整体进行打印。  
+第(8)和(9)行告诉我们我们可以读取第i个元素作为`arr[i]`，并使用`arr[i] = new_val`来更改其值。  
+在第(10)行使用枚举值创建了一个数组字面量。
 
-In line (6) we see a typed declaration of a static array, which is then initialized to an array literal. The definition can include the complete type, but this can also be inferred. In line (7) we see that an array can simply be printed out as a whole.  
-Lines (8) and (9) tell us that we can read out the i-th item as `arr[i]`, and change its value with `arr[i] = new_val`.
-In line (10) an array literal is created with the values of an enum.
-
-**Typing of array literals**
-When passed to or returned from a proc where the array type is indicated, array literals can be untyped like .[1, 2, 3, 4, 5], otherwise they have to be typed.
-To return an empty array from a proc, use: `return .[]`
-
-## 18.2. For loop over arrays
-Looping over an array while processing each item is made extremely easy with a for-loop, which works for all kinds of arrays. From line (11) we see that we still have the `it` variable, which takes in the value of the item in each iteration. But now we have also the `ìt_index` variable, which gives for each item its index position in the array:
+**数组字面量的类型**
+当传递给或从一个标明数组类型的proc中返回时，数组字面量可以不带类型，如.[1, 2, 3, 4, 5]，否则必须带类型。
+要从一个proc中返回一个空数组，使用：`return .[]`
+## 18.2. 对数组的 for 循环
+使用 for 循环来遍历数组并处理每个元素变得非常简单，这种循环适用于各种类型的数组。从第(11)行我们可以看到，我们仍然有 `it` 变量，它在每次迭代中接收元素的值。但现在我们还有一个 `it_index` 变量，它为每个元素提供其在数组中的索引位置：
 `it == array[it_index]`
-starting from 0 like in all C-like languages. See § 18.3.1 and 18.6  for more examples.
-
-## 18.3. Static arrays
-See *18.2_static_arrays.jai*:
+索引从 0 开始，与所有 C 类语言相同。有关更多示例，请参见 § 18.3.1 和 18.6。
+## 18.3. 静态数组
+见 *18.2_static_arrays.jai*:
 
 ```jai
 #import "Basic";
@@ -119,9 +115,9 @@ Vector3 :: struct {
 Object :: struct { member: int #align 64; }
 
 main :: () {
-    a : [4] u32;      // (1) A static array of 4 u32 integers.
-    b : [30] float64; // An array of 30 float64's.
-    arr1 : [50] int;  // array of 50 integers
+    a : [4] u32;      // (1) 一个包含 4 个 u32 整数的静态数组。
+    b : [30] float64; // 一个包含 30 个 float64 的数组。
+    arr1 : [50] int;  // 包含 50 个整数的数组
     i := 5;
     print("%-th item is: %\n", i, arr1[i]); // (2) => 5-th item is: 0
     print("The array a is by default initialized to %\n", a); // (3)
@@ -152,10 +148,10 @@ main :: () {
     print("\n");
  
     N :: 100;
-    static_array : [N]int;      // (5) static array of size N
+    static_array : [N]int;      // (5) 大小为 N 的静态数组
     print("static_array has the size: %\n", static_array.count);
     // => static_array has the size: 100
-    // Filling an array:
+    // 填充数组：
     for 0..static_array.count-1 {  // (6)
         static_array[it] = it;
     }
@@ -169,14 +165,14 @@ main :: () {
     // => It's size is: 800 bytes
 
     // print("% \n", static_array[100]); // (6B)
-    // => Error: Subscript is out of array bounds. 
-    // (The attempted index is 100, but the highest valid index is 99.)
+    // => Error: 下标超出数组边界。 
+    // (尝试的索引是 100，但最大的有效索引是 99。)
     N2 :: 100;
     // print("% \n", static_array[N2]); // (6C)
-    // => Error: Subscript is out of array bounds. 
+    // => Error: 下标超出数组边界。 
     n := 100;
     // print("% \n", static_array[n]); // (6D)
-    // at run-time => Array bounds check failed. ...
+    // 运行时 => 数组边界检查失败。 ...
 
     M :: 4;
     arr2 : [M]Any;      // (7)
@@ -184,14 +180,14 @@ main :: () {
     arr2[1] = 42;
     arr2[2] = Vector3.{1, 2, 3};
     print("arr2 is %\n", arr2);
-    // => arr2 is ["Hello", 42, {1, 2, 3}, (zero-initialized Any)]
+    // => arr2 is ["Hello", 42, {1, 2, 3}, (零初始化的 Any)]
 
     if arr2 {           // (8)
         print("arr2 is NOT empty\n"); // => arr2 is NOT empty
     }
 
-    // Heap-allocated static arrays:
-    arr_heap := NewArray(4, float); // (9) will heap-allocate an array of 4 floats; from module _Basic_
+    // 堆分配的静态数组：
+    arr_heap := NewArray(4, float); // (9) 将堆分配一个包含 4 个 float 的数组；来自模块 _Basic_
     defer array_free(arr_heap);   // (10)
     print("%\n", arr_heap); // => [0, 0, 0, 0]
     arr_align := NewArray(500, int, alignment=64); // (10B)
@@ -201,7 +197,7 @@ main :: () {
     assert(cast(int)(*object_array[1]) % 64 == 0);
     assert(cast(int)(*object_array[10]) % 64 == 0);
  
-    // Allocation with New:
+    // 使用 New 分配：
     arr_heap2 := New([3] int);    // (11)
     print("% \n", arr_heap2);     // => 202_bdf0_8d50
     defer free(arr_heap2);        // (12)
@@ -209,95 +205,91 @@ main :: () {
     print("arr_heap2: %\n", << arr_heap2);  // (14) => arr_heap2: [0, 1, 4]
 }
 ```
+数组字面量实际上就是静态（或固定大小或固定）数组。静态数组是大小在编译期已知的数组。它们声明方式如下：`arr_name: [count]type`  
+参见第(1)行及后续的具体示例。数组的元素默认初始化为其零值（见第(3)行）。从第(4)行开始的示例显示，元素可以逐个初始化，但如果值是常量，我们可以使用数组字面量更简短地完成初始化。大小（或计数）也可以是常量，如第(5)行所示。  
+数组`arr`的索引范围从0到`arr.count - 1`。
 
-Array literals are in fact static (or fixed-size or fixed) arrays. Static arrays are arrays where the size is known at compile time. They are declared like this:  `arr_name: [count]type`    
-See some concrete examples in lines (1) and following. The items of an array are by default initialized to their zero-value (see line (3)). The example starting in line (4) shows that the items can be initialized one by one, but if the values are constant, we know that it can be done shorter with an array literal. The size (or count) can also be a constant, as indicated in line (5).  
-The indices of an array arr range from 0 to `arr.count - 1`. 
-
-**Exercises**
-1) What is the size of an array of type [100_000]void?
-(see void_array.jai)
-2) Given the following struct definition:  
+**练习**
+1) 类型为[100_000]void的数组大小是多少？
+（见void_array.jai）
+2) 给定以下结构体定义：  
 ```jai
 Thing :: struct {
     x: int; @amount
 }
 ```
-Extract the note of field x in one line of code.  
-(see § 15.5 - solution is extract_node.jai)
+用一行代码提取字段x的注释。  
+（见§ 15.5 - 解答见extract_node.jai）
+### 18.3.1 使用 for 循环设置数组
+第 (4C) 行及后续行展示了多种使用 for 循环遍历数组的方式，无论是使用它和/或它_index，还是使用自己的变量来表示元素和/或索引。
+因此你可以对这个范围进行 for 循环：`for 0..arr.count-1 { ... }`，并使用 `it` 变量来初始化数组，如第 (6) 行所示。（尝试一下 `for arr` 是否在此处有效）。
+第 i 个元素的字节大小由 `size_of(arr[i])` 给出。
+第 (7) 行表明，如果你想创建一个包含不同类型元素的数组，可以使用 Any 作为数组类型。
+（语法 `arr2 = Any.["Hello", 42, Vector3.{1, 2, 3}];` 在此处不起作用，错误：尝试在数组字面量中使用非字面量元素！（在索引 0 处））。
 
-### 18.3.1 Setting up an array with a for loop
-Lines (4C) and following show the many different ways to for-loop over an array, either using it and/or it_index, or using own variables for the items and/or the index.
-So you can make a for loop over this range:  `for 0..arr.count-1 { ... }` and initialize the array using the `it` variable as in line (6). (Try out if `for arr` works here).  
-The size in bytes of the i-th item is given by `size_of(arr[i])`.
-Line (7) indicates that you can use Any as the array type if you want to make an array that contains items of different types.   
-(the syntax `arr2 = Any.["Hello", 42, Vector3.{1, 2, 3}];` doesn't work here, Error: Attempt to use a non-literal element inside an array literal! (At index 0.)).
-
-### 18.3.2 Compile-time and run-time bounds check
-If the size of the array and the index are known at compile time a compile-time bounds check will be performed: see line (6B) where it fails, the error is:
-**Error: Subscript is out of array bounds. (The attempted index is 100, but the highest valid index is 99.)**  
-This also works for a constant (6C), but not for a variable like in (6D). Then the code compiles, but we get a run-time panic:
-`Array bounds check failed. (The attempted index is 100, but the highest valid index is 99). Site is d:/Jai/The_Way_to_Jai/examples/18/18.2_static_arrays.jai:46.        
-Panic.
-The program crashed. Printing the stack trace:
+### 18.3.2 编译期和运行期边界检查
+如果数组的大小和索引在编译期已知，则会执行编译期边界检查：查看第 (6B) 行，它失败，错误是：
+**错误：下标超出数组边界。（尝试的索引是 100，但最高有效索引是 99。）**
+这同样适用于常量（6C），但不适用于变量，如（6D）中的情况。此时代码可以编译，但我们会在运行时遇到恐慌：
+`数组边界检查失败。（尝试的索引是 100，但最高有效索引是 99）。位置是 d:/Jai/The_Way_to_Jai/examples/18/18.2_static_arrays.jai:46.        
+恐慌。
+程序崩溃。打印堆栈跟踪：
 handle_exception                  c:\jai\modules\Runtime_Support_Crash_Handler.jai:211
- ... (skipping OS-internal procedures)
+ ... （跳过操作系统内部过程）
 debug_break                       c:\jai\modules\Runtime_Support.jai:8
 my_panic                          c:\jai\modules\Runtime_Support.jai:136
 __array_bounds_check_fail         c:\jai\modules\Runtime_Support.jai:185
 main                              d:\Jai\The_Way_to_Jai\examples\18\18.2_static_arrays.jai:46_`
 
 **#no_abc**
-An array bounds check makes your code more robust, but costs in performance.
-Use the #no_abc directive to disable the array bounds check in a proc in a production build:
+数组边界检查使你的代码更健壮，但会带来性能损耗。
+使用 #no_abc 指令在生产构建的 proc 中禁用数组边界检查：
 `proc1 :: () #no_abc { }`   
-Alternatively you can use the `array_bounds_check` build option (see § 30.4). 
+或者你可以使用 `array_bounds_check` 构建选项（参见 § 30.4）。
 
-### 18.3.3 Using an array as a boolean
-Line (8) shows that we can use an array as a bool (condition): an array that is not empty is true.
+### 18.3.3 将数组用作布尔值
+第 (8) 行显示我们可以将数组用作布尔值（条件）：非空数组为 true。
+### 18.3.4 在堆上分配数组
+我们可以使用模块 _Basic_ 中的 **NewArray** 过程强制编译器在堆上分配数组：`arr_heap := NewArray(4, float);`（见第9行）
+此过程还为参数如 initialized、allocator 和内存对齐提供了默认值。
+在第10B行中，我们看到如何通过第三个参数 `alignment=64` 来实现数组的缓存对齐，这使得数组64位缓存对齐，对于较大的数组尤其有用。第10D行及后续的断言证明了对齐数组 `object_array` 的正确性。
 
-### 18.3.4 Allocating an array on the heap
-We can force the compiler to allocate an array on the heap with the **NewArray** procedure from module _Basic_: `arr_heap := NewArray(4, float);` (see line (9))
-This proc also has some default vales for arguments like initialized, allocator, and memory alignment.  
-In line (10B) we see how we can cache-align an array with the 3rd argument `alignment=64`, which makes the array 64-bit cache aligned and is especially useful for larger arrays. This is proven for the aligned array `object_array` by the assertions in line (10D) and following.
-
-Releasing the memory when the array is no longer in use must be done by the developer with defer `array_free` (see line (10)).  
-A more familiar and consistent syntax using `New` and `free` is shown in line (11):  
+当数组不再使用时，必须由开发者使用 defer `array_free` 来释放内存（见第10行）。
+更熟悉且一致的语法使用 `New` 和 `free`，如第11行所示：
 `arr_heap2 := New([3] int);`
-For releasing the memory, simply use `defer free(arr_heap2);`.
-The difference with NewArray is that New returns a pointer. To print the array, you must now dereference the pointer, as in line (14).  
-Also use << to change any item in the array, as in line (13): `(<<arr_heap2)[it] = ...`
+释放内存时，只需使用 `defer free(arr_heap2);`。
+与 NewArray 的不同之处在于，New 返回的是一个指针。要打印数组，现在必须解引用该指针，如第14行所示。
+同样，使用 << 来修改数组中的任何元素，如第13行所示：`(<<arr_heap2)[it] = ...`
 
-_Performance_:
-Arrays are built into the compiler so that they are very fast. The array items can be very efficiently (contiguously) stored, packed together on the stack for small arrays.
+_性能_：
+数组被内置到编译器中，因此非常快速。数组元素可以非常高效（连续）地存储，对于小数组，可以打包在栈上。
+## 18.4. 动态数组
+我们之前看到的静态数组大小是固定的：一旦编译器知道大小，就无法扩大，因此不能添加任何元素。
+Jai（不同于 C）也支持**动态**或**可变大小的数组**，其中大小在编译期未知，可以在运行时增长（改变）。数组的元素以及数组的大小都存储在堆内存中，更具体地说，是存储在上下文默认分配器分配的内存中（见 § 21）。
 
-## 18.4. Dynamic arrays
-The static arrays we've seen until now were fixed in size: after the size is known to the compiler, they cannot be enlarged, so no items can be added.
-Jai (unlike C) also has **dynamic** or **resizable arrays** , where the size is not known at compile-time and can grow (change) at runtime. Their items as well as the arrays size are stored in heap memory, more specifically in the memory allocated by the context's default allocator (see § 21).
-
-See *18.3_dynamic_arrays.jai*:
+参见 *18.3_dynamic_arrays.jai*：
 
 ```jai
 #import "Basic";
 
 main :: () {
-    arrdyn : [..]int;          // (1) dynamic array of integers.
+    arrdyn : [..]int;          // (1) 动态整数数组。
     another_array : [..]int;
     another_array2 : []int;        
-    b : [..]string;            // (2) dynamic array of strings.
+    b : [..]string;            // (2) 动态字符串数组。
 
-    // clean up memory
+    // 清理内存
     defer array_free(arrdyn);     // (3)
     defer array_free(another_array);   // (4)
     defer array_free(another_array2);  
     defer array_free(b);   // 
     
-    array_add(*arrdyn, 5);  // (5) Add 5 to the end of arrdyn
-    array_add(*arrdyn, 9);  // Add 9 to the end of arrdyn
-    array_add(*arrdyn, 13); // Add 13 to the end of arrdyn
+    array_add(*arrdyn, 5);  // (5) 将 5 添加到 arrdyn 的末尾
+    array_add(*arrdyn, 9);  // 将 9 添加到 arrdyn 的末尾
+    array_add(*arrdyn, 13); // 将 13 添加到 arrdyn 的末尾
     print("arrdyn is: %\n", arrdyn); // => arrdyn is: [5, 9, 13]
     
-    print("%\n", array_find(arrdyn, 5));  // (6) => true -  looks for 5 in arrdyn
+    print("%\n", array_find(arrdyn, 5));  // (6) => true - 在 arrdyn 中查找 5
 
     for arrdyn {
         if it == 5 remove it;       // (7)
@@ -305,66 +297,63 @@ main :: () {
     print("arrdyn is: %\n", arrdyn); // => arrdyn is: [13, 9]
 
     print("another_array is: %\n", another_array); // => another_array is: []
-    array_copy(*another_array, arrdyn); // (8) copy arrdyn into another_array
+    array_copy(*another_array, arrdyn); // (8) 将 arrdyn 复制到 another_array
     print("another_array is: %\n", another_array); // => another_array is: [13, 9]
     another_array2 = array_copy(arrdyn); // (8B)
     print("another_array2 is: %\n", another_array2); // => another_array2 is: [13, 9]
  
 
-    array_reset(*arrdyn);  // (9) Reset (empties) arrdyn
+    array_reset(*arrdyn);  // (9) 重置（清空）arrdyn
     print("arrdyn is: %\n", arrdyn); // => arrdyn is: []
 
-    // filling an array:
+    // 填充数组：
     N :: 100;
     for 0..N-1  array_add(*arrdyn, it);  // (10)
-    // for i: 0..N-1  array_add(*arrdyn, i); // alternative for (10)
+    // for i: 0..N-1  array_add(*arrdyn, i); // (10) 的替代写法
 
     M :: 50;
-    // more performant way:
-    array_reserve(*arrdyn, M); // (11) - Reserve 50 items!
+    // 更高效的方式：
+    array_reserve(*arrdyn, M); // (11) - 预留 50 个元素！
     for 1..M array_add(*arrdyn, it);  // 
 }
 ```
 
-In the code above lines (1)-(2) declare two dynamic arrays, with the typical syntax:  
+在上面的代码中，行 (1)-(2) 声明了两个动态数组，使用典型的语法：  
 `[..]type`  
-To release memory, use the `array_free` proc (line (3)).
-To add one or several item(s) (see § 18B) at a time, use the `array_add` proc with a pointer to the array, and the item(s) as arguments (see lines (5) and following). If you want your array to only contain unique items, use `array_add_if_unique` instead. 
-You can get the last item of an array with `peek` without changing the array (5B), `pop` in (5C) is the same but effectively removes the last item.
+使用 `array_free` 函数（行 (3)）来释放内存。
+要一次添加一个或多个元素（参见 § 18B），使用 `array_add` 函数，传入指向数组的指针和元素（参见行 (5) 及其后的内容）。如果你想让数组只包含唯一元素，使用 `array_add_if_unique` 替代。
+你可以使用 `peek` 获取数组的最后一个元素而不改变数组（5B），`pop`（5C）则相同但实际移除了最后一个元素。
+### 18.4.1 动态数组有用的函数
+要检查一个元素是否存在于数组中，使用 `array_find`（见第(6)行），如果找到该元素则返回 true，否则返回 false。  
 
-### 18.4.1 Useful procs for dynamic arrays
-To check if an item is present in the array use `array_find` (see line (6)), which returns true if the item is found, false otherwise.  
+从动态数组中移除元素使用 `remove` 函数，如第(7)行所示：我们想要移除值为 5 的元素，因此遍历数组，用它 == 值进行 if 判断，如果为真则移除。此函数用于在遍历数组时安全地移除元素（它只在 for 循环内部起作用），这在其他语言中常常是一个问题。   
+注意：
+- 此函数不适用于固定大小的数组！  
+- 此函数执行的是无序移除，被移除的元素会被最后一个元素替换（实际上：与最后一个元素交换，然后移除最后一个元素）。移除操作的时间复杂度为常数 O(1)。
+（如需有序移除，请参见 § 18B。） 
 
-Removal of items within a dynamic array is done with the `remove` proc, as in line (7): we want to remove the item with value 5, so we loop over the array, if-test with it == value, and if true, remove it. This proc is used to safely remove elements while iterating through an array (it works only inside a for loop), which is often a problem in other languages.   
-Notes:
-- This proc does not work for fixed-size arrays!  
-- This proc does an unordered remove, the removed item is replaced with the last item (in fact: a swap with the last item, and then a remove of the last element). The remove happens in constant time O(1).
-(For an ordered remove, see § 18B.) 
+要将一个数组复制到另一个数组中，使用 `array_copy`，如第(8)行或第(8B)行所示。  
+要完全清空一个动态数组，使用 `array_reset` 函数，如第(9)行所示。
 
-To copy an array into another array, use `array_copy`, as in lines (8) or (8B).
-To empty a dynamic array completely, use the `array_reset` proc, as in line (9).
+请注意，每当需要在函数中修改数组时，你需要给它一个指向数组的指针。像 `array_find` 这样的函数不需要，因为它只是读取数组。  
+在第(10)行中，我们通过一个简单的 for 循环来填充动态数组，但不是一种高效的方式：每次调用 array_add 时，都需要为新元素获取一个内存位置。更好的做法是使用 `array_reserve`，如第(11)行所示。在这里，你估计数组需要多少个元素，并将这个数值作为参数传递给函数，以便从一开始就完全预分配初始内存。  
 
-Notice that whenever you need to change an array in a proc, you need to give it a pointer to the array. A proc like array_find doesn't need that, because it only reads through the array.  
-In line (10) we fill up a dynamic array in a simple for loop, but not in an efficient way: at each array_add call, a memory location must be acquired for the new item. It is far better to use `array_reserve` as in line (11). Here you estimate how many items your array will need,giving this as a parameter to the proc, so that this initial memory can be pre-allocated in its entirety from the start.  
-
-### 18.4.2 Internal definition of a dynamic array
-This is found in module _Preload_; again it is a struct, which takes up 40 bytes:
+### 18.4.2 动态数组的内部定义
+这在模块 _Preload_ 中定义；它仍然是一个结构体，占用 40 字节：
 
 ```jai
 Resizable_Array :: struct {
-    count      : s64;        // Signed so that for 0..count-1 it works
+    count      : s64;        // 有符号类型，以便在 0..count-1 范围内使用
     data       : *void;
     allocated  : s64;        // (1)
     allocator  : Allocator;  // (2)
 }
 ```
 
-`allocated` in (1) tells how many bytes are reserved at the moment.  
-`allocator` in (2) is a pointer to the memory allocation mechanism we use for this particular array (see § 21).
-
-
-## 18.5. Array views
-See *18.4_array_view.jai*:
+(1) 中的 `allocated` 表示当前已预留的字节数。  
+(2) 中的 `allocator` 是指向我们用于该数组的内存分配机制的指针（参见 § 21）。
+## 18.5. 数组视图
+查看 *18.4_array_view.jai*:
 
 ```jai
 #import "Basic";
@@ -378,7 +367,7 @@ main :: () {
     print("%\n", static_array); // (1B) => [0, 1, 2, 42, 4, 5]
 
     arrp: *int = arrv.data;
-    arrp += 1; // incrementing pointer arrp by 1 adds 8 to the pointer
+    arrp += 1; // 增加指针 arrp 1 会将指针增加 8
 
     arrv2: []int = int.[1,2,3,4,5]; // (2)
     print("arrv2 is %\n", arrv2); // => arrv2 is [1, 2, 3, 4, 5]
@@ -386,46 +375,45 @@ main :: () {
     for 1..7 array_add(*a, it);  
     v: [] int = a;                  // (3)
     print("v is %\n", v); // => v is [1, 2, 3, 4, 5, 6, 7]
-    // create a view on a part of an array, for example from index 2 to 4: [3, 4, 5]
+    // 创建一个数组视图，例如从索引 2 到 4：[3, 4, 5]
     v.data += 2;
     v.count = 3;
     print("v is %\n", v);  // (4) => v is [3, 4, 5]
     // print("%\n", arrv[6]); // (5)
-    // => Array bounds check failed. (The attempted index is 6, but the highest valid index is 5).
+    // => 数组边界检查失败。 (尝试的索引是 6，但最高有效索引是 5)。
 }
 ```
 
-An **array view** is like the name says, a view on an underlying array in memory; so it uses that memory. It allocates no memory of its own, so no need to free it. In lines (1)-(3) above, we define array views arrv, arrv2 and v (a view on a dynamic array). They are all of type **[]int**  
-_Preload_ defines an array view as:  
+一个**数组视图**就像名字所说，是对内存中基础数组的一个视图；因此它使用该内存。它不会自行分配内存，因此不需要释放。在上面的 (1)-(3) 行中，我们定义了数组视图 arrv、arrv2 和 v（一个动态数组的视图）。它们的类型都是 **[]int**  
+_Preload_ 将数组视图定义为：  
 ```jai
 Array_View_64 :: struct {
-    count     : s64;  // Signed so that if we do for 0..count-1 it works...   
+    count     : s64;  // 带符号，这样当我们执行 for 0..count-1 时会正常工作...
     data      : *u8;
-} // takes up 16 bytes
+} // 占用 16 字节
 ```
 
-Array views are also bounds-checked, but at run-time: see line (5). The program crashes and a stack trace is printed.
+数组视图也进行边界检查，但是在运行时：见 (5) 行。程序崩溃并打印堆栈跟踪。
 
-### 18.5.1 Changing the view and the base array
-In line (1B) we show that you can change the underlying array by manipulating the view with the normal index notation.
-`data` is a pointer to the base data in memory. So by adding an offset to this pointer, and changing the count of the view, the view changes as we want (see line (4)). We can take a slice of the base array.  
-But this can also be dangerous: if count exceeds the bounds of the array, you can read and possibly rewrite adjacent memory parts, which are perhaps not initialized and may or may not belong to your program! 
-This is the first example of pointer arithmetic we encounter in Jai. Needless to say you must be very careful to stay within the memory limits of the base array.
->  Incrementing a pointer by 1 adds 8 to the pointer, since a 64-bit integer consists of 8 bytes. The increment for a pointer depends on the size of the data the pointer points to. 
+### 18.5.1 修改视图和基础数组
+在 (1B) 行中，我们展示了如何通过使用正常的索引表示法操作视图来修改基础数组。
+`data` 是指向内存中基础数据的指针。因此，通过将该指针加上偏移量，并修改视图的计数，视图就会按照我们想要的方式改变（见 (4) 行）。我们可以对基础数组进行切片。
+但这也可能很危险：如果计数超过了数组的边界，你可能会读取并重写相邻的内存部分，这些部分可能未初始化，也可能不属于你的程序！
+这是我们在 Jai 中遇到的第一个指针运算示例。 needless to say，你必须非常小心，确保在基础数组的内存限制内操作。
+>  增加指针 1 会将指针增加 8，因为一个 64 位整数由 8 个字节组成。指针的增加取决于指针指向的数据的大小。 
 
-Why are array views important? Besides getting an alternative look on an array without consuming memory, they also allow us to write procedures in a more general way: both static and dynamic arrays are automatically casted to array views if the array view is a parameter, see § 18.8 
-
-### 18.5.2 Misuse of array views with dynamic arrays
-See *18.8_array_view_misuse.jai*:
+为什么数组视图很重要？除了在不消耗内存的情况下获得数组的另一种视角外，它们还允许我们以更通用的方式编写过程：如果数组视图是参数，静态数组和动态数组都会自动转换为数组视图，参见 § 18.8
+### 18.5.2 使用动态数组的数组视图错误
+参见 *18.8_array_view_misuse.jai*:
 
 ```jai
 #import "Basic";
 
 main :: () {
         a: [..] int;
-        for 1..10 array_add(*a, it);  // Just fill a with some values.
-        v: [] int = a;                // Make a view onto a.
-        for 1..10 array_add(*a, it);  // (3) Add more items to a.
+        for 1..10 array_add(*a, it);  // 只是用一些值填充 a。
+        v: [] int = a;                // 在 a 上创建一个视图。
+        for 1..10 array_add(*a, it);  // (3) 向 a 添加更多项。
 
         for a print("% - ", it);
         // (4) => 1 - 2 - 3 - 4 - 5 - 6 - 7 - 8 - 9 - 10 - 1 - 2 - 3 - 4 - 5 - 6 - 7 - 8 - 9 - 10 - 
@@ -434,13 +422,12 @@ main :: () {
         // => 2487748255840 / 2487748277696 / 3 / 4 / 5 / 6 / 7 / 8 / 9 / 10 /
 }
 ```
-Carefully look at the code above: we define and populate a dynamic array a, then take a view v on it, and then add more items to a. Now if we print out a in (4), everything is ok, but if we print out v in (5), we see the result is bad: it only sees 10 items, and the first two are even corrupt data!  
-The reason for this is that any time you call `array_add` on a, it might move its memory. If you do this after assigning the view v, a problem will arise because since 'a' was possibly moved, v points to the wrong memory location!  
-> So only take an array view on a dynamic array when this will no longer be resized. In general, making a pointer to an item of a dynamic array is not a good idea, because the array can move in memory when its size grows, and then the pointer becomes invalid!
-
-## 18.6. For-loops over arrays: more examples
-(See also *18.1_static_arrays.jai* line (4B) and following for examples with static arrays.)  
-See *18.5_array_for.jai*:
+仔细查看上面的代码：我们定义并填充了一个动态数组 a，然后在它上面创建了一个视图 v，接着又向 a 添加了更多项。现在如果我们打印 a（在 (4) 中），一切正常，但如果打印 v（在 (5) 中），我们会看到结果是错误的：它只看到了 10 个项，而且前两个还是损坏的数据！  
+原因在于每次调用 `array_add` 对 a 进行操作时，它可能会移动其内存。如果你在赋值视图 v 之后这样做，就会出现问题，因为由于 a 可能被移动了，v 指向了错误的内存位置！  
+> 因此，只有在动态数组不再调整大小时，才应对其创建数组视图。通常来说，对动态数组中的项创建指针不是一个好主意，因为当数组大小增长时，数组可能会在内存中移动，从而使指针失效！
+## 18.6. 对数组的 for 循环：更多示例
+（另参见 *18.1_static_arrays.jai* 行 (4B) 及其后的内容，以了解静态数组的示例。）  
+参见 *18.5_array_for.jai*：
 
 ```jai
 #import "Basic";
@@ -453,7 +440,7 @@ main :: () {
     defer array_free(dynamic_array);
 
     for static_array   static_array[it_index] = it;
-    // for 0..static_array.count-1  static_array[it_index] = it; // (1) => Error: Undeclared identifier 'it_index'.
+    // for 0..static_array.count-1  static_array[it_index] = it; // (1) => 错误：未声明的标识符 'it_index'.
     for static_array print("SA item[%] = % - ",  it_index, it);
     // => SA item[0] = 0 - SA item[1] = 1 - SA item[2] = 2 - SA item[3] = 3 - 
     print("\n");
@@ -473,7 +460,7 @@ main :: () {
     print("\n");
     
     for n: static_array     print("% - ", n); // (2) => 0 - 1 - 2 - 3 
-    // for n: static_array     print("% - ", it); // => Error: Undeclared identifier 'it'.
+    // for n: static_array     print("% - ", it); // => 错误：未声明的标识符 'it'.
     print("\n");
 
     for value, index: dynamic_array {         // (3)
@@ -482,63 +469,60 @@ main :: () {
     // => DynArray[0] = 4 - DynArray[1] = 5 - DynArray[2] = 6 - DynArray[3] = 7 -
     print("\n");
 
-    // changing an array:
+    // 修改数组：
     arr := int.[1, 2, 3, 4, 5];
-    // take all the values in an arr and square the items
+    // 取出数组中的所有值并平方每个元素
     for *elem: arr {            // (4)
         val := <<elem;
         <<elem = val * val; 
     }
     print("arr is: %\n", arr); // => arr is: [1, 4, 9, 16, 25]
 
-    // reversing the iteration:
+    // 反向迭代：
     static_array2 := int.[1, 2, 3, 4, 5];
     for < static_array2  print(" % ", it);  // (5)
     // => 5  4  3  2  1
 } 
 ```
 
-We saw in § 18.2 how easy it is to write a for loop over an array and that we now have `it_index` for the position and `it` for the item's value at our disposal.
-In the above code we demonstrate that a for loop over the array works for all three array types. However as shown in line (1), `it_index` is NOT known when a for as a range on 0..arr.count-1 is used, contrary to `it` which is known.  
-The for-loop in line (2) for the dynamic array wouldn't print out anything, if it where not for the `array_add` statements before, that create the dynamic array items.
-You can replace the in-built iteration variable `it` with your own as in line (2):  
+我们在 § 18.2 中看到，编写数组的 for 循环非常简单，并且我们现在可以使用 `it_index` 来表示位置，使用 `it` 来表示元素的值。
+在上面的代码中，我们展示了数组的 for 循环适用于所有三种数组类型。然而，如第 (1) 行所示，当使用 0..arr.count-1 作为范围的 for 循环时，`it_index` 并不已知，而 `it` 是已知的。
+第 (2) 行的动态数组 for 循环如果没有前面的 `array_add` 语句创建动态数组元素，就不会输出任何内容。
+你可以像第 (2) 行那样替换内置的迭代变量 `it` 为自己的变量：  
 `for n: static_array`   
-but then `it` is no longer available.
+但这样 `it` 就不再可用。
 
-### 18.6.1 Named index and value
-You can also replace both `it` and `it_index` with your own variables as in line (3):  
-`for value, index: array_view`      // in that order!
+### 18.6.1 命名的索引和值
+你也可以像第 (3) 行那样替换 `it` 和 `it_index` 为自己的变量：  
+`for value, index: array_view`      // 按此顺序！
+### 18.6.2 用指针迭代数组来修改数组
+it 变量是只读的，不能用来修改数组的元素（试试看！）。查看从第（4）行开始的代码：  
+- `for *elem: arr {}` 我们现在使用一个指针作为迭代变量来遍历数组  
+- `<< elem = val * val` 在循环内部，我们解引用该指针并为其赋新值。  
+这甚至可以更简洁地如第（4B）行所示完成。  
 
-### 18.6.2 Changing an array by iterating with a pointer
-The it variable is read-only, it cannot be used to change the items of an array (try it out!). Look at the code starting in line (4):  
-- `for *elem: arr {}` we now loop over the array with an iteration variable that is a pointer
-- `<< elem = val * val` inside the loop, we dereference that pointer and assign a new value to it.
-This can even be done more succinct as shown in line (4B). 
+因此，可以通过指针或值来迭代；通过值无法修改正在迭代的对象，但通过指针可以。迭代在底层是内置的：编译器深入理解数组，调试器也是如此。  
 
-So iteration can be done by pointer or by value; by value you cannot change that over which you iterate, but by pointer you can. Iteration is built-in at a very low level: the compiler understands arrays in depth, and so does the debugger.
+**练习**  
+(1) 在 for 循环中将数组的值加倍。然后在 while 循环中做同样的事情，并看看哪种更简单（参见 array_double.jai）。  
+(2) 使用模块 _Random_ 用随机整数填充一个静态数组的 16 个元素（参见 random_array.jai）。  
 
-**Exercises**  
-(1) Double the values of an array in a for loop. Then do the same in a while loop and see what is easiest (see array_double.jai).  
-(2) Use module _Random_ to populate a static array of 16 items with random integer numbers (see random_array.jai). 
+### 18.6.3 使用 < 反转 for 循环  
+在第（5）行中，我们看到只需写 `for <` 就可以反转迭代顺序。
+## 18.7. 多维数组
+我们之前遇到的所有数组都是 1 维的，索引从 0 到 array.count-1
+但例如在编写 2D 或 3D 游戏时，我们需要具有这些维度的数组。那么我们如何在 Jai 中定义这些数组呢？
 
-### 18.6.3 Reversing a for loop with <
-In line (5) we see that simply writing a `for <` reverses the iteration order.
-
-
-## 18.7. Multidimensional arrays
-All the arrays we've encountered until now were 1-dimensional, with an index going from 0 to array.count-1
-But for example when writing a game in 2D or 3D, we need arrays with that number of dimensions. So how do we define these in Jai?
-
-See *18.6_multidim.jai*:
+参见 *18.6_multidim.jai*:
 
 ```jai
 #import "Basic";
 
 main :: () {
-    a2 : [4][4] float;    // (1) - 2D static array
+    a2 : [4][4] float;    // (1) - 2D 静态数组
     print("a2 is: %\n", a2); // =>
 //  a2 is: [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
-    b2 : [4][4][4] float; // 3D - static array
+    b2 : [4][4][4] float; // 3D - 静态数组
     print("b2 is: %\n", b2); // =>
 // b2 is: [[[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]],
 //         [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], 
@@ -548,14 +532,14 @@ main :: () {
     print("array3 is: %\n", array3); // => array3 is: [[1, 0], [0, 3]]
     array4 := [2] int.[int.[1,0], int.[0,3]];
 
-    luminance_color_ramp := ([3] float).[.[0,0,0],  // black
-                                         .[0,0,1],  // blue
-                                         .[0,1,1],  // cyan
-                                         .[0,1,0],  // green
-                                         .[1,1,0],  // yellow
-                                         .[1,0,0],  // red
-                                         .[1,0,1],  // magenta
-                                         .[1,1,1]]; // white
+    luminance_color_ramp := ([3] float).[.[0,0,0],  // 黑色
+                                         .[0,0,1],  // 蓝色
+                                         .[0,1,1],  // 青色
+                                         .[0,1,0],  // 绿色
+                                         .[1,1,0],  // 黄色
+                                         .[1,0,0],  // 红色
+                                         .[1,0,1],  // 紫色
+                                         .[1,1,1]]; // 白色
     print("type_of(luminance_color_ramp) is %\n", type_of(luminance_color_ramp));
     // => type_of(luminance_color_ramp) is [8] [3] float32
 
@@ -563,10 +547,9 @@ main :: () {
     // => 0 0 0 / 0 0 1 / 0 1 1 / 0 1 0 / 1 1 0 / 1 0 0 / 1 0 1 / 1 1 1 /
 }
 ```
-Lines (1) and following show some examples of declaration and initialization. Line (2) prints out a 2D-array within a for loop.
-
-## 18.8. Passing an array to a procedure
-See *18.7_array_proc.jai*:
+(1) 及后续行展示了一些声明和初始化的例子。第 (2) 行在 for 循环中打印出一个 2D 数组。
+## 18.8. 向过程传递数组
+参见 *18.7_array_proc.jai*:
 
 ```jai
 #import "Basic";
@@ -589,7 +572,7 @@ add_numbers :: (numbers: [] int) -> int {
 main :: () {
     N :: 4;
     static_array: [N]int = .[0, 1, 2, 3]; 
-    // Printing an array:
+    // 打印数组：
     print_int_array(static_array); // (1)
     // => Array has size 4 - arr[0] = 0 / arr[1] = 1 / arr[2] = 2 / arr[3] = 3 / 
 
@@ -610,23 +593,20 @@ main :: () {
 }
 ```
 
-A function can take an array (or many) as argument. 
-The argument array is typed like an array view: `arr: []int` 
-A pointer to the array as well as its size are passed to the function.  
-See as first example the proc _print_int_array_ . In line (1) it is called with a static array as parameter, and in line (2) with a dynamic array.  
- _Static and dynamic arrays are automatically converted to an array view when passed to a proc with such an argument_.  
-This is extremely useful: array views let us do stuff like calling the same proc for different-sized arrays, like in the previous example.  
-Another example is the _add_numbers_ proc (called in line (3) and following), which takes an array view as an argument and returns the sum of its items.
+一个函数可以接受一个数组（或多个）作为参数。  
+参数数组的类型类似于数组视图：`arr: []int`  
+一个指向数组的指针以及其大小会被传递给函数。  
+第一个例子是过程 _print_int_array_。在行 (1) 中，它以静态数组作为参数被调用，在行 (2) 中，它以动态数组作为参数被调用。  
+静态数组和动态数组在传递给具有此类参数的过程时会自动转换为数组视图。  
+这非常有用：数组视图允许我们对不同大小的数组调用相同的过程，如前一个例子所示。  
+另一个例子是 _add_numbers_ 过程（在行 (3) 及后续调用），它接受一个数组视图作为参数，并返回其元素的总和。
 
-**C's biggest mistake**
-C's biggest mistake is: treating arrays as pointers. When passing an array to a function in C, only the pointer is passed, so that the size information is lost. This results in many bugs, see Walter Bright's article: ["C’s biggest mistake" (dec 2009)](www.drdobbs.com/architecture-and-design/cs-biggest-mistake/228701625).  
-In Jai, arrays do not automatically cast to pointers as in C. Rather, they are like fat or wide pointers that contain a pointer to the start of the array, and the size of the array. Internally, they are a struct (pointer + size). 
-This prevents the many possible bugs resulting from the way C handles this. In Jai the procedure can test that it doesn’t change the array out of bounds, because it knows its size through *arr.count*.
-
-
-
-## 18.9. An array of pointers
-See *18.9_array_pointers.jai*:
+**C 的最大错误**
+C 的最大错误是：将数组当作指针处理。在 C 中传递数组到函数时，只传递了指针，因此丢失了大小信息。这导致了许多 bug，参见 Walter Bright 的文章：["C’s biggest mistake" (2009 年 12 月)](www.drdobbs.com/architecture-and-design/cs-biggest-mistake/228701625)。  
+在 Jai 中，数组不会像 C 那样自动转换为指针。相反，它们类似于宽指针，包含指向数组起始位置的指针以及数组的大小。内部来说，它们是一个结构体（指针 + 大小）。  
+这防止了由于 C 处理方式而导致的许多可能的 bug。在 Jai 中，过程可以测试它是否不会越界地修改数组，因为它通过 *arr.count* 知道数组的大小。
+## 18.9. 一个指针数组
+见 *18.9_array_pointers.jai*:
 
 ```jai
 #import "Basic";
@@ -661,14 +641,13 @@ main :: () {
 }
 ```
 
-Game entities (objects) are most often defined as structs. Each type of entity can have many instances at any time. Because we probably will have thousands of objects, we need to allocate them on the heap with New.  
-A handy way to work with them is to make an array, where each item is a pointer to an entity instance.  
-In our example, arr_dragons is an array of size NR_DRAGONS of pointers to Dragons, the array contains the addresses of the Dragon instances.
+游戏实体（对象）通常被定义为结构体。每种类型的实体在任何时候都可以有多个实例。因为我们可能有成千上万的对象，我们需要使用 New 在堆上分配它们。  
+一种方便的方式来处理它们是创建一个数组，其中每个元素都是指向实体实例的指针。  
+在我们的示例中，arr_dragons 是一个大小为 NR_DRAGONS 的指针数组，指向 Dragon 实例，数组包含 Dragon 实例的地址。
+## 18.10 可变数量的参数 .. 用于一个过程
+这样的过程有时被称为 `variadic`。
 
-## 18.10 Variable number of arguments .. for a procedure
-Such a proc is sometimes called `variadic`.
-
-See *18.10_var_args.jai*:
+参见 *18.10_var_args.jai*:
 
 ```jai
 #import "Basic";
@@ -699,38 +678,37 @@ main :: () {
 }
 ```
 
-A variable number of arguments for a procedure can be specified in the proc header's parameter-list with `..` like in line (1).  
-In general:  `(arg1 = type1, arg2 = type2, ..., args: ..type )`  
-Use a normal parameter list to pass arguments to a variable arguments function, as in line (5).
-Printing out the args argument in line (1B), we see that it is in fact an array: all variable arguments are stored in an array, here with type [] s64.  
+一个过程的可变数量参数可以在过程头的参数列表中使用 `..` 来指定，如第(1)行所示。  
+一般形式为：`(arg1 = type1, arg2 = type2, ..., args: ..type )`  
+使用正常的参数列表传递参数给一个可变参数函数，如第(5)行所示。
+在第(1B)行打印出 args 参数，我们看到它实际上是一个数组：所有的可变参数都存储在一个数组中，这里类型为 [] s64。
 
-The definition above seems to imply that all variable arguments have to be of the same type. You can specify this, but you can also use the Any type as in line (3):  `args: ..Any`  
-so that in fact any type is allowed.  
+上面的定义似乎暗示所有可变参数必须是相同类型。你可以指定这种类型，但你也可以使用 Any 类型，如第(3)行所示：`args: ..Any`  
+这样实际上允许任何类型。
 
-In order to avoid ambiguity, the variable number argument must be the last in the argument list.
+为了避免歧义，可变数量参数必须是参数列表中的最后一个。
 
-Because args is an array, the exact number of arguments is given by `args.count` (line(2)) and you can loop over them with `for args` (line(4)).
+因为 args 是一个数组，参数的确切数量由 `args.count`（第(2)行）给出，你可以使用 `for args`（第(4)行）来遍历它们。
 
-### 18.10.1 Passing an array as a variable argument
-In line (6B) we pass the array arr defined in line (6A) to proc var_args like this:  
-`var_args(..arr);` or `var_args(args = ..arr);`
-This is in fact the same as calling `var_args(1,2,3,4,5,6,7);`. We say that the array items are _spread_ over args.
+### 18.10.1 将数组作为可变参数传递
+在第(6B)行，我们将第(6A)行定义的数组 arr 传递给过程 var_args，方式如下：  
+`var_args(..arr);` 或 `var_args(args = ..arr);`  
+这实际上等同于调用 `var_args(1,2,3,4,5,6,7);`。我们说数组的项被 _展开_ 到 args 中。
 
-### 18.10.2 Named variable arguments proc
-A named variable and (some) default arguments proc would be defined like:  
+### 18.10.2 带有命名的可变参数过程
+一个带有命名的可变参数和（一些）默认参数的过程定义如下：  
 `varargs_proc :: (s:= "Fred", f:= 2.5, v: ..string) { }`
 
-called as for example in line (7A):
+例如在第(7A)行这样调用：  
 `varargs_proc(f = 3.14, s = "How", v = "are", "you", "tonight?");`
 
-After the varargs name v is used, all parameters are going into the variable argument.
-You can spread parameters with a name as well as in line (7B): 
+在使用可变参数名称 v 之后，所有参数都会进入可变参数中。
+你也可以像第(7B)行那样展开带名称的参数：  
 `varargs_proc(f = 5, 3.14 = "How", v = ..array);`
+## 18.11 print 过程
+`print` 过程是可变参数的：  
 
-## 18.11 The print procedure
-The `print` proc is variadic:  
-
-See *18.11_print_proc.jai*:
+参见 *18.11_print_proc.jai*:
 ```jai
 #import "Basic";
 
@@ -742,14 +720,14 @@ main :: () {
 }
 ```
 
-In the above example as well as in § 5.7, we see that `print` can accept a variable number of arguments.
-This is because `print` is defined in module _Basic_, file *Print.jai* as:  
+在上面的例子中以及 § 5.7 中，我们看到 `print` 可以接受任意数量的参数。
+这是因为 `print` 在模块 _Basic_，文件 *Print.jai* 中定义为：  
 `print :: (format_string: string, args: .. Any, to_standard_error := false) -> bytes_printed: s64 {...}` 
 
-We see it has a variable number argument `args`, which makes this possible.
+我们看到它有一个可变参数 `args`，这使得这一功能成为可能。
 
-## 18.12 Array of structs
-See 18.11_array_of_structs.jai:
+## 18.12 结构体数组
+参见 18.11_array_of_structs.jai:
 
 ```jai
 #import "Basic";
@@ -767,12 +745,12 @@ Subscription :: struct {
 main :: () {
     va: [10] Vec2;                      // (1)
     print("% %\n", va[7].x, va[7].y); // => 1 4
-    // loop through array:
+    // 遍历数组：
     for va print("% % - ", it.x, it.y);  // (2)
     // => 1 4 - 1 4 - 1 4 - 1 4 - 1 4 - 1 4 - 1 4 - 1 4 - 1 4 - 1 4 -
     print("\n"); 
     va2 : [10]Vec2 = ---;                // (3)
-    print("% %\n", va2[7].x, va2[7].y);  // => 0 0 // undefined behavior prints mostly 0 0
+    print("% %\n", va2[7].x, va2[7].y);  // => 0 0 // 未定义行为通常打印为 0 0
 
     subscriptions: [..]Subscription;
     sub1 := array_add(*subscriptions);    // (4)
@@ -786,9 +764,6 @@ main :: () {
 }
 ```
 
-In line (1) we declare an array of 10 Vec2 structs, a commonly used data-structure, sometimes abbreviated as _AOS_. In line (2) you can see that the it variable in a for-loop can access the struct's fields. Line (3) shows how to overrule the fields default values, making them uninitialized.
+在行 (1) 中我们声明了一个包含 10 个 Vec2 结构体的数组，这是一种常用的 数据结构，有时简称为 _AOS_。在行 (2) 中可以看到，在 for 循环中 it 变量可以访问结构体的字段。行 (3) 展示了如何覆盖字段的默认值，使其未初始化。
 
-In line (4), another version of `array_add` is used, which allows to add something to a dynamic array and returns a pointer to that item, which must be assigned to a variable. This is most often used for structs, the data of the struct can then be filled in afterwards.
-
-[18B - Ordered remove in Arrays](/jai/03-data/18B_Ordered_remove_in_arrays)  
-[18C - Copy a struct with memcpy](/jai/03-data/18C_Copying_a_struct_with_memcpy)    
+在行 (4) 中，使用了另一个版本的 `array_add`，它允许向动态数组中添加元素并返回指向该元素的指针，该指针必须赋值给一个变量。这通常用于结构体，之后可以填充结构体的数据。

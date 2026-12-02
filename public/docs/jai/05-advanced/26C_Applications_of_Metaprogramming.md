@@ -3,32 +3,31 @@ title: 26C Applications of Metaprogramming
 section: 进阶特性
 ---
 
-# 26C Applications of Metaprogramming
+# 26C 元编程的应用
 
 
-## 26.10 SOA (Struct of Arrays)
-SOA is a special kind of data-design, which makes memory-use much faster, and so enhances performance.
-It is done at compile-time using `#insert`. This mechanism automatically converts between SOA (Structure of Arrays) and AOS (Array of Structures), without breaking the supporting code. This means a completely different memory access pattern, and it allows for quickly changing data layouts with minor code edits.
+## 26.10 SOA（数组结构）
+SOA 是一种特殊的数据显示设计，它使内存使用更快，从而提升性能。
+它通过 `#insert` 在编译期执行。这种机制会自动在 SOA（数组结构）和 AOS（结构数组）之间进行转换，而不会破坏支持代码。这意味着完全不同的内存访问模式，并且允许通过少量代码修改快速更改数据布局。
 
-### 26.10.1 Data-oriented design
-Jai provides built-in support for data-oriented development: it’s a high-level language build for fast memory support. Good memory layout is important because if it is not well done, too many memory cache misses will occur, alongside too much allocator overhead. Moreover consoles and mobile devices tend to have more limited memory constraints. Jai helps you to set up things in memory the way you want, without loss of efficiency or high-level expressiveness.
+### 26.10.1 数据导向设计
+Jai 提供了对数据导向开发的内置支持：它是一种用于快速内存支持的高级语言。良好的内存布局非常重要，因为如果布局不佳，将导致过多的内存缓存未命中和大量的分配器开销。此外，游戏主机和移动设备通常具有更严格的内存限制。Jai 帮助你以你想要的方式在内存中设置数据，而不会损失效率或高级表达能力。
+### 26.10.2 使用 #insert 创建 SOA 结构体
+对于某些数组，通过改变数据的顺序可以显著提升缓存性能。C++ 鼓励使用结构体数组（AOS），但大多数 CPU 在数据以结构体数组（SOA）形式排列时运行得更快。面向对象语言倾向于使用 AOS，但一个数据导向语言应该使将数据以 SOA 格式排列变得容易。
+在 SOA 中，数组在内存中是连续的，其成员值也是连续的，而不是分散在堆中。
 
-### 26.10.2 Making a SOA struct using #insert
-For some arrays we can get much better cache performance by changing the order of data. C++ encourages the use of arrays of structures (AOS), but most CPUs work faster when data is laid oud as structures of arrays (SOA). Object-oriented languages prefer AOS, but a data-oriented language should make it easy to lay out your data in SOA format.
-With SOA, arrays are contiguous in memory, and even their member values are contiguous, instead of being scattered on the heap.
+例如：更新一组数组通常按坐标进行，首先所有 x 坐标，然后是 y 坐标等。因为在 SOA 结构中，所有向量坐标在内存中彼此相邻，因此对它们的更新非常快速。这与 AOS 结构形成对比，在 AOS 结构中，更新时需要不断跳转内存。
 
-For example: updating a set of arrays usually happens coordinate by coordinate, first all x coordinates, and so on. Because in the SOA structure all the vector coordinates are adjacent to each other in memory, updates on them are very fast. This is in contrast with an AOS structure, where updates will have to jump over memory all the time.
-
-> There are two different ways of storing data here:
-> Array of Structs:(AOS)  A list of objects (like marines) where objects are stored one after another.
-> Struct of Arrays: (SOA) An object that contains lists of fields, so similar fields are stored together.  
+> 这里有两种不同的数据存储方式：
+> 结构体数组（AOS）：一个对象列表（如海军），对象依次存储。
+> 数组结构（SOA）：一个包含字段列表的对象，因此相似的字段被一起存储。
 > 
-This is marvelously explained in the following article [SOA vs AOS](https://www.shamusyoung.com/twentysidedtale/?p=48683), which is part of a brilliant series of articles about game programming.
+此文章在以下文章中得到了精彩解释 [SOA vs AOS](https://www.shamusyoung.com/twentysidedtale/?p=48683)，这是关于游戏编程的一系列精彩文章的一部分。
 
-Suppose our program works with `Vec3 :: { x: float, y: float, z: float }` (defined in module _Math_).
-An AOS with Vec3's would be like `[vec31, vec32, vec33, vec34, vec35]`, where vec31: Vec3, and so on, so basically: `[{x1, y1, z1}, {x2, y2, z2}, {x3, y3, z3}, {x4, y4, z4}, {x5, y5, z5}]`  
+假设我们的程序使用 `Vec3 :: { x: float, y: float, z: float }`（定义在模块 _Math_ 中）。
+一个使用 Vec3 的 AOS 会是 `[vec31, vec32, vec33, vec34, vec35]`，其中 vec31: Vec3，依此类推，所以基本上是：`[{x1, y1, z1}, {x2, y2, z2}, {x3, y3, z3}, {x4, y4, z4}, {x5, y5, z5}]`  
 
-An SOA Vec3 struct would be like:  
+一个 SOA 的 Vec3 结构体会是：  
 ```jai
     SOA_Vec3 :: struct {
        x: [5] float;
@@ -36,11 +35,11 @@ An SOA Vec3 struct would be like:
        z: [5] float;
      }
 ```
-Accessing all x's and so on will be much faster in the SOA configuration.
+在 SOA 配置中，访问所有 x 值等会更快得多。
 
-Now we discuss an example of how SOA is implemented in Jai as a polymorphic struct with #insert.
+现在我们讨论 Jai 中如何通过 #insert 实现 SOA 的一个示例，作为多态结构体。
 
-See *26.10_soa.jai*:
+参见 *26.10_soa.jai*:
 ```jai
 #import "Basic";
 
@@ -97,16 +96,15 @@ Person[3]: name= , age= 0, is_cool= false
 Person[4]: name= , age= 0, is_cool= false
 */
 ```
+在第(1)行我们有一个 Person 结构体定义，在第(2)行我们有**SOA结构体**的定义。它接受一个多态类型 T，以及一个整数 count，表示对象的数量。  
+第(3)行的 #insert 开始构建一个字符串：`#insert -> string { // building string }`  
+第(4)行我们定义了一个字符串构建器，用于构建我们的字符串（我们立即处理其内存释放）。  
+第(5)行我们从类型 T 中提取 type_info（参见 § 15.5）。然后我们遍历其所有成员字段（第(6)行），并使用 print_to_builder（参见 § 19.5）将信息序列化为结构体定义。  
+在第(8)行我们从构建器中获取字符串，并将其作为 SOA 结构体返回。
 
-In line (1) we have a Person struct definition, and in line (2) we have the definition of the **SOA struct**. This takes a polymorphic type T, and an integer count, which is the number of objects.  
-The #insert starts building  a string in line (3):  `#insert -> string { // building string }`  
-In line (4) we define a string builder in which we'll construct our string (we immediately take care of its memory release).  
-In line (5) we extract the type_info from our type T (see § 15.5). Then we loop over all its member fields (line (6)), and use print_to_builder (see § 19.5) to serialize the info into a struct definition.  
-We get a string from the builder in (8) and return that as the SOA struct.
-
-This gets called in line (9):  `soa_person: SOA(Person, 5);`
-where the new SOA type is constructed with T equal to type Person and count equal to 5 and zero-initialized data as shown by printing it out in a for-loop ().
-`soa_person` looks internally like this:
+这在第(9)行被调用：`soa_person: SOA(Person, 5);`  
+其中新的 SOA 类型以 T 等于类型 Person，count 等于 5 构造，并如通过 for 循环打印所示进行零初始化。  
+`soa_person` 内部看起来像这样：
 ```
     soa_person {
         name[5];
@@ -114,43 +112,41 @@ where the new SOA type is constructed with T equal to type Person and count equa
         is_cool[5];
     }
 ```
-**How to transform an AOS to an SOA?**  
-In line (11) we define an array of Person objects. Line (12) shows that only a simple for loop over the AOS is needed to transfer the data to an SOA.
+**如何将 AOS 转换为 SOA？**  
+第(11)行我们定义了一个 Person 对象数组。第(12)行显示只需要对 AOS 进行简单的 for 循环即可将数据转移到 SOA。
 
-In § 27.2 we extend this example to work with Person data from a .csv file.
+在 § 27.2 中我们将这个例子扩展为从 .csv 文件读取 Person 数据。
 
-> Other references (videos on youtube):  
-    • Noel Llopis: Data-oriented design  
-    • Chandler Carruth: Efficiency with Algorithms, Performance with Data Structures  
-    • Mike Acton: Data-oriented design in C++  
-
-## 26.11 How to get the generated source files after the meta-program step?
-The piece of source code that gets generated from a #insert can be retrieved from the hidden _.build_ folder. For example: program 26.10_soa.jai generates an additional source file called `.added_strings_w2.jai` in .build with this content:
+> 其他参考资料（YouTube 视频）：  
+    • Noel Llopis: 数据导向设计  
+    • Chandler Carruth: 算法效率，数据结构性能  
+    • Mike Acton: C++ 中的数据导向设计
+## 26.11 如何在元编程步骤后获取生成的源文件？
+通过 #insert 生成的源代码可以从隐藏的 _.build_ 文件夹中获取。例如：程序 26.10_soa.jai 在 .build 中生成一个名为 `.added_strings_w2.jai` 的额外源文件，其内容如下：
 ```jai
-// Workspace: Target Program
+// 工作区: 目标程序
 //
-// #insert text. Generated from d:/Jai/The_Way_to_Jai/examples/26/26.10_soa.jai:10.
+// #insert 文本。生成自 d:/Jai/The_Way_to_Jai/examples/26/26.10_soa.jai:10.
 //
   name: [5] type_of(T.name);
   age: [5] type_of(T.age);
   is_cool: [5] type_of(T.is_cool);
 ```
 
-Line (10) mentioned here is this line: #insert -> string.
+此处提到的第(10)行是这行：#insert -> string。
 
-## 26.12 How to get info on the nodes tree of a piece of code?
-In § 26.4.5 we saw how #code can make something of type Code out of a piece of code. Another way is to call the proc `code_of` on a piece of code. For some examples of code_of, see jai/examples/here_string_detector.jai and self_inspect.jai
-
-### 26.12.1 The compiler_get_nodes procedure
-The helper procedure `compiler_get_nodes` can take the result of `#code` or `code_of` and get the AST nodes out of it:
+## 26.12 如何获取一段代码的节点树信息？
+在 § 26.4.5 中我们看到 #code 可以将一段代码转换为类型为 Code 的对象。另一种方法是调用 `code_of` 过程对一段代码进行处理。有关 code_of 的一些示例，可以查看 jai/examples/here_string_detector.jai 和 self_inspect.jai
+### 26.12.1 compiler_get_nodes 过程
+辅助过程 `compiler_get_nodes` 可以接收 `#code` 或 `code_of` 的结果，并从中获取 AST 节点：
 ```
 compiler_get_nodes :: (code: Code) -> (root: *Code_Node, expressions: [] *Code_Node) #compiler;
 ```
 
-(`Code_Node` is a struct defined in module _Compiler_)  
-In the program below we analyze the nodes of the statement: `code :: #code a := Vector3.{1,2,3};`
+(`Code_Node` 是在模块 _Compiler_ 中定义的结构体)  
+在下面的程序中，我们分析语句 `code :: #code a := Vector3.{1,2,3};` 的节点：
 
-See *26.11_code_nodes.jai*:
+查看 *26.11_code_nodes.jai*:
 ```jai
 # import "Basic";
 # import "Compiler";
@@ -172,7 +168,7 @@ code :: #code a := Vector3.{1,2,3};
 
 main :: () {}
 
-/* => during compile-time
+/* => 在编译期
 The code is: a := Vector3.{1, 2, 3}
 Here are the types of all expressions in this syntax tree:
 [0] IDENT 0
@@ -185,20 +181,19 @@ Here are the types of all expressions in this syntax tree:
 */
 ```
 
-To print out the nodes, we need to import the module _Program_Print_ (line (1)). We call `compiler_get_nodes` on our code statement in line (2), to get the root node and the exprs. `print_expression` 'prints' the code to a String Builder (line (3)).  
-In line (4) we can now iterate over `exprs` to show the `kind` of each sub-expression and their `node_flags` if any.
+要打印出节点，我们需要导入模块 _Program_Print_（第 (1) 行）。我们在第 (2) 行上对我们的代码语句调用 `compiler_get_nodes`，以获取根节点和 exprs。`print_expression` 将代码打印到 String Builder 中（第 (3) 行）。  
+在第 (4) 行中，我们现在可以遍历 `exprs` 来显示每个子表达式的 `kind` 以及它们的 `node_flags`（如果有）。
 
-`compiler_get_nodes` converts the Code to a syntax tree (AST). As we see in line (2), it returns two values:  
-- the first is the root expression of the Code, which you can navigate recursively.   
-- the second is a flattened array of all expressions at all levels, just like you would get in a meta-program inside a Code_Type_Checked message. This makes it easy to iterate over all the expressions looking for what you want, without having to do some kind of recursive tree navigation.  
+`compiler_get_nodes` 将 Code 转换为语法树（AST）。正如我们在第 (2) 行中看到的，它返回两个值：  
+- 第一个是 Code 的根表达式，你可以递归地进行导航。  
+- 第二个是一个包含所有层级上所有表达式的扁平数组，就像你在 Code_Type_Checked 消息中的元编程中得到的一样。这使得无需进行递归树导航，即可轻松遍历所有表达式以查找所需内容。
+### 26.12.2 在编译期修改代码的 AST
+这个例子来自 forrestthewoods 的文章：[Learning Jai via Advent of Code](https://www.forrestthewoods.com/blog/learning-jai-via-advent-of-code/)。它进一步基于练习 'changer_macro1.jai'，因此你可能想先尝试那个练习。
 
-### 26.12.2 Changing the AST of code at compile-time
-This example is taken from the article by forrestthewoods: [Learning Jai via Advent of Code](https://www.forrestthewoods.com/blog/learning-jai-via-advent-of-code/). It builds further upon exercise 'changer_macro1.jai', so you might want to try that first.  
+我们在 § 26.12.1 中看到，在编译期，代码可以被转换为抽象语法树节点，进行操作，然后再转换回来。
+与其仅仅在编译期插入代码，不如也修改它！
 
-We saw in § 26.12.1 that at compile-time, Code can be converted to Abstract Syntax Tree nodes, manipulated, and converted back.
-Instead of simply inserting code at compile time, let's change it also!
-
-See *26.36_changing_ast.jai*:
+查看 *26.36_changing_ast.jai*:
 ```jai
 #import "Basic";
 #import "Compiler";
@@ -215,7 +210,7 @@ comptime_modify :: (code: Code) -> Code {
     if expr.kind == .LITERAL {                    // (3)
       literal := cast(*Code_Literal) expr;
       if literal.value_type == .NUMBER {
-        fac := factorial(literal._s64); // compute factorial
+        fac := factorial(literal._s64); // 计算阶乘
         literal._s64 *= fac;                      // (4)
       }
     }
@@ -224,7 +219,7 @@ comptime_modify :: (code: Code) -> Code {
   return modified;
 }
 
-// modify and duplicate code
+// 修改并复制代码
 do_stuff :: (code: Code) #expand {
   new_code :: #run comptime_modify(code);
   
@@ -240,51 +235,48 @@ main :: () {
     c :: #code { x *= 3; };
     do_stuff(c);
 
-    // prints 3*18*18*18*18 = 314,928
+    // 输出 3*18*18*18*18 = 314,928
     print("%\n", x); // => 314928
 }
 ```
 
-Again we submit the code `x *= 3` as parameter to a `do_stuff` macro, that inserts it 4 times. But now we modify the `code` to `new_code` before inserting:  
+我们再次将代码 `x *= 3` 作为参数提交给 `do_stuff` 宏，该宏会插入四次。但现在我们在插入前修改了 `code` 为 `new_code`：  
 `new_code :: #run comptime_modify(code);`  
-`comptime_modify` is the procedure we're going to #run at compile-time; it takes Code and returns Code.
+`comptime_modify` 是我们要在编译期 #run 的过程，它接受 Code 并返回 Code。
 
-`compiler_get_nodes` is called upon `code` in line (1).  
-We know that it converts the Code to AST nodes. Then in line (2), we are going to walk this AST tree. We only look for the literal values in line (3), and narrow this to only numbers.
+在第 (1) 行，我们对 `code` 调用 `compiler_get_nodes`。  
+我们知道它会将代码转换为 AST 节点。然后在第 (2) 行，我们将遍历这个 AST 树。我们在第 (3) 行只查找字面值，并将其限定为数字。
 
-We are going to multiply number literals by their factorial (in our example this is only the literal 3).  
-This we do in line (4):  
-3 becomes 3*factorial(3) which is 3*6 = 18,   
-thereby effectively modifying the node in place.  
-This has changed the AST `root` data. Now we must convert the  modified nodes in the AST back to Code, which is done with the 
-`compiler_get_code` procedure.
+我们将数字字面值乘以它们的阶乘（在我们的示例中，这只是一个字面值 3）。  
+我们在第 (4) 行执行此操作：  
+3 变为 3*factorial(3)，即 3*6 = 18，  
+从而有效地修改了节点本身。  
+这已经改变了 AST `root` 的数据。现在我们必须将修改后的 AST 节点转换回 Code，这通过 `compiler_get_code` 过程完成。
 
-To summarize, in this example we:
-* declared the code x *= 3;
-* compile-time modified the compiler parsed AST to x *= 18;
-* inserted x *= 18; four times
-All this in pure Jai code!
+总结一下，在这个例子中我们：
+* 声明了代码 x *= 3；
+* 在编译期修改了编译器解析的 AST 为 x *= 18；
+* 插入了四次 x *= 18；
+所有这些都仅使用纯 Jai 代码完成！
 
-Here is a snippet of code that searches for string literals in code, (possibly) changing them, and writing the changes back with the proc `compiler_get_code`:
+以下是一个搜索代码中的字符串字面值、（可能）修改它们，并使用 `compiler_get_code` 过程将更改写回的代码片段：
 ```jai
 root, expressions := compiler_get_nodes(code);
 for expressions {
     if it.kind != .LITERAL continue;  
     literal := cast(*Code_Literal) it;
     if literal.value_type != .STRING continue;  
-    // do something with literal._string
+    // 对 literal._string 进行操作
     // literal._string = ...
 }
 modified := compiler_get_code(root);
 ```
+（一个例子可以在 how_to/630，第二个例子中找到）
+## 26.13 #type 指令和类型变体
+该指令告诉编译器接下来的语法是一个类型字面量，用于定义过程类型和变体类型。变体类型类似于别名类型（见 § 9.1），但在类型转换行为上有所不同。
 
-(An example of this can be found in how_to/630, 2nd example)
-
-## 26.13 The #type directive and type variants
-This directive tells the compiler that the next following syntax is a type literal, useful for defining procedure types and variant types. Variant types are like alias types (see § 9.1), but differ in the casting behavior.
-
-Here is a simple example:  
-See *26.38_proc_type_pointer.jai*:
+下面是一个简单的例子：  
+参见 *26.38_proc_type_pointer.jai*:
 ```jai
 #import "Basic";
 
@@ -299,22 +291,22 @@ main :: () {
     print("%", another_int); // => 47
 }
 ```
-`my_proc_type` is the type of `my_proc`, as indicated in line (1), and confirmed by the assert in line (1B). With this type, we can define a procedure pointer (line (2)), which can be used to call the proc (line (3)).
+`my_proc_type` 是 `my_proc` 的类型，如 (1) 所示，并由 (1B) 中的断言确认。有了这个类型，我们可以定义一个过程指针（(2)），它可以用来调用该过程（(3)）。
 
-Here is a more complex example used in interaction with C code:  
+下面是一个更复杂的例子，用于与 C 代码交互：  
 ```jai
 IL_LoggingLevel :: u16;
 IL_Logger_Callback :: #type (level: IL_LoggingLevel, text: *u8, ctx: *void) -> void #c_call;
 ```
-The code above defines the procedure `IL_Logger_Callback` as a proc with as type the given signature.
+上面的代码将过程 `IL_Logger_Callback` 定义为具有给定签名的类型的过程。
 
-#type is useful for resolving ambiguous type grammar, for example the following declaration does not compile: `proctest: Type : (s32) -> s32;`
-but adding #type it does compile:     
+#type 对于解决歧义的类型语法很有用，例如下面的声明无法编译：`proctest: Type : (s32) -> s32;`  
+但添加 #type 后就可以编译：     
 `proctest: Type : #type (s32) -> s32;`
   
-It can also be used to define **type variants**, as in the following example, with syntax `#type,distinct` or `#type,isa`:
+它还可以用于定义 **类型变体**，如下面的例子所示，语法为 `#type,distinct` 或 `#type,isa`：
 
-See *26.21_type_variants.jai*:
+参见 *26.21_type_variants.jai*:
 ```jai
 #import "Basic";
 #import "Math";
@@ -327,7 +319,7 @@ main :: () {
     a: Handle = 5;      // (3)
     print("Math on a yields: %\n", 3 * a + 2);  // => Math on a yields: 17
     b: u32 = 42;
-    // a = b;           // (3B) Error: Type mismatch. Type wanted: Handle; type given: u32.
+    // a = b;           // (3B) 错误：类型不匹配。所需类型：Handle；给出类型：u32。
     a = cast(Handle) b; // (3C) 
     a = xx (b + 1);     // (3D) 
 
@@ -348,17 +340,16 @@ main :: () {
 }
 ```
 
-Line (1) defines a distinct variant type Handle, which is a u32, but distinct from it. You can do numerical operations on variables of type Handle.  
-Trying to assign (implicitly cast) a u32 variable to a Handle variable fails (see line 3B): this is type safety and that's why it is a distinct type. However, an explicit cast or an auto-cast as in lines (3C-D) works.  
+(1) 定义了一个 distinct 类型变体 Handle，它是一个 u32，但与它不同。你可以在类型为 Handle 的变量上进行数值运算。  
+尝试将 u32 变量隐式转换为 Handle 变量会失败（见 (3B)）：这是类型安全性的体现，这也是为什么它是 distinct 类型。然而，显式转换或自动转换如 (3C-D) 中所示是可行的。
+Handle 的类型是 Type（见（4）），但如果我们在第（5）行深入查看，会发现它是一个 VARIANT 类型，即 Type_Info_Tag 枚举中值为 18 的项（见 § 16.2）。
 
-The type of Handle is Type (see (4)), but if we dig deeper in line (5) we see that it is a VARIANT type, the item with value 18 from the Type_Info_Tag enum (see § 16.2).  
+isa 类型的另一种变体在第（2A-B）行中展示。这些类型会隐式转换为其 isa 类型，但具有相同 isa 类型的变体之间不会相互隐式转换。
+调用 type_info()，并解引用 `variant_of` 字段可以显示底层类型和大小（第 5B、6 和 7 行）。
 
-Another variant of the isa type is shown in lines (2A-B). These types will implicitly cast to their isa type, but variants with the same isa type will not implicitly cast to each other.
-Taking type_info(), and dereferencing the `variant_of` field shows the underlying type and size (lines 5B, 6 and 7).
+不同的可能性和限制在以下示例中得到了很好的说明：
 
-The different possibilities and limits are nicely illustrated in the following example:
-
-See *26.37_type_distinction.jai*:
+参见 *26.37_type_distinction.jai*:
 ```jai
 #import "Basic";
 
@@ -370,45 +361,44 @@ HandleA :: u32;
 // rust: no equivalent
 HandleB :: #type,distinct u32;
 
-// Functions
+// 函数
 do_stuff_u :: (h: u32) { /* ... */ }
 do_stuff_a :: (h: HandleA) { /* ... */ }
 do_stuff_b :: (h: HandleB) { /* ... */ }
 
 main :: () {
-    // Variables
+    // 变量
     u : u32 = 7;
     a : HandleA = 42;
     b : HandleB = 1776;
 
-    // HandleA converts to u32, HandleB does not
-    // Assignment
+    // HandleA 转换为 u32，HandleB 不转换
+    // 赋值
     u = a;
     a = u;
-    // a = b; // compile error
-    // b = a; // compile error
-    // u = b; // compile error
-    // b = u; // compile error
+    // a = b; // 编译错误
+    // b = a; // 编译错误
+    // u = b; // 编译错误
+    // b = u; // 编译错误
 
-    // procedure takes u32, but also HandleA
+    // 过程接受 u32，但也可接受 HandleA
     do_stuff_u(u);
     do_stuff_u(a);
-    //do_stuff_u(b); // compile error
+    //do_stuff_u(b); // 编译错误
 
-    // procedure takes HandleA, but also u32
+    // 过程接受 HandleA，但也可接受 u32
     do_stuff_a(u);
     do_stuff_a(a);
-    // do_stuff_a(b); // compile error
+    // do_stuff_a(b); // 编译错误
 
-    // procedure takes HandleB only
-    // do_stuff_b(u); // compile error
-    // do_stuff_b(a); // compile error
+    // 过程仅接受 HandleB
+    // do_stuff_b(u); // 编译错误
+    // do_stuff_b(a); // 编译错误
     do_stuff_b(b);
 }
 ```
-
-## 26.14 Getting the name of a variable at compile time
-See *26.23_get_variable_name.jai*:
+## 26.14 在编译期获取变量名
+参见 *26.23_get_variable_name.jai*:
 ```jai
 #import "Compiler";
 #import "Program_Print";
@@ -427,15 +417,13 @@ main :: () {
 }
 ```
 
-The directive **#caller_code** when used as the default
-value of a macro argument, will be set to the Code of the procedure call
-that invoked the macro.  
-`compiler_get_nodes()` from module _Compiler_ can then be called on this code to inspect and manipulate it. `print_expression` from module _Program_Print_ `prints` the 2nd argument in a string-format to the string builder.
-With these kinds of techniques you manipulate code from a macro within the program itself (see how_to/497).
-There is also a `print_type_to_builder` proc for printing type info to a string builder (see how_to/935).
+当 **#caller_code** 用作宏参数的默认值时，它将被设置为调用宏的程序调用的代码。  
+然后可以从模块 _Compiler_ 调用 `compiler_get_nodes()` 来检查和操作此代码。`print_expression` 来自模块 _Program_Print_ 将第二个参数以字符串格式打印到字符串构建器中。  
+通过这些技术，你可以在程序内部从宏中操作代码（参见 how_to/497）。  
+还有 `print_type_to_builder` 过程用于将类型信息打印到字符串构建器中（参见 how_to/935）。
 
-## 26.15 Converting code to string
-See *26.27_convert_code_string.jai*:
+## 26.15 将代码转换为字符串
+参见 *26.27_convert_code_string.jai*:
 ```jai
 #import "Basic";
 
@@ -458,12 +446,11 @@ code_to_string :: (code: Code) -> string #expand {
 main ::() {}
 ```
 
-We again use compiler_get_nodes to get the AST, which is then `printed` to a string builder, and then converted to a string.
+我们再次使用 compiler_get_nodes 获取 AST，然后将其打印到字符串构建器中，最后转换为字符串。
+## 26.16 为结构体中的每个成员生成代码
+以下示例是一个快速（非递归）的辅助函数，用于为结构体中的每个成员生成一些代码（它源自 Jai 社区维基中的 Snippets 示例并稍作修改）： 
 
-## 26.16 Creating code for each member in a structure
-The following example is a quick (non recursive) helper to create some code for each member in a structure (it is derived and slightly changed from a Snippets example in the Jai Community Wiki): 
-
-See *26.29_code_struct_member.jai*:
+参见 *26.29_code_struct_member.jai*:
 ```jai
 #import "Basic";
 
@@ -487,8 +474,8 @@ for_each_member :: ($T: Type, format: string) -> string
 serialize_structure :: (s: $T, builder: *String_Builder) -> success: bool
 {
     #insert #run for_each_member(T, "if !serialize(s.%1, builder) return false;\n" );  // (1)
-    // %1          = member name;  type_of(%1) = member type
-    // The following code will be inserted before compiling (see .build/.added_strings_w2.jai)
+    // %1          = 成员名称;  type_of(%1) = 成员类型
+    // 以下代码将在编译前插入（参见 .build/.added_strings_w2.jai）
     // if !serialize(s.status, builder) return false;
     // if !serialize(s.health, builder) return false;
     return true;
@@ -521,10 +508,10 @@ main :: ()
     // => The result of serializing is: '7-75-'.
 }
 
-// .build/.added_strings_w2.jai contains:
+// .build/.added_strings_w2.jai 包含：
 // Workspace: Target Program
 //
-// #insert text. Generated from d:/Jai/testing/test2.jai:25.
+// #insert text. 生成自 d:/Jai/testing/test2.jai:25.
 //
 /*
 if !serialize(s.status, builder) return false;
@@ -532,20 +519,19 @@ if !serialize(s.health, builder) return false;
 */
 ```
 
-We want to store the field values of a (Player) struct in a string, possibly writing them to a file later on. 
-All procedures in this example are polymorphic. In `serialize_structure` T becomes Player. In line (1) `for_each_member` is called before compiling and this inserts 2 lines of code (shown in .build/.added_strings_w2.jai):
+我们希望将 (Player) 结构体的字段值存储在一个字符串中，以后可能将其写入文件。 
+本例中的所有过程都是多态的。在 `serialize_structure` 中，T 变为 Player。在行 (1) 中，`for_each_member` 在编译前被调用，这会插入 2 行代码（如 .build/.added_strings_w2.jai 中所示）：
 ```
 if !serialize(s.status, builder) return false;
 if !serialize(s.health, builder) return false;
 ```
 
-`for_each_member` checks whether we have a struct, and then substitutes the field name into our format string, which goes into the string builder.
-To compile this, a proc `serialize` has to exist, which is also polymorphic in our example and which writes the field's values in the string builder.
+`for_each_member` 会检查我们是否有一个结构体，然后将字段名称替换到我们的格式字符串中，该字符串进入字符串构建器。
+要编译此代码，必须存在一个名为 `serialize` 的过程，它在我们的示例中也是多态的，并将字段值写入字符串构建器。
+## 26.17 类型标记联合
+我们在第13.2节讨论过联合，其中我们看到联合只有一个字段，但可以存储不同类型的值。有时知道联合值当前的类型会很有用。这可以通过将联合封装在一个结构体中实现，其中包含一个字段来存储类型。
 
-## 26.17 A type-tagged union
-We discussed unions in § 13.2, where we saw that a union has only one field, but can take values of different types. It could be useful to know at any time which type the union value has. This could be done by enclosing the union within a struct, with a field containing the type.
-
-See *26.31_tagged_union.jai*:
+参见 *26.31_tagged_union.jai*:
 ```jai
 #import "Basic";
 
@@ -578,7 +564,7 @@ set :: (u: *$Tag/Tag_Union, value: $T) {
         return sprint(code, Tag.fields[i]);
       }
     }
-    assert(false, "Invalid value: %\n", T);
+    assert(false, "无效值: %\n", T);
     return "";
   }
 }
@@ -602,7 +588,7 @@ main :: () {
     print("tag_union.string_c = % tag_union.tag = %\n", tag_union.string_c, tag_union.tag);
 
     // set(*tag_union, true);               // (2D)
-    // => Assertion failed: Invalid value: bool
+    // => 断言失败: 无效值: bool
 }
 
 /*
@@ -615,9 +601,9 @@ tag_union.string_c = James Bond tag_union.tag = string
 */
 ```
 
-In the above code a struct `Tag_Union` has a field `tag` that contains the current type, and struct parameters fields of type [] string and types of type []Type. The `fields` are the names of the possible union fields, and `types` are their corresponding types. 
+在上面的代码中，结构体 `Tag_Union` 包含一个字段 `tag`，用于存储当前类型，结构体参数 `fields` 的类型为 [] string，`types` 的类型为 []Type。`fields` 是可能的联合字段名称，`types` 是它们对应的类型。
 
-The structs code is dynamically build with a `#insert -> string` using the structs parameters. You can find the code in .build/.added_strings_w2.jai:  
+结构体代码使用 `#insert -> string` 动态构建，根据结构体参数生成。你可以在 .build/.added_strings_w2.jai 中找到该代码：
 ```
 union {
   int_a: s64;
@@ -626,17 +612,15 @@ union {
 }
 ```
 
-`tag_union` is an instance of the struct. At its declaration in line (1), the parameters are passed and the structs definition is built. The `set :: (u: *$Tag/Tag_Union, value: $T)` proc changes the instance by supplying a value for the union.  
+`tag_union` 是结构体的一个实例。在第(1)行声明时，传递了参数并构建了结构体定义。`set :: (u: *$Tag/Tag_Union, value: $T)` 过程通过提供一个值来改变实例。
+其代码还使用了一个 `#insert -> string`，它会遍历联合体的字段。如果提供的值的类型与联合体类型之一匹配，该类型会被写入 `tag` 字段，值会被写入联合体的字段。集合声明中的 `/Tag_Union` 检查 $Tag 是否具有 Tag_Union 的字段（参见 § 23.6）。
 
-Its code also uses a `#insert -> string` which loops over the fields of the union. If the type of the supplied value matches one of the union types, that type is written to the `tag` field and the value is written to the union's field. The `/Tag_Union` in set's declaration checks that $Tag has the fields of Tag_Union (see § 23.6).
+在行 (2A) 中，`set` 函数被调用，传入值 10，因此 tag 变为 s64，int_a 字段变为 10；行 (2B-C) 的情况也是如此。
+如果提供的值的类型不在类型数组中，我们会得到一个编译期错误，如：`Assertion failed: Invalid value: bool`（参见行 (2D)）。
+## 26.18 为类型列表生成代码
+以下程序结合了多态、宏、#insert -> string 和 #code，对类型列表中的每个类型执行某些操作：
 
-In line (2A), the `set` function is called with value 10, so tag becomes s64 and the int_a field becomes 10; the same goes for lines (2B-C).
-If the type of the supplied value is not present in the types array, we get a compile-time error like: `Assertion failed: Invalid value: bool` (see line (2D)).
-
-## 26.18 Create code for a list of types
-The following program combines polymorphism, a macro, #insert -> string and #code to do something with each type from a list of types:
-
-See *26.39_creating_types.jai*:
+参见 *26.39_creating_types.jai*:
 ```jai
 #import "Basic";
 
@@ -654,7 +638,7 @@ create_code_for_each_type :: (code: Code, $types: ..Type) #expand {
 }
 
 main :: () {
-  // this code snippet creates a variable of type T, and prints its (default) value
+  // 该代码片段创建一个类型 T 的变量，并打印其（默认）值
   snippet :: #code {
     t: T;
     print("value: '%'\n", t);
@@ -670,4 +654,3 @@ value: '0'
 value: ''
 */
 ```
-

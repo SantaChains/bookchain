@@ -3,36 +3,35 @@ title: 01A What is Jai
 section: 序与概览
 ---
 
-# Chapter 1 – What is Jai?
+# 第一章 – 什么是 Jai？
 
-## 1.1 Some context and history.
+## 1.1 一些背景和历史
 
-Jai is a programming language developed by Jonathan Blow, who is well-known as a game designer and developer, and CEO of the company Thekla Inc.  His best known games are Braid (2008) and The Witness (2016), both written in C++.
+Jai 是由 Jonathan Blow 开发的一种编程语言，他是一位知名的游戏玩家和开发者，同时也是 Thekla Inc. 公司的首席执行官。他的代表作包括 2008 年的《Braid》和 2016 年的《The Witness》，这两款游戏都是用 C++ 编写的。
 
-Out of frustration with using C++ for game-development, Blow started working on a new game programming language called **Jai** in late September 2014. Later his team at Thekla Inc. joined in its development.
+由于对使用 C++ 进行游戏开发感到不满，Blow 在 2014 年 9 月下旬开始着手开发一种新的游戏编程语言，名为 **Jai**。后来，他的团队也加入了这项开发工作。
 
-Around January 2020, a closed beta program started in which a small but slowly growing number of people got access to a binary distribution of the compiler. At end 2021, there were about 100 beta users, and that amount doubled in May 2022. This small community has already produced lots of interesting Jai libraries and apps (see https://github.com/Jai-Community/Jai-Community-Library/wiki/References#community-libraries)
- 
-Eventually, the aim is to open-source the language coinciding with the launch of the first commercial Sokoban-like game written in Jai, which is called _Order of the Sinking Star_.
+大约在 2020 年 1 月，一个封闭的 beta 测试计划开始实施，一小部分但逐渐增长的人群获得了编译器的二进制分发。到 2021 年底，大约有 100 名 beta 测试用户，这个数字在 2022 年 5 月翻了一番。这个小型社区已经开发出了许多有趣的 Jai 库和应用程序（参见 https://github.com/Jai-Community/Jai-Community-Library/wiki/References#community-libraries）
 
-## 1.2 What type of language is Jai?
+最终，目标是随着第一款用 Jai 编写的商业 Sokoban 类游戏《Order of the Sinking Star》的发布，将语言开源。
 
-Blow described his new language as a better and modern day C, and also as C++ done right. Its primary focus is *game programming*, but it is also suited for *systems programming* like C/C++, D or Rust. Jai is lower level than Java or C#, and it is not an object-oriented language.
+## 1.2 Jai 是一种什么样的语言？
 
-Jai is an **ahead of time (AOT) compiled** language, with strong *meta-programming and compile-time code execution* support. Moreover it allows you to fine-tune execution optimizations.
- 
-It was designed with these goals in mind:
+Blow 将他的新语言描述为一种更现代、更优秀的 C 语言，也可以说是正确实现的 C++。Jai 的主要关注点是 *游戏编程*，但它同样适用于 *系统编程*，如 C/C++、D 或 Rust。Jai 的级别比 Java 或 C# 更低，它并不是一种面向对象的语言。
 
-    • A simple, consistent syntax and a lot of expressive power leading to an increase
-     in developer’s productivity and joy and fun in programming.
-    • A very high-speed compiler, to make the developer cycle more productive and enjoyable. No more coffee breaks between builds for you!
-    • Excellent performance, on par with C++, or even C.
-    • Safety in execution and useful compiler error-messages, to reduce the need for debugging.
-    
-To realize these goals, Jai for example has no garbage collection (GC) and no exception handling mechanism like Java or C#.
+Jai 是一种 **提前编译（AOT）** 的语言，具有强大的 *元编程和编译期代码执行* 支持。此外，它还允许你精细调整执行优化。
 
-Why is Jai ground-breaking? Because it is an effort to build a modern systems programming language from the ground up by a very gifted and experienced developer. With his knowledge of all C/C++ shortcomings, he rethought every one of these problems to give them an easier to use, more elegant and more performant solution. In this way Jai really is _a better and modern day C_, and also a _C++ done right_.
+Jai 的设计目标包括：
 
-Don’t worry if you don't know what GC or exceptions are at this stage. We will experience these concepts first hand as we grow more and more acquainted with Jai in the coming chapters. 
+    • 简单、一致的语法和强大的表达能力，从而提高开发者的生产力和编程的乐趣。
+    • 非常快速的编译器，使开发周期更加高效和愉快。你再也不需要在构建之间喝咖啡了！
+    • 优秀的性能，与 C++ 相当，甚至优于 C。
+    • 执行安全性和有用的编译器错误信息，以减少调试的需要。
 
-[1B - What is Jai - more in depth](/jai/00-preface/01B_What_is_Jai_-_more_in_depth)   
+为了实现这些目标，Jai 没有垃圾回收（GC）也没有像 Java 或 C# 那样的异常处理机制。
+
+Jai 为何具有突破性？因为它是由一位非常有才华且经验丰富的开发者从零开始构建一种现代系统编程语言的努力。凭借他对 C/C++ 缺陷的深入了解，他重新思考了每一个问题，以提供更易于使用、更优雅且更高效的解决方案。因此，Jai 真正是一种 _更现代、更优秀的 C_，也可以说是一种 _正确实现的 C++_。
+
+如果你目前还不了解什么是 GC 或异常，不用担心。随着我们对 Jai 的深入了解，这些概念将在接下来的章节中亲身经历。
+
+[1B - 什么是 Jai - 更深入的介绍](/jai/00-preface/01B_What_is_Jai_-_more_in_depth)

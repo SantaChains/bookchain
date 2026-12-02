@@ -1,5 +1,8 @@
 # bookchain（原 beat-ai 框架的复用骨架）
 
+[![Discussions](https://img.shields.io/github/discussions/SantaChains/bookchain?logo=github&label=Discussions)](https://github.com/SantaChains/bookchain/discussions)
+[![License status](https://img.shields.io/badge/license-upstream%20no--license-orange)](NOTICE)
+
 > fork 自 [origin-brain/beat-ai](https://github.com/origin-brain/beat-ai)（[beatai.org](https://beatai.org)），
 > 已剥离全部站点内容，保留「markdown 文章 → 按规则自动分组、排序、排版」的最小架构。
 > 归属与许可证状态见 [NOTICE](NOTICE)。

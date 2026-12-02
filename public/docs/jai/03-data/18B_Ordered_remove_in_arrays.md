@@ -3,12 +3,12 @@ title: 18B Ordered remove in arrays
 section: 数组与字符串
 ---
 
-# Chapter 18B - Ordered remove in arrays
+# 第18章B - 数组中有序删除
 
-In § 18.4, we used **remove** to delete a value from an array. However, then the value was replace by the last array item. What if we just want the array items to stay in place?
-Solution: use the _array_ordered_remove_by_index_ proc
+在§ 18.4中，我们使用**remove**来从数组中删除一个值。然而，此时该值会被数组最后一个元素所替代。如果我们只是希望数组元素保持原位呢？
+解决方案：使用_array_ordered_remove_by_index_过程
 
-See *18B_ordered_remove.jai*:
+参见*18B_ordered_remove.jai*：
 
 ```jai
 #import "Basic";
@@ -39,4 +39,4 @@ main :: () {
 
 ```
 
-In line (1) we see how the normal remove works. Lines (2) and following show the ordered remove in action, with the result shown in line (3).
+在行(1)中我们看到了正常remove的工作方式。行(2)及之后展示了有序删除的运作，结果在行(3)中显示。

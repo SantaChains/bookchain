@@ -3,16 +3,14 @@ title: 23B A showcase of inheritance using structs as and polymorphism
 section: 进阶特性
 ---
 
-# 23B Document types: a showcase of inheritance using structs, #as and polymorphism
-(Example taken from how_to\008_types.jai)
+# 23B 文档类型：使用结构体、#as 和多态展示继承
+（示例取自 how_to\008_types.jai）
 
-We'll now combine all our previous knowledge to construct an OO-like type-inheritance system.
+我们现在将结合之前的所有知识，构建一个类似面向对象的类型继承系统。
 
-In the program below, we construct a hierarchy of data structures,
-with a type tag that tells you which sub-type you are dealing with.
-This example exhibits quite a lot of OO-like features.
+在下面的程序中，我们构造了一种数据结构的层次，其中包含一个类型标签，用于告知你正在处理哪种子类型。这个示例展示了相当多的类似面向对象的特性。
 
-See *23B.1_documents.jai*:
+查看 *23B.1_documents.jai*:
 ```jai
 #import "Basic";
 
@@ -32,7 +30,7 @@ Video_File :: struct {    // (2)
 
 Audio_File :: struct {      // (4)
     using #as base: Document;  
-    
+     
     duration:      float;
     sampling_rate: u32;
 }
@@ -127,31 +125,24 @@ main :: () {
     // => Document type Executable_File, filename ''.
 }
 ```
+在第(1)行，我们声明了`Document`结构体。它是基础类型：其他事物都是某种文档。`type`字段让我们知道我们正在处理哪种Document。`filename`字段是所有Document共有的。
 
-In line (1), we declare the `Document` struct. It is the base type: other things will be kinds of documents. The `type` field lets us know what kind of Document we are dealing with. The `filename` field is common to all Documents.
+`Video_File`是第一个专门化的文档。它从第(3)行开始：`using #as base: Document;`
 
-`Video_File` is the first specialized document. It starts with  line (3):  `using #as base: Document;`  
+基础类型Document在我们结构体的开头声明，这使得查找变得容易。`using`（参见§ 12.7）将Document中的名称引入，以便像它们是Video_File的成员一样使用。#as（参见§ 12.8）意味着我们可以将Video_File隐式转换为Document。
+第(4)行展示了另一个名为`Audio_File`的Document类型结构体。
 
-The base type Document is stated at the start of our struct, which makes it easy to find. `using` (see § 12.7) pulls in the names from Document so they can be used as if they were members of Video_File. #as (see § 12.8) means we can implicitly cast from Video_File to Document.  
-Line (4) shows another Document tye struct called `Audio_File`.
+在第(6)行，我们有一个名为`report`的过程，其参数是一个Document。
+在`main`中，我们创建了Video_File v和Audio_File a实例，并将它们作为参数调用report。这是允许的，因为#as使得它们可以自动转换为Document。
 
-In line (6), we have a procedure `report` that takes a Document as its argument.  
-In `main` we create a Video_File v and Audio_File a instance, and call report with these as parameter. This is allowed, because of the #as they automatically cast to Document.  
+第(7)行的`make_document`是一个多态过程（参见§ 22），它接受类型为T的某个对象并返回T，在外观上似乎是一个Document，因为它需要type和filename成员。
+我们在第(9)和(10)行调用它，首先用于类型Video_File，然后用于类型Audio_File。为这些类型编译了两个专门化的过程。它们返回与传入类型相同的Document。
+请注意，这些实例是在栈上创建的。`report`知道如何处理它们，如后续行所示。
 
-`make_document` in line (7) is a polymorphic procedure (see § 22),
-that takes something of type T and returns T, in what appears to be a Document, because it needs members type and filename.
-We call it in lines (9) and (10), first for type Video_File, then for type Audio_File. Two specialized procs where compiled for these types. They return a Document of the type that was passed.
-Notice that these instances are created on the stack. `report` knows how to handle them, as shown iin the following lines.
+接下来我们在第(11)行创建一个名为`heap_document`的过程，它接受类型为T的某个对象，并返回指向适当类型的堆分配Document的指针。我们知道它是堆分配的，因为`alloc`返回给我们一个指向堆上连续字节序列的指针。
+从第(12)行开始，我们在堆上构建两个Document。请注意，我们现在必须在第(13)行释放它们的内存。
+我们仍然可以对它们调用`report`，但现在必须将解引用后的指针作为参数传递。
 
-Next we create a proc `heap_document` starting in line (11), which takes something of type T, and returns a pointer to a heap-allocated Document of the appropriate type. We know that it is heap-allocated because `alloc` returns us a pointer to a series of contiguous bytes allocated on the heap.
-Starting in line (12) we construct two Documents on the heap. Note that we now have to free their memory, as in line (13).
-We can still call `report` on them, but now we have to send a dereferenced pointer as the parameter.  
+在第(7)行，我们展示了更完整的`full_report`过程，它接受一个*Document。它是一个指针，但无需任何问题，我们可以访问其字段（我们不需要使用<<）。在其中，我们使用if-case结构，以便报告专门化的文档信息。
 
-In line (7) we show a more complete `full_report` proc, which takes a *Document. It is a pointer, but without problem we can access its fields(we don't need to use <<). Inside it, we make an if-case construct, so that we can report document specialized info.
-
-Line (5) defines an Executable_File document type. It shows that the base type can be set as default value in the struct itself (it happened in the struct's initializer, sort of a recursive definition here), so that we don't need to set this externally in a procedure. 
-
-
-
-
-
+第(5)行定义了一个Executable_File文档类型。它表明基础类型可以在结构体本身中设置为默认值（它在结构体的初始化器中发生，这里类似于递归定义），因此我们不需要在过程中外部设置这个值。

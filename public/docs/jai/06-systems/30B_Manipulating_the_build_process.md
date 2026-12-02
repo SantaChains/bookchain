@@ -3,12 +3,11 @@ title: 30B Manipulating the build process
 section: 系统编程
 ---
 
-# 30B Manipulating the build process
+# 30B 操控构建过程
+## 30.6 拦截编译器消息循环
+作为开发者，你可以通过编译器消息循环来访问编译器的工作过程。
 
-## 30.6 Intercepting the compiler message loop
-As developer you can access the workings of the compiler through the compiler message loop.
-
-See *30.5_compiler_intercept.jai*:
+参见 *30.5_compiler_intercept.jai*:
 ```jai
 #import "Basic";
 #import "Compiler";
@@ -111,21 +110,20 @@ Stats for Workspace 3 (unnamed):
  >> {COMPLETE, 3}
  */
  ```
+你通过使用 `compiler_begin_intercept(w);`（第(1)行）来获取编译器循环的钩子；这会让我们从这个工作区中获取编译器消息。  
+钩子在编译器访问结束后通过 `compiler_end_intercept(w);`（第(1B)行）移除。
 
-You do that by getting a hook into the compiler loop with `compiler_begin_intercept(w);` (line (1)); it causes us to get compiler messages from this workspace.
-The hook is removed after the compiler access with `compiler_end_intercept(w);` (line (1B)).
+我们通过 `message_loop();` 过程处理所有编译器消息。这是一个 while true 循环。在第(3)行，我们执行 `message := compiler_wait_for_message();` 并打印出消息。由于这是一个无限循环，我们需要在编译器通过 COMPLETE 消息表示其工作结束时停止；这在第(5)行完成。
 
-We process all compiler messages in the `message_loop();` procedure. This is a while true loop. In line (3), we do: `message := compiler_wait_for_message();` and print out the message. Because this is an infinite loop, we need to stop when the compiler signals the end of its work with the COMPLETE message; this is done in line (5).
+在输出中，相同类型的消息会重复出现（如 IMPORT、FILE、PHASE、TYPECHECKED 等，这是消息的 `kind`），最后我们得到 {COMPLETE, 3}（3 始终指的是工作区 3）。
 
-In the output, the same kind of messages appear over and over (like IMPORT, FILE, PHASE, TYPECHECKED, ... which is the `kind` of the message), and at the end we get {COMPLETE, 3} (The 3 always refers to workspace 3).
+我们可以用这个功能做什么？  
+首先，我们可以查看代码编译过程中到底发生了什么：  
+（注释掉第(4)行以专注于特定消息。）  
+对于其他有用的示例，请参见 § 30.6 - 30.8。
 
-What can we do with this functionality?
-Firstly, we can examine what is exactly happening during code compilation:  
-(Comment out line (4) to focus on a specific message.)
-For other useful examples, see § 30.6 - 30.8.
-
-1) `.FILE` triggers once for each source code file loaded during compilation. You can see which files are loaded: see lines (6)-(7).  
-This gives as output:  
+1) `.FILE` 每次加载一个源代码文件时触发一次。你可以看到加载了哪些文件：查看第(6)-(7)行。  
+这会输出：  
 ```
 Loading file 'c:/jai/modules/Preload.jai'.
 Loading file 'D:/Jai/The_Way_to_Jai/examples/30/main.jai'.
@@ -141,10 +139,10 @@ Loading file 'c:/jai/modules/Basic/windows.jai'.
 Loading file 'c:/jai/modules/Windows_Utf8.jai'.
 Loading file 'c:/jai/modules/Windows.jai'.
 Loading file 'c:/jai/modules/Runtime_Support_Crash_Handler.jai'.
-Loading file 'c:/jai/modules/stb_sprintf/module.jai'. 
+Loading file 'c:/jai/modules/stb_sprintf/module.jai'.
 ```
 
-2) `.IMPORT` is signalled whenever a new module is loaded. Every module is imported only once; even when you have for example several `#import "Basic"`, importing of _Basic_ happens only one time. You can see which modules are imported: see lines (8)-(9).  
+2) `.IMPORT` 每次加载一个新模块时触发。每个模块只导入一次；即使你有多个 `#import "Basic"`，_Basic_ 的导入也只发生一次。你可以看到导入了哪些模块：查看第(8)-(9)行。  
 
 ```
 Import module 'Preload'
@@ -158,7 +156,7 @@ Import module 'Runtime_Support_Crash_Handler'
 Import module 'stb_sprintf'
 ```
 
-3) `.PHASE` every time when entering a new phase in the compilation (defined in the enum Message_Phase). You can see the successive compilation phases : see lines (10)-(11).  
+3) `.PHASE` 每次进入编译的新阶段时触发（在枚举 Message_Phase 中定义）。你可以看到连续的编译阶段：查看第(10)-(11)行。  
 ```
 Entering phase ALL_SOURCE_CODE_PARSED
 Entering phase ALL_SOURCE_CODE_PARSED
@@ -169,7 +167,7 @@ Entering phase ALL_TARGET_CODE_BUILT
 Entering phase PRE_WRITE_EXECUTABLE
 ```
 
-Here are all possible compilation phases:  
+以下是所有可能的编译阶段：  
 ```jai
 phase: enum u32 {
   ALL_SOURCE_CODE_PARSED        :: 0;
@@ -180,40 +178,38 @@ phase: enum u32 {
   READY_FOR_CUSTOM_LINK_COMMAND :: 5;
 }
 ```
+如果你想让 Jai 只做类型检查而不进行编译，元程序（build.jai）应在编译器消息 `TYPECHECKED_ALL_WE_CAN`（参见第 11B 行及之后）后退出。另一方面，如果你想生成代码，可以在该消息之后进行（参见 30.11_using_notes.jai 和 how_to 460）。
 
-If you want Jai to do just the typechecking and not to compile anything, the meta-program (build.jai) should exit after compiler message `TYPECHECKED_ALL_WE_CAN` (see lines 11B and following). On the other hand, if you want to generate code, you can do this after this message (see 30.11_using_notes.jai and how_to 460).
+如果你想输出编译过程中收集的信息，使用阶段 `PRE_WRITE_EXECUTABLE`，该阶段在我们接收到所有类型检查数据后，但在 `COMPLETE` 之前发生（否则会与编译器自身打印的任何诊断输出重叠，参见 how_to 490）。
 
-If you want to output info gathered during compilation, use the phase `PRE_WRITE_EXECUTABLE, which occurs after we have received all the typecheck data, but before COMPLETE (otherwise it would overlap with any diagnostic output printed by the compiler itself, see how_to 490).
-
-4) `.TYPECHECKED` every time code has passed typechecking, this gives a huge amount of output : see lines (12)-(13).  
+4) `.TYPECHECKED` 每次代码通过类型检查时都会触发，这会产生大量输出：参见第（12）-（13）行。
 
 ```
-Code declaration: {adb_1168, [adb_11f0, adb_1168]}
-Code declaration: {adb_22f0, [adb_2378, adb_22f0]}
-Code declaration: {adb_23d8, [adb_2460, adb_23d8]}
-Code declaration: {adb_24a8, [adb_2530, adb_24a8]}
+代码声明：{adb_1168, [adb_11f0, adb_1168]}
+代码声明：{adb_22f0, [adb_2378, adb_22f0]}
+代码声明：{adb_23d8, [adb_2460, adb_23d8]}
+代码声明：{adb_24a8, [adb_2530, adb_24a8]}
 ...
 ```
 
-In this phase code can be inspected, searched for things, and modified. You can loop over the type-checked structs with  
+在此阶段可以检查代码、搜索内容并进行修改。你可以通过  
 `for message_typechecked.structs`  
-This is used in how_to 460 to search all subclasses of "Entity" (see § 16.2). 
+来遍历类型检查的结构体。这在 how_to 460 中用于搜索所有 "Entity" 的子类（参见 § 16.2）。
 
-5) `.DEBUG_DUMP` when a crash occurs during compilation, the dump info can be viewed like in lines (14)-(15).
+5) `.DEBUG_DUMP` 当编译过程中发生崩溃时，可以查看类似第（14）-（15）行的 dump 信息。
 
-6) `.ERROR`: when an error occurs in the compilation process itself, you can handle it here.  
-   
-7) `.COMPLETE`: triggers when compilation is finished. Here you will `break` out of the `while true` compiler message loop.
+6) `.ERROR`：当编译过程本身发生错误时，你可以在该阶段处理错误。
 
-All these enum options contain a lot more useful info (see module _Compile_).
-You can also run any other program after successful completion.
+7) `.COMPLETE`：当编译完成时触发。在这里你会 `break` 出 `while true` 编译器消息循环。
 
-Another use-case would be to run the program after successful completion of the compilation, or any other program for that matter.  
+所有这些枚举选项包含大量有用的信息（参见模块 _Compile_）。
+你也可以在成功完成之后运行任何其他程序。
 
-## 30.7 Building and running on successful compilation
-What if we want to build our project, and run it on successful completion?
+另一个用例是在编译成功后运行程序，或者运行任何其他程序。
+## 30.7 构建和在成功编译后运行
+如果我们想要构建我们的项目，并在成功完成后运行它？
 
-See *30.6_build_and_run.jai*:
+参见 *30.6_build_and_run.jai*:
 ```jai
 #import "Basic";
 #import "Compiler";
@@ -267,8 +263,8 @@ This program was built with meta-program 30.8_build_and_run.jai
 */
 ```
 
-This is easily done: when the .COMPLETE message is received, we check that the error_code of the message is 0. If so, we set a global variable `success` to true (see lines (2) and (3)). Then at the end of our build program, we print a "SUCCES" message, and run our compiled program with the `run_command` procedure from module _Process_.  
-In the output we see:
+这很容易实现：当收到 .COMPLETE 消息时，我们检查该消息的 error_code 是否为 0。如果是，我们将全局变量 `success` 设置为 true（见行 (2) 和 (3))。然后在构建程序的末尾，我们打印一个 "SUCCESS" 消息，并使用模块 _Process_ 中的 `run_command` 过程运行我们编译后的程序。  
+在输出中我们看到：
 ```
 ...
 >> {COMPLETE, 3}
@@ -276,13 +272,12 @@ In the output we see:
 This program was built with meta-program 30.8_build_and_run.jai
 ...
 ```
+## 30.8 从命令行获取要编译的文件并在内联中使用
+（示例来自 Jai 社区维基）
 
-## 30.8 Getting the file to compile from the command-line and inlining
-(Example from Jai Community Wiki)
+有时候，从命令行指定要编译的文件比在构建程序中硬编码更方便。以下示例展示了如何实现这一点：
 
-Sometimes it is easier to specify the file to compile at the command-line, instead of hardcoded within the build program. The following example shows how to do this:
-
-See *30.14_build_inlining.jai*:
+查看 *30.14_build_inlining.jai*：
 ```jai
 #import "Basic";
 #import "Compiler";
@@ -327,16 +322,16 @@ message_loop :: () {
 }
 ```
 
-Inlining is activated in line (2).
+内联在行 (2) 中被激活。
 
-In line (1) we read in the compile-time command-line arguments in an []string args. In our case this will be like: `jai 30.14_build_inlining.jai - main8`. 
-args is printed as:  `args: ["30.14_build_inlining.jai", "-", "main8"]`
-args[0] is the program name (30.14_...jai), args[1] the separator '-' and main8 will be args[2], stored in the variable `filename`. This file is then added to be compiled in line (3) with `add_build_file`.
+在行 (1) 中，我们从 []string args 中读取编译期命令行参数。在这种情况下，它会像这样：`jai 30.14_build_inlining.jai - main8`。 
+args 会被打印为：`args: ["30.14_build_inlining.jai", "-", "main8"]`
+args[0] 是程序名（30.14_...jai），args[1] 是分隔符 '-'，main8 将是 args[2]，存储在变量 `filename` 中。然后在行 (3) 中，使用 `add_build_file` 将该文件添加到编译列表中。
 
-> The space between - and run is needed! Otherwise you get an error like:
-> Command line: Missing argument to -run.
+> - 和 run 之间的空格是必需的！否则会报错：
+> 命令行：-run 缺少参数。
 
-Here is the contents of main8.jai:
+main8.jai 的内容如下：
 ```jai
 #import "Basic";
 
@@ -345,25 +340,24 @@ main :: () {
 }
 ```
 
-When we run `main8`, we get the output: `This program was built with meta-program 30.14_build_inlining.jai`.
+当我们运行 `main8` 时，会得到输出：`This program was built with meta-program 30.14_build_inlining.jai`。
+## 30.9 使用编译器命令行参数构建和运行  
+在 § 2B 中我们告诉您，`jai` 命令末尾以 `- ` 提供的参数是元程序的参数。这些参数称为 _编译器命令行参数_。  
+现在我们将展示如何使用它们，增强我们之前的程序。
 
-## 30.9 Building and running with a compiler command-line argument 
-In § 2B we told you that arguments given at the end of a `jai` command with `- ` are arguments for the meta-program. These arguments are called  _compiler command-line arguments_.
-Now we will show you how to use them, enhancing our previous program.
-
-See *30.7_build_and_run2.jai*:
+查看 *30.7_build_and_run2.jai*:
 ```jai
 #import "Basic";
 #import "Compiler";
 #import "Process";
 
-success := false;           // compile is successful
-run_on_success := false;    // compiler command line argument - run
+success := false;           // 编译成功
+run_on_success := false;    // 编译器命令行参数 - run
 
 build :: () {
     w := compiler_create_workspace();                     
     if !w {
-        print("Workspace creation failed.\n");
+        print("工作区创建失败。\n");
         return;
     }
 
@@ -408,17 +402,16 @@ main :: () {}
 #run build();
 ```
 
-We define a new global variable `run_on_success` which will become true when we give a meta-program argument `- run`.
-In line (1) we get these argument(s) from the property `Build_Options.compile_time_command_line`.  
+我们定义了一个新的全局变量 `run_on_success`，当提供元程序参数 `- run` 时，它将变为 true。  
+在第 (1) 行，我们从属性 `Build_Options.compile_time_command_line` 获取这些参数。  
 
-Starting in line (2), we loop over them and set `run_on_success` when finding `- run`. In line (3) we now test both success parameters before running the executable.  
+从第 (2) 行开始，我们遍历这些参数，并在找到 `- run` 时设置 `run_on_success`。在第 (3) 行，我们现在在运行可执行文件前测试两个成功参数。  
 
-To get the same output as in the previous section, you now have to call the compiler with:  `jai 30.7_build_and_run2.jai - run` 
+要获得与上一节相同的输出，现在您必须使用：`jai 30.7_build_and_run2.jai - run`
+## 30.10 使用编译器命令行参数选择调试 / 发布构建
+与前一节相同的方式，我们可以根据给定的命令行参数决定进行调试构建还是发布构建。以下代码展示了这一点，它是第 30.4.8 节代码的进一步发展：
 
-## 30.10 Choosing a debug / release build with a compiler command-line argument
-In the same way as in the previous section, we can decide to either do a debug build or a release build based on the given command-line argument. This is shown in the following code, which is a further development of the code in § 30.4.8:
-
-See *30.8_debug_release_build.jai*:
+参见 *30.8_debug_release_build.jai*:
 ```jai
 
 #import "Basic";
@@ -462,36 +455,35 @@ build_release :: (w: Workspace) {
 main :: () {}
 ```
 
-Again we loop over the meta-program arguments starting in line (1).
-Calling the program as `jai 30.8_debug_release_build.jai - debug` supplies the meta-program argument `- debug`, which branches to `case "debug";`, which calls `build_debug(w);` 
-It prints out `Choosing debug options...` during compilation.
-(The same logic goes for `- release.`)    
+再次，我们从第 (1) 行开始循环遍历元编程参数。
+调用程序为 `jai 30.8_debug_release_build.jai - debug` 会提供元编程参数 `- debug`，这会分支到 `case "debug";`，并调用 `build_debug(w);` 
+它在编译期间打印出 `Choosing debug options...`。
+（`- release` 的逻辑也是一样的。）
 
-Calling `main3` now shows: main3
+调用 `main3` 现在显示：main3
 `This program was built with meta-program 30.8_debug_release_build.jai`
 
-`build_debug` shows the recommended debug options:  
+`build_debug` 显示推荐的调试选项：  
 *     target_options.backend =.X64; 
 *     set_optimization(*target_options, Optimization_Type.DEBUG, true);
 
-The X64 backend is faster than the LLVM backend, but for most programs the difference is negligible.
+X64 后端比 LLVM 后端更快，但对于大多数程序来说，两者的差异可以忽略不计。
 
-This build compiles faster with as much debugging information as possible, but has some overhead in order to help debug. An executable built in debug mode will, for example, tell the programmer on which line of code the program crashed on, and check for array out of bounds errors. As expected from debug builds, the code is not as optimized as a release build.
+这种构建方式在尽可能多的调试信息下编译得更快，但为了帮助调试，会有一些开销。在调试模式下构建的可执行文件，例如，会告诉程序员程序在哪一行代码崩溃了，并检查数组越界错误。正如预期的那样，调试构建的代码不如发布构建优化。
 
-`build_release` shows the recommended release options:  
+`build_release` 显示推荐的发布选项：  
 *     target_options.backend = .LLVM;
 *     set_optimization(*target_options, Optimization_Type.VERY_OPTIMIZED);   
 
-(for a complete overview of release options, check Appendix D: Performance.)
+（如需完整的发布选项概述，请参见附录 D：性能。）
 
-The LLVM compiler backend is slower than the X64 backend, because it does a lot more optimizations. An optimized build does not have debug information built into it, and takes longer to compile. This build makes the compiler produce the best possible optimized code. 
+LLVM 编译器后端比 X64 后端更慢，因为它进行了更多的优化。优化构建不包含调试信息，编译时间也更长。这种构建方式让编译器生成最佳的优化代码。
+## 30.11 强制编码规范
+另一个用例是强制执行编码规范，例如在 30.9_house_rules.jai 中所示，它展示了如何执行编译期代码检查，例如 MISRA 标准（在此情况下：检查多级指针间接访问，以防止执行如 `a: ***int = b;` 这样的操作）。
 
-## 30.11 Enforcing coding standards
-Another use-case would be enforcing coding house rules, an example is shown in 30.9_house_rules.jai , which shows how to enforce compile-time code checking, for example the MISRA standards (in this case: Check for Multiple Levels of Pointer Indirection, so that you cannot do you cannot do `a: ***int = b;` for example).  
+MISRA 编码规范是一套 C 和 C++ 编码规范，由汽车工业软件可靠性协会（MISRA）开发。这些规范是针对汽车行业的。
 
-MISRA coding standards are a set of C and C++ coding standards, developed by the Motor Industry Software Reliability Association (MISRA). These are standards specific to the automotive industry,.
-
-See *30.9_house_rules.jai*:
+查看 *30.9_house_rules.jai*:
 ```jai
 #import "Basic";
 #import "Compiler";
@@ -554,8 +546,8 @@ misra_checks :: (message: *Message) {
         }
         
         for tc.subexpressions {
-            // Check rule 17.5. We already did the pointer-level check for global declarations
-            // but, local declarations don't come in separate messages; instead, we check them here.
+            // 检查规则 17.5。我们已经对全局声明进行了指针级别的检查
+            // 但是，局部声明不会在单独的消息中出现；相反，我们在这里检查它们。
             if it.kind == .DECLARATION {
                 sub_decl := cast(*Code_Declaration) it;
                 check_pointer_level_misra_17_5(sub_decl); 
@@ -565,24 +557,24 @@ misra_checks :: (message: *Message) {
 }
 ```
 
-During the compiler message loop in line (1), we inject a proc `misra_checks()`, which tests every message on a specific code rule, here the `check_pointer_level_misra_17_5` rule which forbids more than 2 levels of pointer indirection. Line (2) ensures that this meta-program does not generate any output executable.
+在第 (1) 行的编译器消息循环中，我们注入了一个 `misra_checks()` 函数，该函数对每条消息进行特定代码规则的测试，此处是 `check_pointer_level_misra_17_5` 规则，该规则禁止超过 2 级的指针间接访问。第 (2) 行确保此元程序不会生成任何输出可执行文件。
 
-Run the check with: `jai 30.9_house_rules.jai`. If the program obeys the rule(s), nothing is shown, but if you substitute main5.jai (which has too many levels of indirection) for main.jai, you get the output:
+运行检查命令：`jai 30.9_house_rules.jai`。如果程序遵守规则，则不会有任何输出，但如果你将 main5.jai（其指针间接访问层级过多）替换为 main.jai，则会得到以下输出：
+
 ```
-In Workspace 2 ("Target Program"):
-D:/Jai/The_Way_to_Jai/examples/30/main5.jai:4,3: Error: Too many levels of pointer indirection.
+在工作区 2 ("目标程序")：
+D:/Jai/The_Way_to_Jai/examples/30/main5.jai:4,3: 错误：指针间接层级过多。
 
 
     a: *int;
     b := *a;
-    c := *b; // Too many levels of pointer indirection! c is of Type (***int)
+    c := *b; // 指针间接层级过多！c 的类型为 (***int)
 ```
 
-(See other MISRA checks implemented in how_to/480.)
-How_to/490 shows how to get info on loaded files and imported modules at compile-time.
-
-## 30.12 Generating optimized LLVM bitcode
-See *30.10_generate_llvm_bitcode.jai*:
+(参见 how_to/480 中实现的其他 MISRA 检查。)
+how_to/490 展示了如何在编译期获取已加载文件和导入模块的信息。
+## 30.12 生成优化的 LLVM 比特码
+参见 *30.10_generate_llvm_bitcode.jai*:
 ```jai
 #import "Basic";
 #import "Compiler";
@@ -616,26 +608,25 @@ See *30.10_generate_llvm_bitcode.jai*:
 }
 ```
 
-The program above shows how to build an optimized LLVM executable; the instructions for optimization are in lines (1) and (2). 
-By default, the bitcode is outputted to the `.build` folder. However, you can change where the bitcode is written by changing the intermediate path of the compiler as follows:
+上述程序展示了如何构建一个优化的 LLVM 可执行文件；优化指令位于第 (1) 和 (2) 行。  
+默认情况下，比特码输出到 `.build` 文件夹。但是，你可以通过更改编译器的中间路径来改变比特码的写入位置，如下所示：
 `target_options.intermediate_path = #filepath;`  
-to write it next to the source file, or giving another folder path in the right-hand side.
+以将比特码写入源文件旁边，或在右边手边给出另一个文件夹路径。
 
-Type and ENTER: `jai 30.10_generate_llvm_bitcode.jai`  
-Now no .build folder is generated, and an exec.exe, exec.exp, exec.pdb, exec.lib, exec_0_w3.bc and exec_0_w3.obj are now written in the same folder as the source file. The `.bc` file contains the LLVM bitcode. exec runs the Jai code in main.jai
-You might notice that compiling now takes a bit longer. If you don't use the compiler loop, you can just remove it or comment it out.
+输入类型并按 ENTER：`jai 30.10_generate_llvm_bitcode.jai`  
+现在不再生成 .build 文件夹，且 exec.exe、exec.exp、exec.pdb、exec.lib、exec_0_w3.bc 和 exec_0_w3.obj 现在写入与源文件相同的文件夹中。.bc 文件包含 LLVM 比特码。exec 运行 main.jai 中的 Jai 代码
+你可能会注意到现在编译时间稍长一些。如果你不使用编译器循环，可以将其删除或注释掉。
 
-If you have LLVM installed on your system, you can use `llc` to transform the bitcode into assembler:  
+如果你的系统上安装了 LLVM，可以使用 `llc` 将比特码转换为汇编代码：  
 `llc < your_bitcode.bc > output.asm`  
-and then run the assembly code with:
+然后使用以下命令运行汇编代码：
 `as output.asm`
+## 30.13 使用注释进行特殊元编程
+在 §15.7 中已经描述了结构体或函数上的注释，§15.5 中展示了如何显示这些注释。注释标签也会出现在元编程中，你可以使用它们进行特殊的元编程，例如自定义程序类型检查以及根据元编程修改可执行文件。
 
-## 30.13 Using notes to do special meta-programming
-Notes on a struct or function were described in § 15.7, and code was shown to display them in § 15.5. The note tags will also show up in a meta-program, and you can use them to do special meta-programming such as custom program typechecking and modifying the executable based on the meta-program.
+在 _main4.jai_ 中，我们对多个函数添加了注释 `@fruit`。
 
-In _main4.jai_ we have tagged a number of procs with the note `@fruit`.
-
-See *main4.jai*:
+查看 *main4.jai*:
 ```jai
 #import "Basic";
 
@@ -660,11 +651,11 @@ elephant :: () {
 } @fruit
 ```
 
-The program contains no `main` proc; this will be created by the meta-program!
+该程序中没有 `main` 函数；这将由元编程创建！
 
-The meta-program finds all the procs tagged @note and adds them to an array of strings called `procs` declared in line (1). It then sorts procs alphabetically, and generates a main proc that calls all procs tagged @fruit in alphabetical order.
+元编程会查找所有带有 @note 注释的函数，并将它们添加到名为 `procs` 的字符串数组中，该数组在第 (1) 行声明。然后它按字母顺序排序这些函数，并生成一个 `main` 函数，按字母顺序调用所有带有 @fruit 注释的函数。
 
-See *30.11_using_notes.jai*:
+查看 *30.11_using_notes.jai*:
 ```jai
 #import "Compiler";
 #import "String";
@@ -726,17 +717,16 @@ See *30.11_using_notes.jai*:
 }
 ```
 
-In line (2), all possible notes are checked after each TYPECHECKING phase:  
+在第 (2) 行，每次 TYPECHECKING 阶段后都会检查所有可能的注释：  
 `for note: decl.expression.notes { }`  
-If the note contains "fruit", the proc's name is added to the array `procs`.  
-The code starting in line (3) shows how to generate new code (in this case a `main` proc) after the TYPECHECKED_ALL_WE_CAN phase. `generate_code()` (called in line (4) and defined in line (6)) is a macro that produces a string which contains the code for a `main` proc, printing out the names of all procs with the note @fruit alphabetically.
-
-The sorting is done by first calling `bubblesort` from module _Sort_, which also calls a `compare` proc from module _String_.
-A bool flag variable gen_code is used so that this generation is done only once.  
-Let's see the results. First run the meta-program:  
+如果注释包含 "fruit"，则将该函数的名称添加到数组 `procs` 中。  
+从第 (3) 行开始的代码展示了如何在 TYPECHECKED_ALL_WE_CAN 阶段之后生成新的代码（在这种情况下是一个 `main` 函数）。`generate_code()`（在第 (4) 行调用，并在第 (6) 行定义）是一个宏，它生成一个字符串，该字符串包含 `main` 函数的代码，按字母顺序打印出所有带有 @fruit 注释的函数名称。
+排序是通过首先调用模块 _Sort_ 中的 `bubblesort` 函数，该函数也调用模块 _String_ 中的 `compare` 过程来实现的。  
+使用一个 bool 标志变量 gen_code，使得此生成过程仅执行一次。  
+让我们看看结果。首先运行元程序：  
 `jai 30.11_using_notes.jai`  
-Then run the generated executable `notes.exe`:   
-which produces as output:  
+然后运行生成的可执行文件 `notes.exe`：   
+其输出结果为：  
 ```
 apple
 banana
@@ -744,21 +734,20 @@ cherry
 dog
 elephant
 ```
-(See also how_to/470, first.jai for code to check if a procedure has a certain note and the [Jai Cookbook](https://github.com/onelivesleft/jai-cookbook) modules and tools folder.)
+（另见 how_to/470，first.jai 中的代码用于检查一个过程是否有特定的注释，以及 [Jai Cookbook](https://github.com/onelivesleft/jai-cookbook) 模块和工具文件夹。）
+## 30.14 编写和加载动态库和#program_export
+（示例来自 Jai 社区维基；另见 examples/dll）
 
-## 30.14 Writing and loading dynamic libraries and #program_export
-(Example from Jai Community Wiki; see also examples/dll)
+以下代码在 Windows 上构建一个动态库 *dynlib.dll*，在 Linux 上构建 *dynlib.so*。
 
-The following code builds a dynamic library *dynlib.dll* on Windows and *dynlib.so* on Linux. 
-
-See *30.13_dynamic_libraries.jai*:
+参见 *30.13_dynamic_libraries.jai*:
 ```jai
 #import "Basic";
 #import "Compiler";
 
 build :: ()
 {
-    // Build the dll
+    // 构建 dll
     {
         w := compiler_create_workspace();
         options := get_build_options(w);
@@ -768,13 +757,13 @@ build :: ()
 
         compiler_begin_intercept(w);
         add_build_file("dynlib.jai", w);
-        while true {                // is needed!
+        while true {                // 是必需的!
             message := compiler_wait_for_message();
             if !message break;
             if message.kind == .COMPLETE {
                 mc := cast(*Message_Complete) message;
                 if mc.error_code != .NONE {
-                    print("DLL compilation failed; exiting without compiling the main program.\n");
+                    print("DLL 编译失败；退出而不编译主程序。\n");
                     return;
                 }
                 break;
@@ -783,7 +772,7 @@ build :: ()
         compiler_end_intercept(w);
     }
 
-    // Build the exe after 
+    // 构建 exe
     {
         w := compiler_create_workspace();
         options := get_build_options(w);
@@ -798,9 +787,9 @@ build :: ()
 #run build();
 ```
 
-Line (1) is needed for building a dynamic library, which uses the following code: 
+行 (1) 是构建动态库所必需的，它使用以下代码：
 
-See *dynlib.jai*:
+参见 *dynlib.jai*:
 ```jai
 #program_export 
 dll_func :: () #no_context {
@@ -808,12 +797,12 @@ dll_func :: () #no_context {
 }
 ```
 
-Notice the **#program_export** directive to indicate that a function is exported to a dynamic library.
-Adding #c_call and push a fresh context here are needed also if you plan on calling this from another language than Jai.
+请注意 **#program_export** 指令，用于指示函数被导出到动态库中。
+如果你计划从其他语言调用此函数，还需要添加 #c_call 并在此处推入一个全新的上下文。
 
-After the dynamic library `dynlib`and in a separate workspace `main7`, 30.13_dynamic_libraries.jai builds an executable *main7* from the following code:
+在动态库 `dynlib` 和一个单独的工作空间 `main7` 中，30.13_dynamic_libraries.jai 从以下代码构建了一个可执行文件 *main7*：
 
-See *main7.jai*:
+参见 *main7.jai*:
 ```jai
 dynlib :: #library,no_static_library "dynlib";
 dll_func :: () #no_context #elsewhere dynlib;
@@ -823,17 +812,16 @@ main :: () {
 }
 ```
 
-The executable calls the proc `dll_func` from the dynamic library.
-Build both with:   
+该可执行文件调用动态库中的过程 `dll_func`。
+构建两者使用:   
 ` jai 30.13_dynamic_libraries.jai`
-and see the result of:  `main7`  
-which outputs:  `Hello Sailor!`
+并查看结果:  `main7`  
+其输出为:  `Hello Sailor!`
+## 30.15 向可执行文件中添加二进制数据
+编译器会将类型信息数据烘焙到可执行文件中（参见 § 16.4.3）。但你也可以使用 `add_global_data` 过程向其中添加自己的数据。  
+以下代码正是如此操作。
 
-## 30.15 Adding binary data to the executable
-The compiler bakes type info data into the executable (see § 16.4.3). But you can also add your own data to it with the proc `add_global_data`.  
-The following code does just that.
-
-See *30.15_global_data.jai*:
+查看 *30.15_global_data.jai*:
 ```jai
 #import "Basic";
 #import "Compiler";
@@ -856,42 +844,41 @@ main :: () {
 }
 ```
 
-In line (1) we join a number (43 to be exact, see the print of count) of hexadecimal byte strings (see § 19.3) and autocast this to an []u8. This is then added at compile-time through #run to the global data.
+在行 (1) 中，我们连接了一系列十六进制字节字符串（参见 § 19.3），并将此自动转换为 []u8 类型。然后通过 #run 在编译期将其添加到全局数据中。
 
-As a result, this data will be baked in into the final executable.    
-The same bytes are also stored in the file `pixel.png`. In line (2) we read in this file, autocast it, and also add it to global data to be baked into the executable.  
+因此，这些数据将被烘焙进最终的可执行文件中。  
+同样的字节也存储在文件 `pixel.png` 中。在行 (2) 中，我们读取该文件，自动转换后，也将其添加到全局数据中，以便烘焙进可执行文件中。
 
-.READ_ONLY is the 2nd argument which is a Data_Segment_Index.
-This baking can also be done in different data segments if needed.
+.READ_ONLY 是第二个参数，它是一个 Data_Segment_Index。
+如果需要，也可以在不同的数据段中进行此烘焙操作。
 
-Why bake data into your main program? Well, maybe you want to distribute a standalone exe that doesn't require any data files and doesn't care where it is located in the filesystem.
-Maybe you want fast access to some of your data at startup, and can load the rest later.
+为什么要将数据烘焙进你的主程序中？也许你希望分发一个不需要任何数据文件的独立可执行文件，并且不在乎它在文件系统中的位置。  
+也许你希望在启动时快速访问部分数据，并在之后再加载其余部分。
+## 30.16 使用 Bindings_Generator 模块的简单示例
+此模块包含一个简单的示例，位于 */jai/modules/Bindings_Generator/examples*。  
+我们的输入是一个名为 `cpp_library.cpp` 的 C++ 程序及其头文件 `cpp_library.h`。
 
-## 30.16 Simple example using the Bindings_Generator module
-This module contains a simple example in */jai/modules/Bindings_Generator/examples*.  
-Our input is a C++ program called `cpp_library.cpp` and its header file `cpp_library.h`. 
-
-The bindings are generated by compiling the build file *first.jai*:  `jai modules/Bindings_Generator/examples/first.jai`. 
-This imports the modules *Bindings_Generator* and *BuildCpp*, which is a helper module to build a C++ project using Jai.
-*first.jai* starts using that module and runs the proc `build_cpp_dynamic_lib`, which creates library `cpp_library.lib` and object `cpp_library.exp`, and the dynamic `library cpp_library.dll`.  
-Then the proc `generate_bindings` is executed, generating an appropriate output file for the OS you're working on (for example: *windows.jai* on Windows), which displays:
+绑定是通过编译构建文件 *first.jai* 生成的：`jai modules/Bindings_Generator/examples/first.jai`。  
+此文件导入了 *Bindings_Generator* 模块和 *BuildCpp* 模块，后者是一个辅助模块，用于使用 Jai 构建 C++ 项目。  
+*first.jai* 开始使用该模块并运行 `build_cpp_dynamic_lib` 过程，该过程创建库 `cpp_library.lib` 和对象 `cpp_library.exp`，以及动态库 `cpp_library.dll`。  
+然后执行 `generate_bindings` 过程，生成适用于你所使用的操作系统的适当输出文件（例如：Windows 上的 *windows.jai*），显示如下：
 ```
-generating 31 global scope members...
-    25 functions
-    4 structs
-    0 enums
+生成 31 个全局作用域成员...
+    25 个函数
+    4 个结构体
+    0 个枚举
 
-OK! generated 'windows.jai'
+OK! 生成 'windows.jai'
 ```
 
-`windows.jai` contains only the Jai versions of C++ struct definitions and function signatures.  
-For example: `cpp_library.cpp` contains the following definition of a `VirtualCppSub::normal_method()` function, containing a printf statement.
+`windows.jai` 仅包含 C++ 结构体定义和函数签名的 Jai 版本。  
+例如：`cpp_library.cpp` 包含以下 `VirtualCppSub::normal_method()` 函数的定义，其中包含一个 printf 语句。
 ```jai
 void VirtualCppSub::normal_method() {
     printf("VirtualCppSub::normal_method\n");
 }
 ``` 
-The header file `cpp_library.h` contains this signature:
+头文件 `cpp_library.h` 包含以下签名：
 ```jai  
 struct VirtualCppSub : public VirtualCppBase {
     DLL_API VirtualCppSub();
@@ -903,7 +890,7 @@ struct VirtualCppSub : public VirtualCppBase {
 };
 ```
 
-This gets translated to the following definition in `windows.jai` (Line 5 starting with `normal_method`):
+这被翻译为 `windows.jai` 中的以下定义（从第 5 行开始，以 `normal_method` 开始）：
 ```jai  
 VirtualCppSub :: struct {
     #as using virtualcppbase: VirtualCppBase;
@@ -911,23 +898,21 @@ VirtualCppSub :: struct {
 
     normal_method :: (this: *VirtualCppSub) -> void #cpp_method  #foreign cpp_library "?normal_method@VirtualCppSub@@QEAAXXZ";
 
-    // Virtual functions:
-    // Normally you should call them via the vtable.
-    // But these bindings can be useful if you need to call the parent implementation in a sub-struct’s overwritten method
-    // or need to create a vtable yourself.
+    // 虚函数：
+    // 通常你应该通过 vtable 调用它们。
+    // 但这些绑定在你需要调用子结构体重写方法中的父类实现或需要自己创建 vtable 时可能会很有用。
     virtual_virtual_method :: (this: *VirtualCppSub) -> void #cpp_method #foreign cpp_library "?virtual_method@VirtualCppSub@@UEAAXXZ";
     virtual_Destructor :: (this: *VirtualCppSub, flags: Msvc_Destructor_Flags = .NONE) -> void #cpp_method #foreign cpp_library "??1VirtualCppSub@@UEAA@XZ";
     virtual_virtual_method2 :: (this: *VirtualCppSub) -> void #cpp_method #foreign cpp_library "?virtual_method2@VirtualCppSub@@UEAAXXZ";
 }
 #run {
-    assert(size_of(VirtualCppSub) == 8, "VirtualCppSub has size % instead of 8", size_of(VirtualCppSub));
+    assert(size_of(VirtualCppSub) == 8, "VirtualCppSub 的大小为 % 而不是 8", size_of(VirtualCppSub));
 }
 ```
-Note that the generated binding in Jai does NOT contain the printf statement. A bindings generation is not the same as a conversion from C++ to Jai. Rather, through the binding, Jai can **call** the compiled C++ code of that function in `cpp_library.dll`, using the FFI interface through the `#foreign` directive (see § 29.2).
+请注意，生成的 Jai 绑定不包含 printf 语句。绑定生成与从 C++ 转换为 Jai 不同。相反，通过绑定，Jai 可以通过 `#foreign` 指令（参见 § 29.2）使用 FFI 接口调用 `cpp_library.dll` 中该函数的编译后的 C++ 代码。
+`windows.jai` 是一个自动生成的文件，因此你对它的任何修改在下次编译 `first.jai` 时都会被覆盖！如果你确实需要进行一些修改，请不要忘记备份一份副本。
 
-`windows.jai` is an auto-generated file, so any changes you make to it are overwritten when `first.jai` is compiled the next time! If you really need to make some changes, don't forget to take a backup copy.
-
-Here is the code of *first.jai*:  
+这里是 *first.jai* 的代码：  
 ```jai
 #run build();
 
@@ -1013,8 +998,8 @@ generate_bindings :: () -> bool {
 #import "File";
 ```
 
-Finally a *main.jai* file is compiled to an executable *example*. It calls some of the C++ functions in cpp_library.cpp and prints that out, proving that we use the original C++ library from Jai.    
-Here is its source:
+最后，*main.jai* 被编译成一个可执行文件 *example*。它调用了一些 cpp_library.cpp 中的 C++ 函数并将其输出，证明了我们使用的是原始的 C++ 库。  
+下面是它的源码：
 
 ```jai
 main :: () {
@@ -1067,8 +1052,7 @@ main :: () {
 
 #import "Basic";
 ```
-
-Running this executable prints:
+运行此可执行文件会输出：
 ```
 CppBase:
 CppBase
@@ -1094,29 +1078,28 @@ VirtualCppSub::virtual_method2
 ~CppBase
 ```
 
-All files of this cpp_library example are contained in the subfolder *cpp_library* (the exe and the pdb file are zipped for security reasons).
+此 cpp_library 示例的所有文件都包含在子文件夹 *cpp_library* 中（可执行文件和 pdb 文件因安全原因被压缩）。
 
-When generating FFI bindings for more complex C++ libraries (like ImGui), the build file is often called *generate.jai*, so the bindings generation is done with the command: `jai generate.jai`.
+当为更复杂的 C++ 库（如 ImGui）生成 FFI 绑定时，构建文件通常被称为 *generate.jai*，因此绑定生成是通过命令 `jai generate.jai` 完成的。
 
-Here is an example of a build file from a more complex project: `https://github.com/shiMusa/Jai-Plot/blob/main/first.jai`
-
-## 30.17 Generating bindings for the Raylib C library
-Here is another example where bindings are generated for the C++ raylib library:  
+以下是一个来自更复杂项目的构建文件示例：`https://github.com/shiMusa/Jai-Plot/blob/main/first.jai`
+## 30.17 为 Raylib C 库生成绑定  
+这里是一个生成绑定的示例，针对 C++ raylib 库：  
 `https://git.koikoder.com/shared/jai_raylib_module`
 
-We'll go through it step by step.
+我们将逐步进行。
 
-*Step 1* Create a folder *jai_raylib* to contain the whole project.
+*步骤 1* 创建一个名为 *jai_raylib* 的文件夹，用于存放整个项目。
 
-*Step 2 - Download and extract the C library*  
-Download the [Raylib C library](https://github.com/raysan5/raylib/releases) appropriate for your machine.
-Extract it to a subfolder *vendor* in the folder created in Step 1.  
-(This includes only the header files in /include and the compiles C files in /lib, namely raylib.dll and the .lib files.)
+*步骤 2 - 下载并解压 C 库*  
+下载适用于你机器的 [Raylib C 库](https://github.com/raysan5/raylib/releases)。
+将其解压到步骤 1 中创建的文件夹下的一个子文件夹 *vendor* 中。  
+（这包括 /include 目录中的头文件和 /lib 目录中的编译 C 文件，即 raylib.dll 和 .lib 文件。）
 
-*Step 3 - Create the build-and-generate bindings file*  
-This file is called *build.jai* in folder *jai_raylib*.
+*步骤 3 - 创建构建并生成绑定的文件*  
+该文件在 *jai_raylib* 文件夹中名为 *build.jai*。
 
-See *The_Way_to_Jai\examples\30\jai_raylib\build.jai*:
+查看 *The_Way_to_Jai\examples\30\jai_raylib\build.jai*:
 ```jai
 #import "Basic";
 #import "Compiler";
@@ -1127,22 +1110,22 @@ See *The_Way_to_Jai\examples\30\jai_raylib\build.jai*:
 PROJECT_NAME :: "raylib_module_example";
 
 
-// build entry point:
+// 构建入口点:
 #run {
 	set_build_options_dc(.{do_output=false, write_added_strings=false});
 
-	// (1) - Generate `Raylib` module if it does not exist:
+	// (1) - 如果不存在则生成 `Raylib` 模块:
 	if !file_exists("local_modules/raylib_win64") {
 		generate_raylib_module("raylib_win64", "vendor/raylib_4.2.0_win64_msvc16");
 	}
 
 	workspace := compiler_create_workspace(PROJECT_NAME);
 	if !workspace {
-		print("[build] workspace creation for: % failed!\n", PROJECT_NAME);
+		print("[build] 为: % 创建工作区失败!\n", PROJECT_NAME);
 		return;
 	}
 
-	// Debug configuration:
+	// 调试配置:
 	options := get_build_options(workspace);
 	options.output_executable_name = PROJECT_NAME;
 	options.backend = .X64;
@@ -1151,7 +1134,7 @@ PROJECT_NAME :: "raylib_module_example";
 	options.output_type = .EXECUTABLE;
 	options.write_added_strings = false;
 
-	// (6) Add `local_modules` to import path:
+	// (6) 将 `local_modules` 添加到导入路径:
 	new_import_path: [..]string;
 	array_add(*new_import_path, ..options.import_path);
 	array_add(*new_import_path, "local_modules");
@@ -1159,23 +1142,23 @@ PROJECT_NAME :: "raylib_module_example";
 
 	set_build_options(options, workspace);
 
-	// Add entry point:
+	// 添加入口点:
 	add_build_file("src/main.jai", workspace);
 }
 
 
-// Use to generate module from the given `Raylib` release:
+// 用于从给定的 `Raylib` 发布版生成模块:
 generate_raylib_module :: (module_name: string, raylib_path: string) {
 	using options: Generate_Bindings_Options;
 	strip_flags = 0;
 
-	// Add definitions for things that are missing:
+	// 添加缺失项的定义:
 	header = #string MODULE_HEADER
-	// from: <stdarg.h> used by TraceLogCallback
+	// 来自: <stdarg.h> 用于 TraceLogCallback
 	va_list :: *void;
 	MODULE_HEADER
 
-	// (2) Add Raylib files to the generator:
+	// (2) 将 Raylib 文件添加到生成器中:
 	raylib_library_directory := tprint("%/lib", raylib_path);
 	raylib_include_directory := tprint("%/include", raylib_path);
 
@@ -1185,17 +1168,17 @@ generate_raylib_module :: (module_name: string, raylib_path: string) {
 	array_add(*source_files, ..string.["raylib.h", "raymath.h", "rlgl.h"]);
 	array_add(*system_include_paths, GENERATOR_DEFAULT_SYSTEM_INCLUDE_PATH);
 
-	// (3) Generate module directory:
+	// (3) 生成模块目录:
 	raylib_module_directory := tprint("local_modules/%", module_name);
 	raylib_module_lib_directory := tprint("%/%/lib", raylib_module_directory, raylib_path);
 	raylib_module_file := tprint("%/module.jai", raylib_module_directory);
 
 	make_directory_if_it_does_not_exist(raylib_module_directory, true);
 
-	// (4) Generate bindings and save them as module.jai:
+	// (4) 生成绑定并将它们保存为 module.jai:
 	generate_bindings(options, raylib_module_file);
 
-	// (5) Copy library files to module directory:
+	// (5) 将库文件复制到模块目录:
 	make_directory_if_it_does_not_exist(raylib_module_lib_directory, true);
 
 	for string.["raylib.lib", "raylib.dll", "raylibdll.lib"] {
@@ -1205,13 +1188,12 @@ generate_raylib_module :: (module_name: string, raylib_path: string) {
 	}
 }
 ```
-
-In line (1) we see that it will generate the Raylib module (raylib_win64 in our case) in another subfolder *local_modules*.  
-The `generate_raylib_module` first points the build process to the Raylib lib and include folders (see line (2)). It also creates the folder where the bindings file will be created: *local_modules/raylib_win64* (see line (3), the bindings file will be called *module.jai*)
-In line (4) the bindings are generated and saved as *module.jai*. Lines (5) and following copies the C library files to the module directory *local_modules*.  
-Then we create a workspace for a (here debug) build. In (6) we add the *local_modules* folder to the modules *import_path*.  
-Finally we add a file *main.jai* (in subfolder *src*) to compile, which will test our newly created bindings.  
-Here is the source of *main.jai*:  
+在第(1)行中，我们看到它将生成 Raylib 模块（在我们的情况下是 raylib_win64）到另一个子文件夹 *local_modules* 中。  
+`generate_raylib_module` 首先将构建过程指向 Raylib 的库和包含文件夹（见第(2)行）。它还会创建生成绑定文件的文件夹：*local_modules/raylib_win64*（见第(3)行，绑定文件将被命名为 *module.jai*）  
+在第(4)行中，生成并保存绑定文件为 *module.jai*。第(5)行及后续行将 C 库文件复制到模块目录 *local_modules* 中。  
+然后我们为一个（此处为调试）构建创建一个工作空间。在(6)中，我们将 *local_modules* 文件夹添加到模块的 *import_path* 中。  
+最后，我们添加一个文件 *main.jai*（位于子文件夹 *src* 中）进行编译，该文件将测试我们新创建的绑定。  
+以下是 *main.jai* 的源代码：  
 ```jai
 #import "Basic";
 rl :: #import "raylib_win64";
@@ -1227,25 +1209,23 @@ main :: () {
 }
 ```
 
-This imports our C library and bindings, and calls some Raylib functions to create a window.
+此代码导入了我们的 C 库和绑定，并调用了一些 Raylib 函数以创建窗口。
 
-*Step 4 -  Compile the build file*  
-This is done with the command: `jai build.jai`, which gives as output:  
+*步骤 4 - 编译构建文件*  
+这是通过命令 `jai build.jai` 完成的，输出如下：  
 ```
-generating 990 global scope members...
-    755 functions
-    39 structs
-    31 enums
+生成 990 个全局作用域成员...
+    755 个函数
+    39 个结构体
+    31 个枚举
 
-OK! generated 'local_modules/raylib_win64/module.jai'
+OK! 生成 'local_modules/raylib_win64/module.jai'
 ```
-This also creates the executable *raylib_module_example* from main.jai inside the *.build* folder (contained in the zip file).
+这还会从 main.jai 在 *.build* 文件夹（包含在 zip 文件中）内生成可执行文件 *raylib_module_example*。
 
-*Step 5 -  Test the bindings*  
- When we run *raylib_module_example*, we see that a window is created using Raylib: 
+*步骤 5 - 测试绑定*  
+当我们运行 *raylib_module_example* 时，我们会看到使用 Raylib 创建了一个窗口：
 
-To re-generate the bindings on build (for example for another Raylib version), first delete the Raylib module. 
+为了在构建时重新生成绑定（例如用于另一个 Raylib 版本），首先删除 Raylib 模块。
 
-
-
-Some other useful code examples of meta-programming during a build can be found in the [Jai Cookbook](https://github.com/onelivesleft/jai-cookbook).
+一些其他有用的元编程构建示例可以在 [Jai Cookbook](https://github.com/onelivesleft/jai-cookbook) 中找到。

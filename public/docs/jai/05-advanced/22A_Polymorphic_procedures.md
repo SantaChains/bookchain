@@ -3,19 +3,18 @@ title: 22A Polymorphic procedures
 section: 进阶特性
 ---
 
-# 22 Polymorphic Procedures
+# 22 多态过程
 
-In § 17.7 we discussed overloading procedures, which is a solution for using the same logic for several different types. This gives rise to duplication of code (as we'll see in the next example), increasing code size and a source for bugs.  
-But Jai offers a solution, many overloading procedures can be reduced to one **polymorphic procedure**, thereby solving the code duplication problem, while retaining the same advantages.  
-Polymorphic procedures are similar to C++ templates, Java/C# generics or parameterized functions in other languages. 
+在 § 17.7 中我们讨论了过程重载，这是用于对几种不同类型使用相同逻辑的一种解决方案。这会导致代码重复（如我们将在下一个示例中看到的），增加代码大小并成为错误的来源。  
+但 Jai 提供了一个解决方案，许多重载过程可以被归约为一个 **多态过程**，从而解决代码重复的问题，同时保留相同的优点。  
+多态过程类似于 C++ 模板、Java/C# 泛型或其他语言中的参数化函数。 
 
-## 22.1 What is polymorphism?
+## 22.1 什么是多态？
+### 22.1.2 第一个示例
+我们想要一个过程 `convert` 来将给定的参数转换为 bool。
+我们的第一个解决方案是过程重载： 
 
-### 22.1.2 A first example
-We want a procedure `convert` to convert a given argument to a bool.
-Our first solution is overloading procedures: 
-
-See *22.1A_manyproc.jai*:
+参见 *22.1A_manyproc.jai*:
 ```jai
 #import "Basic";
 
@@ -55,20 +54,19 @@ main :: () {
     convert(arr2);              // (4)
     // => [true, false, true, false] of type [] bool, cast to bool is true
 }
-
 ```
 
-The first three convert statements work with the proc `convert :: (arg: s32)`. However the convert in line (1) does not: `Error: Number mismatch. Type wanted: s32; type given: float32`.  
-To accommodate this case, we have to make an overloading version `convert :: (arg: float)` with the same logic. But then again the convert in line (2) does not work: `Error: Procedure call did not match any of the possible overloads`. (Note how the elaborate error message clarifies the problem.)  
-On again to make a `convert :: (arg: string)` version.
-The same goes for the conversions in lines (3) and (4). Each time we have to make another overload. 
+前三个 `convert` 语句使用的是过程 `convert :: (arg: s32)`。然而第(1)行的 `convert` 不起作用：`Error: Number mismatch. Type wanted: s32; type given: float32`。  
+为了处理这种情况，我们必须创建一个重载版本 `convert :: (arg: float)`，使用相同的逻辑。但第(2)行的 `convert` 仍然不起作用：`Error: Procedure call did not match any of the possible overloads`。（注意这个详细的错误信息说明了问题所在。）  
+再次创建一个 `convert :: (arg: string)` 版本。
+第(3)和(4)行的转换也是如此。每次都需要创建一个新的重载版本。
 
-Now we have five versions, which all do the same thing.
-Wouldn't it be nice if we could reduce this to just one version?
+现在我们有五个版本，它们都执行相同的操作。
+如果能将它们减少到一个版本，那不是更好吗？
 
-Jai's polymorphic procedures allow you to do just that:  
+Jai 的多态过程允许你做到这一点：  
 
-See *22.1B_polyproc.jai*:
+参见 *22.1B_polyproc.jai*:
 ```jai
 #import "Basic";
 
@@ -93,41 +91,40 @@ main :: () {
     // => [true, false, true, false] of type [] bool, cast to bool is true
 }
 ```
-We only need one version of `convert`, it is now **polymorphic**, and arg is of a **generic** type **$T**.  
-The dollar sign ($) indicates a **type variable**, and it also identifies which parameter is authoritative over the error message.  
+我们只需要一个 `convert` 函数版本，它现在是 **多态** 的，arg 的类型是 **泛型** 类型 **$T**。  
+美元符号 ($) 表示一个 **类型变量**，它也标识了哪个参数对错误信息具有权威性。  
 
-This procedure can compile to different versions. Each time the compiler sees that the procedure is called with a different concrete type for T (like s32, float32, string or array in the example), it is compiled to a machine-code version for that type.  
-The type T has to be derived by the compiler; it can in principal be any type possible. Of course: the code of the procedure must make sense for that type, otherwise a compiler error is generated.  
+这个过程可以编译为不同的版本。每次编译器看到该过程被调用时，传入的 T 的具体类型不同（如示例中的 s32、float32、string 或数组），它就会为该类型编译一个机器码版本。  
+类型 T 必须由编译器推导得出；原则上它可以是任何可能的类型。当然：过程的代码必须对该类型有意义，否则会生成编译错误。  
 
-In Jai parlance this is called: **baking out** a copy of the procedure with the polymorphic type(s) fully known. For example, when called as `convert(0)`, a version will be compiled for type s32, in line (1) a new version will be compiled for type float32, in line (2) a new version will be compiled for type string, and so on.  
-This will happen only once for each type: when the procedure is called again with the same type, the already compiled version for that type will be re-used.  
-Polymorphic functions will work correctly as long as the code inside them compiles for the input types.
+在 Jai 的术语中，这被称为：**烘焙** 出一个具有完整已知多态类型的过程副本。例如，当调用为 `convert(0)` 时，会为类型 s32 编译一个版本，在第 (1) 行会为类型 float32 编译一个新版本，在第 (2) 行会为类型 string 编译一个新版本，依此类推。  
+这只会为每种类型发生一次：当过程再次使用相同类型调用时，会重用已经编译的该类型版本。  
+只要过程内部的代码能为输入类型编译，多态函数就会正常工作。
 
-> Polymorphic functions are generated at compile-time, not at runtime by an interpreter or a JIT compiler, like for example in Julia. Because Jai is a strongly typed language, every call to a polymorphic function is also type-checked at compile-time.
+> 多态函数是在编译期生成的，而不是由解释器或 JIT 编译器在运行时生成，例如 Julia 中的情况。因为 Jai 是一种强类型语言，每次调用多态函数时也会在编译期进行类型检查。
 
-Polymorphic procedures are used all over in the Jai library modules, look for example at:
-- the `min` and `max` routines in module _Basic_.
-- the `array_add` method for dynamic arrays (§ 18.4), which has as signature:
-  `array_add :: (array: *[..] $T, item: T) #no_abc` from _Basic_ module (Array.jai)
-- the `bubble_sort` and `quick_sort` code in the _Sort_ module Sort.jai
+多态过程在 Jai 库模块中被广泛使用，例如：
+- _Basic_ 模块中的 `min` 和 `max` 函数。
+- 动态数组的 `array_add` 方法（§ 18.4），其签名如下：
+  `array_add :: (array: *[..] $T, item: T) #no_abc` 来自 _Basic_ 模块（Array.jai）
+- _Sort_ 模块 Sort.jai 中的 `bubble_sort` 和 `quick_sort` 代码
+### 22.1.2 什么是 $T ?
+在程序 *22.1B_polyproc.jai* 的 `convert` 过程中，类型本身是一个变量，我们称之为 T。  
+T 只是一个泛型类型的名称，也可以是 S、R、U、V 或 Targ 等，或者任何以大写字母开头的名称。  
+在 T 前的 $ 表示这是一个编译期类型变量：它 _定义_ T 为调用时所指定的类型。T 也可以在不带 $ 的情况下使用（参见示例 22.2_polyproc2.jai），但必须始终有一个定义实例 $T。  
+一个过程可以有多个不同的多态类型（如 S、T、R 等），这些类型可以出现在参数列表以及返回类型列表中。它们也可以与其他类型混合使用？例如，在 how_to 100_polymorphic_procedures 中的 `repeat` 过程，其签名如下：  
+` repeat :: (element: $T, count: s64) -> (output: [] T) {`。  
+然而，像 $T 这样的定义只能在多态函数中出现一次，否则会报错 `Error: "is already defined as polymorphic variable"`。
 
-### 22.1.2 What is $T ?
-In the `convert` proc of program *22.1B_polyproc.jai*, the type itself is a variable, that we call T.  
-T is just a name for a generic type, it could also be S, R, U, V, or Targ and so on, or any name that starts with a capital letter.
-The $ before the T indicates that this is a compile-time type variable: it _defines_ T to be whatever type you called it with. T can also be used without the $ (see example 22.2_polyproc2.jai), but there must always be one defining instance $T.    
-There can be several different polymorphic types in a procedure (like S, T, R, and so on), in the argument list as well as return type(s) list. They can also be mixed with other types? See for example the `repeat` proc in how_to 100_polymorphic_procedures, which has as signature:  
-` repeat :: (element: $T, count: s64) -> (output: [] T) {`.   
-However, a definition like $T can only appear once in a polymorphic function, otherwise you get the `Error: "is already defined as polymorphic variable"`.
+> 此行为可以通过 _Compiler_ 模块中定义的 info_flags POLYMORPH_MATCH 和 POLYMORPH_DEDUPLICATE 来展示。
 
-> This behavior can be shown with the info_flags POLYMORPH_MATCH and POLYMORPH_DEDUPLICATE defined in the _Compiler_ module.
+**关于性能**
+多态不会带来性能损耗，因为它不需要像某些语言中那样进行动态类型检查：没有动态调度或运行时开销。  
+由多态调用生成的函数与非多态函数一样底层。生成的代码将完全相同，因为在多态解析之后，当我们解决 $T 和其他变量时，下一步就是将该过程的完整副本烘焙出来，类型已知。这可以通过比较普通过程和其多态版本的字节码转储（参见 #dump § 20.2.3）来演示。
 
-**About performance**
-There is no performance-hit with polymorphism, because it doesn't need dynamic type checking as in some languages: there is no dynamic dispatch or run-time overhead.  
-The function produced by a polymorphic call is just as low-level as a non-polymorphic one. The resulting code will be exactly the same, because after polymorph resolution, when we solve for $T and whatever else, the next step is just to bake out a full copy of the procedure with those types fully known. This can be demonstrated by comparing a dump of the byte code (see #dump § 20.2.3) of a normal proc and its polymorphic version, called with the same parameters.
-
-## 22.2 Some other examples
-### 22.2.1 T used more than once, and also used as a return type
-See *22.2_polyproc2.jai*:
+## 22.2 其他一些示例
+### 22.2.1 T 被使用多次，同时也作为返回类型
+见 *22.2_polyproc2.jai*:
 ```jai
 #import "Basic";
 
@@ -156,13 +153,13 @@ main :: () {
     f4: float = 7.3;
     // x := add(i4, f4);  // (4) 
 /*
-    Error: Number mismatch. Type wanted: int; type given: float.
+    Error: 数字类型不匹配。所需类型: int; 给出类型: float.
 
     i4: int = 5;
     f4: float = 7.3;
     x := add(i4, f4);  // (4)
 
-d:/Jai/The_Way_to_Jai/examples/22/22.2_polyproc2.jai:3,8: Info: ... in checking argument 2 of call to add.
+d:/Jai/The_Way_to_Jai/examples/22/22.2_polyproc2.jai:3,8: 信息: ... 在检查 add 调用的第 2 个参数。
 
     add :: (p: $T, q: T) -> T {     // (1)
 */
@@ -170,24 +167,23 @@ d:/Jai/The_Way_to_Jai/examples/22/22.2_polyproc2.jai:3,8: Info: ... in checking 
     f5: float = 7.3;
     i5: int = 5;
     // x := add(f5, i5); // (5) 
-    // Error: Number mismatch. Type wanted: float; type given: int.
+    // Error: 数字类型不匹配。所需类型: float; 给出类型: int.
 }
 ```
 
-Here we have a procedure `add` defined in line (1), which specifies that p and q must be of the same type (represented as T), and that p defines that type. The proc also returns a value of that same type:  
+此处我们定义了一个名为 `add` 的过程，在第 (1) 行中，它指定 p 和 q 必须是相同类型（用 T 表示），并且 p 定义了该类型。该过程还返回相同类型的值：  
 `add :: (p: $T, q: T) -> T`
 
-In the call in line (2), i1 specifies that the type T is int. The signature of `add` implies that i2 must also be of type int. The same reasoning applies to line (3).
-`add` returns the sum, which is of the same type (int or float) as the arguments.  
+在第 (2) 行的调用中，i1 指定了类型 T 是 int。`add` 的签名意味着 i2 也必须是 int 类型。同样的推理适用于第 (3) 行。
+`add` 返回的是它们的和，该和的类型（int 或 float）与参数类型相同。
 
-If q differs in type from p as in line (4), we get an error (again note the very clear message). i4 is an int, so at the call add(i4, f4), the compiler decides that T is int, so f4 must also be of type int, hence the error.
-Line (5) shows the same error when the types are reversed.
-If the same generic type is used multiple times like here, the '$' indicates what value (here the value for p) is decisive for error messages.
+如果 q 的类型与 p 不同，如第 (4) 行所示，我们会得到一个错误（再次注意非常清晰的错误信息）。i4 是 int 类型，所以在调用 add(i4, f4) 时，编译器决定 T 是 int，因此 f4 也必须是 int 类型，导致错误。
+第 (5) 行展示了当类型顺序颠倒时也会出现同样的错误。
+如果像这里一样多次使用相同的泛型类型，'$' 表示什么值（此处是 p 的值）对于错误信息是决定性的。
 
-Another way to show what procedure would be called in a particular case is to use the **#procedure_of_call** as in line (6)-(7). This does not call the procedures themselves, but only gets the type of the procs. When we print that out, we see that in both cases the called functions have their concrete types baked in. This is a useful way to check which particular procedure is executed in an overloads, and inspect the results of polymorphic calls.
-
-### 22.2.2 T as the type of an array's items
-See *22.3_polyproc3.jai*:
+另一种展示在特定情况下会调用哪个过程的方法是使用 **#procedure_of_call**，如第 (6)-(7) 行所示。这不会调用过程本身，而是仅获取过程的类型。当我们打印出该类型时，可以看到在这两种情况下被调用的函数都具有具体的类型。这是一种检查在重载中执行了哪个特定过程以及检查多态调用结果的有用方法。
+### 22.2.2 T 作为数组元素的类型
+见 *22.3_polyproc3.jai*:
 ```jai
 #import "Basic";
 
@@ -216,13 +212,12 @@ main :: () {
 }
 
 ```
-This example shows in line (1) a procedure arr_sum which takes an array with item type T, and returns the sum of all items, which is also of type T:  
+此示例在第(1)行展示了过程 arr_sum，它接受一个元素类型为 T 的数组，并返回所有元素的总和，该总和的类型也是 T：  
 `arr_sum :: (a: [] $T) -> T`  
-T is also used in the body of the proc.
-At the call in line (2), a version of the proc is compiled for T == int, at line (3), a version of the proc is compiled for T == float32.
-
-### 22.2.3 Example with pointers: Swapping
-See *22.4_polyproc4.jai*:
+T 也在过程的主体中被使用。
+在第(2)行的调用中，编译了一个 T == int 的过程版本，在第(3)行的调用中，编译了一个 T == float32 的过程版本。
+### 22.2.3 指针示例：交换
+参见 *22.4_polyproc4.jai*:
 ```jai
 #import "Basic";
 
@@ -243,7 +238,7 @@ main :: () {
     my_swap(*a2, *b2);  // (3)
     print("Post-swap: a2 is %, b2 is %\n", a2, b2);
 
-    // using the swapping procedures from Basic:
+    // 使用 _Basic_ 模块中的交换过程:
     n, m := 2, 3;
     Swap(*n, *m);       // (4)
     print("n is % and m is %\n", n, m); 
@@ -263,38 +258,37 @@ n2 is 3 and m2 is 2
 */
 ```
 
-This example shows in line (1) a procedure my_swap which takes two pointers each to a variable of type T, and swaps their values (a gets the value of b, and b gets the value of a):  
+此示例中，第(1)行展示了一个名为 my_swap 的过程，它接受两个指向类型 T 变量的指针，并交换它们的值（a 获取 b 的值，b 获取 a 的值）：  
 `my_swap :: (a: *$T, b: *T)`  
-At the call in line (2), a version of the proc is compiled for T == *int, at line (3), a version of the proc is compiled for T == *string.
+在第(2)行调用时，会为 T == *int 编译该过程的一个版本，在第(3)行调用时，会为 T == *string 编译该过程的一个版本。
 
-A swap is a common thing, that's why module _Basic_ has a polymorphic version of it:  
+交换是一个常见的操作，因此模块 _Basic_ 提供了一个多态版本：  
 ```
 swap :: inline (a: *$T, b: *T) {
-    // This is for when only want to mention each expression once instead of twice, because the names are long...
+    // 这是当只想提及每个表达式一次而不是两次时的写法，因为名称较长...
     a.*, b.* = b.*, a.*;
 }
 ```
-It is called like: `swap(*n2, *m2);`.  
-This is an inlined procedure for performance.
+调用方式为：`swap(*n2, *m2);`。  
+这是一个内联过程，用于提升性能。
 
-**Exercise**  
-1) Given these two procs:  
+**练习**  
+1) 给出这两个过程：  
 ```jai
 array_add1 :: (arr: [..]$T, value: T)  {}
 array_add2 :: (arr: [..]T, value: $T)  {}
 ```
-and this variable:  `nums: [..] int;`
-predict what the following calls will display:  
+以及这个变量：`nums: [..] int;`  
+预测以下调用将显示什么：  
 ```jai
 array_add1(nums, "not an int");
 array_add2(nums, "not an int"); 
 ```
-(see *poly_errors.jai*)
+（参见 *poly_errors.jai*）
 
-2) Given two Vector3's {1, 4, 9} and {2, 4, 6}, use Swap from _Basic_ to swap their values (see *swap_vectors.jai*)
-
-### 22.2.4 Example with structs
-See *22.9_polyproc5.jai*:
+2) 给出两个 Vector3 {1, 4, 9} 和 {2, 4, 6}，使用 _Basic_ 中的 Swap 来交换它们的值（参见 *swap_vectors.jai*）
+### 22.2.4 使用结构体的例子
+参见 *22.9_polyproc5.jai*:
 ```jai
 #import "Basic";
 
@@ -315,35 +309,31 @@ main :: () {
     check_temperature(Ice_Cream_Info.{num_scoops=4, add_sprinkles=true}); // (1)
     // => Temperature okay!
     // check_temperature(.{num_scoops=4, add_sprinkles=true}); // (2)
-    // => Error: Attempt to match a literal, without a type designation, 
-    // to a polymorphic variable. This would not define the type of the struct literal, so, 
-    // it doesn't make sense.
+    // => Error: 尝试将没有类型指定的字面量匹配到多态变量。这不会定义结构体字面量的类型，因此没有意义。
 }
 ```
-`check_temperature` is a polymorphic procedure that needs to match a type for T. The only requirement for T is that it is a struct with a member named 'temperature'. The call in (1) Tells the compiler T can be `Ice_Cream_Info`. (2) doesn't provide any type info for T, so it errors out.
+`check_temperature` 是一个需要匹配类型 T 的多态过程。T 的唯一要求是它是一个包含名为 'temperature' 成员的结构体。在 (1) 中，调用告诉编译器 T 可以是 `Ice_Cream_Info`。在 (2) 中，没有为 T 提供任何类型信息，因此会报错。
 
-### 22.2.5 Example with several polymorphic types
-Procedures can have multiple polymorphic variables, like:
+### 22.2.5 使用多个多态类型的例子
+过程可以有多个多态变量，例如：
 `proc :: (a: $A, b: $B, c: $C) -> B, C {...}`
-whereby some of A, B and C can be the same type.
-Jai guarantees that it will only compile a particular procedure once, for any given combination of type variables.
+其中 A、B 和 C 中的一些可以是相同的类型。
+Jai 保证对于任何给定的类型变量组合，它只会编译特定的过程一次。
 
-For an example, see § 22.4.
+例如，请参见 § 22.4。
 
-**Exercises**  
-(1) Use the first Swap version from module _Basic_ to reverse a string (see reverse_string.jai).  
-(2) Use swap from module _Basic_ to swap two person instances (see swap_persons.jai).  
-(3) Write a polymorphic `find` routine that searches for a value in an array and reports its position, and -1 if the value is not found.  
-(4) Write a global procedure `mult_and_add_with_constants` that takes two float64 a and b, and returns as result (1.5 * a + 4.6 * b). Then call this proc from a nested procedure `do_math_things` in main (see do_math_things1.jai).  
-Now write a polymorphic version that has types $Ta for a and $Tb for b, returning a value of type Ta. Observe that it works like the previous version. Now change the type of a to float32. Explain what happens when you compile (see do_math_things2.jai)  
-(5) Write a polymorphic proc display_xy that shows the x and y coordinates of a Vector2, Vector3 and Vector4 instances; take the Vector definitions from module _Math_ (see display_xy.jai).  
-(6) Try to understand the error you get when compiling polymorph_err.jai
-(7) Write a polymorphic `repeat` proc, that takes an item of type T and a count. It adds the item count times. Test it out for several types (see repeat.jai)
+**练习**  
+(1) 使用模块 _Basic_ 中的第一个 Swap 版本来反转字符串（参见 reverse_string.jai）。  
+(2) 使用模块 _Basic_ 中的 swap 来交换两个人员实例（参见 swap_persons.jai）。  
+(3) 编写一个多态的 `find` 函数，用于在数组中搜索值并报告其位置，如果未找到则返回 -1。  
+(4) 编写一个全局过程 `mult_and_add_with_constants`，它接受两个 float64 类型的 a 和 b，并返回结果 (1.5 * a + 4.6 * b)。然后从 main 中的嵌套过程 `do_math_things` 调用此过程（参见 do_math_things1.jai）。现在编写一个多态版本，其中 a 的类型为 $Ta，b 的类型为 $Tb，返回值的类型为 Ta。观察它是否像之前的版本一样工作。现在将 a 的类型改为 float32。解释当你编译时会发生什么（参见 do_math_things2.jai）  
+(5) 编写一个多态过程 display_xy，用于显示 Vector2、Vector3 和 Vector4 实例的 x 和 y 坐标；从模块 _Math_ 中获取 Vector 的定义（参见 display_xy.jai）。  
+(6) 尝试理解编译 polymorph_err.jai 时出现的错误  
+(7) 编写一个多态的 `repeat` 过程，它接受类型 T 的一个项目和一个计数。它将该项目添加计数次。对几种类型进行测试（参见 repeat.jai）
 
-The following two sections are not specifically about polymorphism, but they do prepare the way for the `map` polymorphic example in § 22.7
-
-## 22.3 The lambda notation =>
-See *22.5_lambdas.jai*:
+以下两个章节并不专门讨论多态性，但它们为 § 22.7 中的 `map` 多态示例做好了准备。
+## 22.3 lambda 表示法 =>
+参见 *22.5_lambdas.jai*:
 ```jai
 #import "Basic";
 
@@ -363,30 +353,29 @@ main :: () {
 }
 ```
 
-In line (3) we see that the proc `add100, which constructs and returns a dynamic array, is called with the following expression as 2nd parameter:  
+在第(3)行中，我们看到 proc `add100，它构造并返回一个动态数组，被调用时第二个参数是以下表达式：
 `(x) => x + 100`  
-This is a lambda: for each x it works on, it returns x + 100.  
-The proc `add100` has this signature (see line (1)):
+这是一个 lambda：对于每个 x，它返回 x + 100。  
+proc `add100 的签名（见第(1)行）为：
 `add100 :: (a: []int, proc: (int) -> int) -> []int`  
-It defines its 2nd argument as a procedure with this signature:
+它将第二个参数定义为一个具有以下签名的 proc：
 `proc: (int) -> int`  
-This is a proc that takes an int as argument and returns an int.
-Our lambda above conforms to that signature.
-In line (2), we loop over a (here array_a), apply our lambda as proc to each of its items, and adding these to the dynamic array result, which is returned after the loop.
+这是一个接受 int 参数并返回 int 的 proc。
+我们上面的 lambda 符合该签名。
+在第(2)行中，我们遍历 a（此处为 array_a），将我们的 lambda 作为 proc 应用于每个元素，并将这些元素添加到动态数组 result 中，循环结束后返回该数组。
 
-To make the code more readable, we could have defined lambda as a constant:  
-`lam :: (x) => x + 100;`    (see line (4)),  
-and call add100 like this:  
-`add100(array_a, lam)`      (see line (5))
+为了使代码更易读，我们可以将 lambda 定义为常量：
+`lam :: (x) => x + 100;`    （见第(4)行），
+然后这样调用 add100：
+`add100(array_a, lam)`      （见第(5)行）
 
-Anonymous functions are useful for passing as arguments to other procedures, or return them from a procedure. Such procs, like `add100` above, are sometimes called **higher-order functions**. 
+匿名函数对于作为其他函数的参数传递，或从函数返回非常有用。像 `add100` 这样的函数有时被称为 **高阶函数**。
 
-A procedure is also a type (see § 17.1.2), and therefore also a value (see § 9). This means that procs can be returned as a value from another proc, or they can be used as argument(s) in a proc, as we see here in line (3) where a lambda is used as an argument.
+一个 proc 也是一种类型（参见 § 17.1.2），因此它也是一个值（参见 § 9）。这意味着 proc 可以从另一个 proc 返回，也可以作为参数使用，如我们在第(3)行中看到的那样，lambda 作为参数使用。
 
-> Unlike C++ or Rust, closures and capture blocks are not supported.
-
-## 22.4 A procedure as argument of another proc
-See *22.8_proc_argument.jai*:
+> 与 C++ 或 Rust 不同，不支持闭包和捕获块。
+## 22.4 一个过程作为另一个过程的参数
+参见 *22.8_proc_argument.jai*:
 ```jai
 #import "Basic";
 #import "Math";
@@ -414,12 +403,12 @@ v is 2.143589, 100000000, 0.003906
 */
 ```
 
-`do_three_times` defined in line (1) has the following signature:
+`do_three_times` 在第 (1) 行定义，其签名是：
 `do_three_times :: (proc: (*Vector3), arr: *Vector3)`
-It is a higher-order function that takes as 1st argument another procedure with signature `proc: (*Vector3)`. The `square_and_print` proc conforms to this signature. What `do_three_times` does is to call `square_and_print` 3 times on the Vector3. Because this is passed as a pointer, its values are changed.
+它是一个高阶函数，第一个参数是另一个具有签名 `proc: (*Vector3)` 的过程。`square_and_print` 过程符合这个签名。`do_three_times` 的作用是将 `square_and_print` 在 Vector3 上调用 3 次。因为这是以指针形式传递的，其值会被改变。
 
-The procedure passed as argument can also be polymorphic,  
-See *22.11_polyproc_argument.jai*:
+作为参数传递的过程也可以是多态的，  
+参见 *22.11_polyproc_argument.jai*:
 ```jai
 #import "Basic";
 
@@ -438,10 +427,10 @@ main :: () {
 }
 ```
 
-`apply_int` applies proc f on x count times. In line (1), we call `apply_int` with a proc `square` which is polymorph. By matching `square` with proc f, T gets assigned type int.
+`apply_int` 将过程 f 应用于 x count 次。在第 (1) 行，我们使用一个名为 `square` 的多态过程调用 `apply_int`。通过将 `square` 与过程 f 匹配，T 被赋值为 int 类型。
 
-## 22.5 A recursive lambda as argument of a polymorphic proc
-See *22.10_poly_lambda.jai*:
+## 22.5 一个递归 lambda 作为多态过程的参数
+参见 *22.10_poly_lambda.jai*:
 ```jai
 #import "Basic";
 
@@ -460,16 +449,15 @@ x is 1
 x is 0
 */
 ```
-`call_with` (see line (1)) is a polymorphic proc, that applies the 2nd function argument onto the 1st argument of type T.  
-Is is then called in line (2) with 5 and a lambda `x => { ... #this(x-1); }` that calls itself recursively with #this.
+`call_with`（参见第 (1) 行）是一个多态过程，它将第二个函数参数应用到第一个类型为 T 的参数上。  
+然后在第 (2) 行，它被调用，参数为 5 和一个 lambda `x => { ... #this(x-1); }`，该 lambda 通过 `#this` 递归地调用自身。
 
-**Exercise**  
-(1) Write a polymorphic proc that returns the count field of an input parameter. Then rewrite this proc as a lambda. Check it for static and dynamic arrays, and strings   (see poly_count.jai).
+**练习**  
+(1) 编写一个返回输入参数的 count 字段的多态过程。然后将此过程改写为 lambda。检查其在静态数组、动态数组和字符串上的表现（参见 poly_count.jai）。
+## 22.6 #bake_arguments, $ 和 $$
+指令 **#bake_arguments** 让我们为过程的参数指定值（可能有些参数未指定）。结果是一个预编译的过程，具有特定（更少）的参数值。让我们看一个例子：
 
-## 22.6 #bake_arguments, $ and $$
-The directive **#bake_arguments** lets us specify value(s) for argument(s) of a procedure, but possibly leaving some arguments unspecified. The result is a precompiled proc with specific (fewer) parameter values. Let's see an example:
-
-See *22.6_baked_args.jai*:
+查看 *22.6_baked_args.jai*：
 ```jai
 #import "Basic";
 
@@ -511,22 +499,21 @@ main :: () {
 }
 ```
 
-In line (1) we have a lambda `add`, in line (2) we 'bake in' the value 10 for argument a, so that we get a new proc called `add10`, which only needs one parameter for b.
-This function is called in line (4); it effectively adds 10 to a given number, so it has specialized the original proc by baking in some arguments.  
-Similarly, in line (3) a new proc `mult1` is constructed by supplying a value for argument b in proc `mult`, and `mult1` is called in line (5).  
-A `$` in front of an argument is an **auto-bake**: it 'bakes' that argument into that function automatically when called, which is illustrated in line (6). It means that the $argument is known at compile-time. If the argument is a variable, you get an error.  
-A `$$` in front of an argument will 'bake' the value into the function when it is a constant; if not, it will behave like an ordinary function (see line (7)). So you could say that $$ before an argument means that the argument is optionally constant.  
-Auto-bakes can be used together with $T type variables.
+在行 (1) 中我们有一个 lambda `add`，在行 (2) 中我们为参数 a 'bake' 值 10，从而得到一个名为 `add10` 的新过程，它只需要一个参数 b。
+这个函数在行 (4) 中被调用；它实际上将给定的数字加上 10，因此它通过 bake 参数对原始过程进行了特化。  
+类似地，在行 (3) 中，通过为过程 `mult` 的参数 b 提供值，构造了一个新过程 `mult1`，并在行 (5) 中调用它。  
+在参数前的 `$` 是一个 **自动 bake**：它在调用时自动将该参数 bake 到该函数中，这在行 (6) 中有所体现。这意味着 $argument 在编译时已知。如果参数是变量，你会得到一个错误。  
+在参数前的 `$$` 会在该参数是常量时将其值 bake 到函数中；如果不是，则会像普通函数一样行为（见行 (7)）。因此可以说，$$ 在参数前表示该参数是可选常量。  
+自动 bake 可以与 $T 类型变量一起使用。
 
-`#bake_arguments` procedures are pre-compiled functions, they are not closures.
-This is different from default values (see § 17.4), because a proc made with #bake_arguments is a different proc than the original one, whereas with default values there is only one procedure.
+`#bake_arguments` 过程是预编译的函数，它们不是闭包。
+这与默认值（见 § 17.4）不同，因为使用 `#bake_arguments` 创建的过程与原始过程是不同的过程，而使用默认值时只有一个过程。
 
-> So Jai has function currying through #bake_arguments, except that this only happens at compile time. There is no runtime function currying in Jai. 
+> 因此，Jai 通过 #bake_arguments 实现了函数柯里化，但这种情况仅在编译时发生。Jai 中没有运行时函数柯里化。
+## 22.7 一个 map 函数
+使用多态参数，我们可以构建类似函数式编程的 map 函数，例如接受一个数组和一个函数作为参数。
 
-## 22.7 A map function
-Using polymorphic arguments, we can construct functional-programming like map functions, that take for example an array and a function as arguments.
-
-See *22.7_map.jai*:
+见 *22.7_map.jai*:
 ```jai
 #import "Basic";
 
@@ -560,18 +547,18 @@ main :: () {
 }
 ```
 
-The code above presents an example of a polymorphic procedure `map` with several polymorphic types (called T and R): `map :: (array: [] $T, f: (T) -> $R) -> [] R`
-It is also an example of a **higher-order function**, because the 2nd argument of map is itself a proc: `f: (T) -> $R`.  
-The proc `square` in line (2) fulfills that signature. `map` is called in line (3) with `square` as a 2nd parameter. That proc is applied to each element of the array, returning a new array as result. 
-If you prefer the shorter lambda style, see lines (4) and following. 
+上述代码展示了一个多态过程 `map` 的示例，其中包含几种多态类型（称为 T 和 R）：`map :: (array: [] $T, f: (T) -> $R) -> [] R`
+这也是一个**高阶函数**的例子，因为 `map` 的第二个参数本身是一个 proc：`f: (T) -> $R`。  
+第 (2) 行中的 proc `square` 满足该签名。在第 (3) 行中，`map` 以 `square` 作为第二个参数被调用。该 proc 被应用于数组的每个元素，返回一个新的数组作为结果。  
+如果你更喜欢较短的 lambda 风格，请参见第 (4) 行及之后的内容。
 
-> `map` constructs and returns a static array.
-> In § 23.2 we'll see another version of map.
+> `map` 构建并返回一个静态数组。
+> 在 § 23.2 中我们将看到另一个版本的 map。
 
-## 22.8 Creating a dynamic array
-Here is a procedure for making an empty dynamic array with a given item type, memory allocator and capacity:  
+## 22.8 创建一个动态数组
+这里是一个用于创建一个指定项类型、内存分配器和容量的空动态数组的程序：
 
-See *22.12_make_dynamic_array.jai*:
+见 *22.12_make_dynamic_array.jai*:
 ```jai
 #import "Basic";
 

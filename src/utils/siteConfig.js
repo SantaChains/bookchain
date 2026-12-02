@@ -20,7 +20,7 @@ export const SITE_CONFIG = {
     // TODO(SantaChains): 换成你的组织与仓库地址。
     githubOrgUrl: 'https://github.com/SantaChains',
     githubRepoUrl: 'https://github.com/SantaChains/bookchain',
-    githubDiscussionsUrl: '',
+    githubDiscussionsUrl: 'https://github.com/SantaChains/bookchain/discussions',
     giscusOrigin: 'https://giscus.app'
   },
   labels: {
@@ -30,15 +30,15 @@ export const SITE_CONFIG = {
     terminalPrompt: 'santachains@web'
   },
   giscus: {
-    // 评论组件：repo 留空则不加载 giscus 脚本（无控制台报错）。
-    // TODO(SantaChains): 需要评论时，在你自己的仓库安装 giscus App，
-    // 再填入 repo / repoId / category / categoryId（giscus.app 生成）。
+    // 评论组件：repo 留空则不加载 giscus 脚本。repo/repoId/categoryId
+    // 为仓库真实值（GraphQL API，2026-12-02）。唯一前提：在
+    // https://github.com/apps/giscus 安装并授权 SantaChains/bookchain。
     default: {
-      repo: process.env.REACT_APP_GISCUS_REPO || '',
-      repoId: process.env.REACT_APP_GISCUS_REPO_ID || '',
-      category: process.env.REACT_APP_GISCUS_CATEGORY || '',
-      categoryId: process.env.REACT_APP_GISCUS_CATEGORY_ID || '',
-      discussionsUrl: process.env.REACT_APP_GISCUS_DISCUCTIONS_URL || ''
+      repo: process.env.REACT_APP_GISCUS_REPO || 'SantaChains/bookchain',
+      repoId: process.env.REACT_APP_GISCUS_REPO_ID || 'R_kgDOWDpgWw',
+      category: process.env.REACT_APP_GISCUS_CATEGORY || 'Announcements',
+      categoryId: process.env.REACT_APP_GISCUS_CATEGORY_ID || 'DIC_kwDOWDpgW84DMc2C',
+      discussionsUrl: process.env.REACT_APP_GISCUS_DISCUCTIONS_URL || 'https://github.com/SantaChains/bookchain/discussions/categories/announcements'
     },
     // 历史遗留的按书评论配置键（/rust-course 路径已砍，永不命中）。
     // GiscusComments.getGiscusConfig 仍引用此键，保留空占位。
