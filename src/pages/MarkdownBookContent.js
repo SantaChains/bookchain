@@ -60,11 +60,21 @@ function MarkdownBookContent({ book }) {
   }
 
   if (bookError || !docsMeta) {
-    return <div className="docs-loading">Failed to load documentation.</div>;
+    return (
+      <div className="docs-loading">
+        <div>
+          <div className="doc-error-code">!</div>
+          <p>目录数据加载失败，请检查网络后刷新页面。</p>
+          <button className="doc-error-btn primary" onClick={() => window.location.reload()}>
+            重新加载
+          </button>
+        </div>
+      </div>
+    );
   }
 
   if (!routeValidation.isValidPath) {
-    return <NotFoundState label={routeValidation.normalizedPathname} />;
+    return <NotFoundState label={routeValidation.normalizedPathname} book={book} />;
   }
 
   return (

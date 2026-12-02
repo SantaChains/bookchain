@@ -36,6 +36,10 @@
   --tok-keyword: #79c0ff;
   --tok-function: #d2a8ff;
   --tok-regex: #ffa657;
+  /* Jai-specific tokens */
+  --tok-directive: #ff7b72;
+  --tok-annotation: #56d4dd;
+  --tok-builtin: #e3b341;
 
   /* Inline code carrying a language- class (pill) */
   --code-inline-bg: rgba(139, 92, 246, 0.15);
@@ -123,10 +127,27 @@ pre[class*="language-"]:not(.doc-pre) {
 .token.attr-name,
 .token.string,
 .token.char,
-.token.builtin,
 .token.inserted {
   color: var(--tok-string);
   font-weight: 500;
+}
+
+/* Jai 编译期指令（#import/#run/#insert…）与 @ 注解单独配色，
+ * 让元编程结构和普通控制流一眼可分。 */
+.token.directive,
+.token.directive.token.keyword {
+  color: var(--tok-directive) !important;
+  font-weight: 700;
+}
+
+.token.annotation {
+  color: var(--tok-annotation);
+  font-weight: 600;
+}
+
+.token.builtin {
+  color: var(--tok-builtin);
+  font-weight: 600;
 }
 
 .token.operator,

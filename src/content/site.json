@@ -9,6 +9,7 @@
       "slug": "jai",
       "docsDir": "jai",
       "title": "Jai 语言学习手册",
+      "githubRepo": "https://github.com/SantaChains/bookchain",
       "description": "Jai 编程语言完整学习文档：环境搭建、语言基础、内存管理、元编程到实战项目。合并 The Way to Jai（Apache-2.0）与 JaiPrimer 独有章节。",
       "metaFile": "/docs/jai/_meta.json",
       "defaultEntry": "00-preface/00A_Preface",

@@ -17,6 +17,7 @@ import { useMeta } from '../../contexts/MetaContext';
 import { useHistory } from '../../contexts/HistoryContext';
 import { useTag } from '../../contexts/TagContext';
 import { useDocShortcuts } from '../../hooks/useDocShortcuts';
+import { useScrollMemory, clearScrollMemory } from '../../hooks/useScrollMemory';
 import { useRenderedHeadings } from '../../hooks/useRenderedHeadings';
 import { hasMarkdownMath } from '../../utils/markdownMath';
 import { buildDocsTitle } from '../../utils/siteConfig';
@@ -57,16 +58,20 @@ const DocContent = ({ book = null }) => {
     findTitleByPath
   });
 
-  useEffect(() => {
-    if (error || !rawDoc) {
-      return;
-    }
+  const docReady = Boolean(!error && rawDoc);
 
+  // PUSH（点击新文章）从头开始并清掉旧记忆；POP（后退/刷新）由
+  // useScrollMemory 恢复到该文上次阅读位置。
+  useEffect(() => {
+    if (!docReady) return;
     setPageTitle(pageTitle);
     if (navigationType !== 'POP') {
+      clearScrollMemory(location.pathname);
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
-  }, [error, navigationType, pageTitle, rawDoc, setPageTitle]);
+  }, [docReady, location.pathname, navigationType, pageTitle, setPageTitle]);
+
+  useScrollMemory(location.pathname, docReady && navigationType === 'POP');
 
   // 仅记录真正的文章页（meta 中的叶子条目），并带上所属上级分类。
   useEffect(() => {
@@ -76,6 +81,29 @@ const DocContent = ({ book = null }) => {
 
     recordVisit(historyRecord);
   }, [historyRecord, recordVisit]);
+
+  // 代码块指针跟随浮光：事件委托把光标坐标写进 .doc-code-block-shell 的
+  // --mx/--my（CSS 侧用 radial-gradient 消费）。委托到 article 上，避免了
+  // 给每个代码块挂监听器，文章重渲染也不用重新绑定。
+  useEffect(() => {
+    const root = articleRef.current;
+    if (!root || typeof PointerEvent === 'undefined') {
+      return undefined;
+    }
+    const handlePointerMove = (event) => {
+      const shell = event.target instanceof Element
+        ? event.target.closest('.doc-code-block-shell')
+        : null;
+      if (!shell) {
+        return;
+      }
+      const rect = shell.getBoundingClientRect();
+      shell.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+      shell.style.setProperty('--my', `${event.clientY - rect.top}px`);
+    };
+    root.addEventListener('pointermove', handlePointerMove, { passive: true });
+    return () => root.removeEventListener('pointermove', handlePointerMove);
+  }, [docPath, content]);
 
   const headings = useRenderedHeadings(articleRef, content, {
     enabled: Boolean(content)
@@ -112,8 +140,14 @@ const DocContent = ({ book = null }) => {
   if (error) {
     return (
       <div className="doc-error">
-        <h1>Document Not Found</h1>
+        <div className="doc-error-code">404</div>
+        <h1>文档加载失败</h1>
         <p>{formatDocErrorMessage(error)}</p>
+        <div className="doc-error-actions">
+          <button className="doc-error-btn primary" onClick={() => window.location.reload()}>
+            重新加载
+          </button>
+        </div>
       </div>
     );
   }

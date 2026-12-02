@@ -62,7 +62,7 @@ export default function MdxRenderer({
   if (state.error) {
     return (
       <div className="doc-error">
-        <h1>Document failed to render</h1>
+        <h1>文档渲染失败</h1>
         <p>{String(state.error?.message || state.error)}</p>
       </div>
     );

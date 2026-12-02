@@ -5,10 +5,24 @@
  * children don't each compute their own right-margin math. */
 .doc-wrapper {
   --doc-rail-offset: 230px;
+  /* Reading measure. CJK full-width glyphs are ~1em wide, so 17px × 40 chars
+   * ≈ 680px of text. Add 2 × 28px gutters → 760px panel. This lands inside
+   * the 35–45 chars/line comfort band (WCAG 1.4.8 caps CJK at 40 chars)
+   * instead of letting the article stretch to the full wide-screen column. */
+  --reading-measure: 760px;
+  --doc-gutter: 28px;
   display: block;
   width: 100%;
   padding-right: var(--doc-rail-offset);
   box-sizing: border-box;
+}
+
+/* One measure for the article and everything attached below it (pagination,
+ * comments), so the reading column stays aligned from title to footer. */
+.doc-content,
+.doc-article-after {
+  width: min(100%, var(--reading-measure));
+  margin-inline: auto;
 }
 
 .doc-content {
@@ -20,10 +34,10 @@
   flex: 1;
   min-width: 0;
   max-width: none;
-  width: 100%;
+  --doc-ink-body: color-mix(in srgb, var(--text-primary) 78%, var(--text-secondary));
   line-height: 1.8;
   position: relative;
-  padding: 24px 24px 30px 22px;
+  padding: 36px var(--doc-gutter) 48px;
   /* Catch-all wrap for headings / paragraphs / blockquote / list items so
    * long unbreakable tokens (bare URLs, identifiers like
    * `self.source.chars().nth(...).unwrap()`) don't overflow the article
@@ -33,17 +47,18 @@
   overflow-wrap: anywhere;
 }
 
-/* Article reading panel — fills .doc-content exactly. The 24px gap between
- * text and panel-right comes from .doc-content's own right-padding, not from
- * an inset hack on this pseudo-element. */
+/* Article reading panel — fills .doc-content exactly. The gutter between
+ * text and panel edge is .doc-content's own padding, not an inset hack. */
 .doc-content::before {
   content: '';
   position: absolute;
   inset: 0;
-  border: 0px solid var(--border-primary);
-  border-radius: 8px;
+  border: 1px solid var(--border-secondary);
+  border-radius: 12px;
   background: var(--bg-secondary);
-  box-shadow: var(--shadow-lg);
+  /* jcode-style restraint: the reading surface is a quiet wash, not a
+   * floating card. A large shadow drew the eye away from the text. */
+  box-shadow: var(--shadow-sm);
   pointer-events: none;
   z-index: 0;
 }
@@ -81,6 +96,63 @@
   margin-bottom: 16px;
 }
 
+.doc-error-code {
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--accent-primary, #3b82f6);
+  opacity: 0.75;
+  margin-bottom: 12px;
+}
+
+.doc-error-hint {
+  max-width: 560px;
+  margin: 0 auto 24px;
+  line-height: 1.7;
+}
+
+.doc-error-hint code {
+  background: rgba(127, 127, 127, 0.15);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.9em;
+  word-break: break-all;
+}
+
+.doc-error-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.doc-error-btn {
+  display: inline-block;
+  padding: 8px 18px;
+  border: 1px solid var(--border-primary, rgba(127, 127, 127, 0.4));
+  border-radius: 6px;
+  color: var(--text-primary);
+  text-decoration: none;
+  cursor: pointer;
+  font-size: 14px;
+  background: transparent;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.doc-error-btn:hover {
+  background: rgba(127, 127, 127, 0.1);
+}
+
+.doc-error-btn.primary {
+  background: var(--accent-primary, #3b82f6);
+  border-color: var(--accent-primary, #3b82f6);
+  color: #fff;
+}
+
+.docs-loading .doc-error-btn {
+  margin-top: 16px;
+}
+
 /* Headings */
 .doc-h1,
 .doc-h2,
@@ -94,14 +166,34 @@
   font-weight: 800;
   line-height: 1.2;
   color: var(--text-primary);
-  margin: 0 0 28px 0;
+  margin: 0 0 20px 0;
   letter-spacing: -0.02em;
+  /* Avoid a lone trailing character on narrow screens. */
+  text-wrap: balance;
+}
+
+/* Book articles render their H1 directly in the markdown flow; close the
+ * title block with a hairline so "where the article starts" is unmistakable. */
+.doc-content > .doc-h1 {
+  padding-bottom: 24px;
+  margin-bottom: 36px;
+  border-bottom: 1px solid var(--border-primary);
+}
+
+.doc-article-header {
+  padding-bottom: 20px;
+  margin-bottom: 32px;
+  border-bottom: 1px solid var(--border-primary);
+}
+
+.doc-article-header .doc-h1 {
+  margin-bottom: 12px;
 }
 
 .doc-article-meta {
   display: flex;
   align-items: center;
-  margin: -8px 0 28px;
+  margin: 0;
   color: var(--text-tertiary);
   font-size: var(--doc-meta-size);
   line-height: 1.5;
@@ -145,7 +237,9 @@
   font-weight: 700;
   line-height: 1.3;
   color: var(--text-primary);
-  margin: 48px 0 20px 0;
+  /* Section breaks carry the hierarchy: h2 gets roughly two blank lines
+   * above it, h3 one, h4 half — type size alone was too weak a signal. */
+  margin: 56px 0 18px 0;
 }
 
 .doc-h3 {
@@ -153,7 +247,7 @@
   font-weight: 700;
   line-height: 1.4;
   color: var(--text-primary);
-  margin: 32px 0 16px 0;
+  margin: 36px 0 14px 0;
 }
 
 .doc-h4 {
@@ -161,14 +255,16 @@
   font-weight: 700;
   line-height: 1.5;
   color: var(--text-primary);
-  margin: 24px 0 12px 0;
+  margin: 28px 0 10px 0;
 }
 
 /* Paragraphs */
 .doc-p {
-  color: var(--text-secondary);
-  margin: 0 0 20px 0;
+  color: var(--doc-ink-body);
+  /* ~0.75 × line box (1.8 × 17px ≈ 30.6px) keeps a steady reading rhythm. */
+  margin: 0 0 22px 0;
   font-size: var(--font-size);
+  line-height: 1.8;
 }
 
 /* Links */
@@ -214,11 +310,11 @@
   /* Surface (background / border / shadow / colour) is token-driven and
      owned by prism-custom.css — see its :root block. This rule keeps
      only layout, so code blocks stay identical across all themes. */
-  padding: 52px 20px 20px;
-  margin: 24px 0;
+  padding: 52px 22px 22px;
+  margin: 28px 0;
   overflow-x: auto;
   font-size: 14px;
-  line-height: 1.7;
+  line-height: 1.75;
   position: relative;
 }
 
@@ -229,8 +325,103 @@
   padding: 0;
 }
 
+/* ── Code-block aura（装饰层，视觉）─────────────────────────────
+ * 静止时是一条渐变发丝边框；hover 时 conic 流光绕框旋转，并叠加
+ * 指针跟随浮光（坐标由 DocContent.js 的事件委托写入 --mx/--my）。
+ * 不支持 @property 的浏览器（旧 Firefox）只保留静态发丝边框，
+ * 动画不插值、静默降级；触屏与“减少动态效果”偏好下全部关闭。 */
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
 .doc-code-block-shell {
   position: relative;
+  border-radius: var(--code-radius, 12px);
+  transition: box-shadow 0.3s ease;
+}
+
+.doc-code-block-shell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg,
+      color-mix(in srgb, var(--accent-primary) 42%, transparent),
+      transparent 38%,
+      transparent 68%,
+      color-mix(in srgb, var(--accent-primary) 22%, transparent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.doc-code-block-shell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in srgb, var(--accent-primary) 14%, transparent),
+      transparent 65%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.doc-code-block-shell:hover {
+  box-shadow: 0 10px 32px color-mix(in srgb, var(--accent-primary) 14%, transparent);
+}
+
+.doc-code-block-shell:hover::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .doc-code-block-shell:hover::before {
+    background: conic-gradient(
+        from var(--angle),
+        transparent 0deg,
+        color-mix(in srgb, var(--accent-primary) 65%, transparent) 55deg,
+        color-mix(in srgb, var(--accent-secondary) 50%, transparent) 105deg,
+        transparent 155deg,
+        transparent 215deg,
+        color-mix(in srgb, var(--accent-primary) 40%, transparent) 295deg,
+        transparent 360deg);
+    animation: doc-angle-spin 6s linear infinite;
+  }
+}
+
+@keyframes doc-angle-spin {
+  to {
+    --angle: 360deg;
+  }
+}
+
+[data-theme-mode='dark'] .doc-code-block-shell:hover {
+  box-shadow: 0 12px 36px color-mix(in srgb, var(--accent-primary) 24%, transparent);
+}
+
+[data-theme-mode='dark'] .doc-code-block-shell::before {
+  background: linear-gradient(135deg,
+      color-mix(in srgb, var(--accent-primary) 55%, transparent),
+      transparent 38%,
+      transparent 68%,
+      color-mix(in srgb, var(--accent-primary) 30%, transparent));
+}
+
+/* 触屏没有真正的 hover，浮光只会挂在最后一次点按的位置。 */
+@media (pointer: coarse) {
+  .doc-code-block-shell::after {
+    display: none;
+  }
 }
 
 /* Copy button sits on the (uniformly dark) code block — one style for
@@ -275,13 +466,13 @@
 /* Tables */
 .doc-table-wrapper {
   overflow-x: auto;
-  margin: 24px 0;
+  margin: 28px 0 32px;
 }
 
 .doc-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .doc-table th {
@@ -289,15 +480,16 @@
   color: var(--text-primary);
   font-weight: 600;
   text-align: left;
-  padding: 12px 16px;
+  padding: 14px 16px;
   border: 1px solid var(--border-primary);
 }
 
 .doc-table td {
-  padding: 12px 16px;
+  padding: 14px 16px;
   border: 1px solid var(--border-primary);
-  color: var(--text-secondary);
-  font-size: var(--font-size);
+  color: var(--doc-ink-body);
+  font-size: 15px;
+  line-height: 1.65;
 }
 
 .doc-table tr:hover {
@@ -305,35 +497,62 @@
 }
 
 /* Blockquotes — token-driven accent tint, identical across themes */
+/* Blockquote — VitePress 风格的左侧渐变强调条 + 向右淡出的染色底。
+ * 浅色用低浓度（10%→3%），深色提到 16%→6% 保对比；hover 只加一层
+ * 轻浮光提示，不做旋转边框（引用块是"安静"元素，代码块才是主角）。 */
 .doc-blockquote {
   position: relative;
-  margin: 12px 0;
-  padding: 22px 24px 22px 28px;
-  /* border: 1px solid color-mix(in srgb, var(--accent-primary) 20%, transparent); */
-  /* border-left: 4px solid var(--accent-primary); */
-  border-radius: 0 16px 16px 0;
-  background: color-mix(in srgb, var(--accent-primary) 8%, var(--card-bg));
-  box-shadow: var(--shadow-sm);
+  margin: 28px 0;
+  padding: 16px 24px 16px 26px;
+  border-radius: 0 10px 10px 0;
+  background: linear-gradient(90deg,
+      color-mix(in srgb, var(--accent-primary) 10%, var(--card-bg)) 0%,
+      color-mix(in srgb, var(--accent-primary) 3%, var(--card-bg)) 70%,
+      var(--card-bg) 100%);
   overflow: hidden;
+  transition: box-shadow 0.3s ease;
 }
 
 .doc-blockquote::before {
-  content: '"';
+  content: '';
   position: absolute;
-  top: 10px;
-  left: 12px;
-  font-size: 46px;
-  line-height: 1;
-  font-family: Georgia, 'Times New Roman', serif;
-  color: color-mix(in srgb, var(--accent-primary) 24%, transparent);
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  border-radius: 3px;
+  background: linear-gradient(180deg,
+      var(--accent-primary),
+      color-mix(in srgb, var(--accent-secondary) 72%, transparent));
+  opacity: 0.85;
   pointer-events: none;
+}
+
+.doc-blockquote:hover {
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--accent-primary) 12%, transparent);
+}
+
+[data-theme-mode='dark'] .doc-blockquote {
+  background: linear-gradient(90deg,
+      color-mix(in srgb, var(--accent-primary) 16%, var(--card-bg)) 0%,
+      color-mix(in srgb, var(--accent-primary) 6%, var(--card-bg)) 70%,
+      var(--card-bg) 100%);
+}
+
+[data-theme-mode='dark'] .doc-blockquote::before {
+  opacity: 1;
+}
+
+/* The oversized decorative quote competed with the text it was quoting. */
+.doc-blockquote::after {
+  display: none;
 }
 
 .doc-blockquote p {
   margin: 0;
-  font-style: italic;
-  color: var(--text-secondary);
+  color: var(--doc-ink-body);
   font-size: var(--font-size);
+  line-height: 1.75;
   position: relative;
   z-index: 1;
 }
@@ -341,16 +560,16 @@
 /* Lists */
 .doc-ul,
 .doc-ol {
-  margin: 16px 0;
-  padding-left: 28px;
-  color: var(--text-secondary);
+  margin: 20px 0 24px;
+  padding-left: 30px;
+  color: var(--doc-ink-body);
   font-size: var(--font-size);
 }
 
 .doc-ul li,
 .doc-ol li {
-  margin: 8px 0;
-  line-height: 1.7;
+  margin: 10px 0;
+  line-height: 1.75;
 }
 
 .doc-ul {
@@ -391,7 +610,27 @@
     --doc-h1-size: clamp(27px, calc(var(--font-size) * 1.65), 36px);
     --doc-h2-size: clamp(23px, calc(var(--font-size) * 1.34), 31px);
     --doc-h3-size: clamp(18px, calc(var(--font-size) * 1.08), 24px);
-    padding: 18px 14px 24px;
+    --doc-gutter: 18px;
+    padding: 28px var(--doc-gutter) 36px;
+  }
+
+  /* Keep the same hierarchy ratios on a narrower canvas, just tighter. */
+  .doc-content > .doc-h1 {
+    padding-bottom: 20px;
+    margin-bottom: 28px;
+  }
+
+  .doc-h2 {
+    margin-top: 44px;
+  }
+
+  .doc-h3 {
+    margin-top: 30px;
+  }
+
+  .doc-blockquote {
+    margin: 24px 0;
+    padding: 14px 16px 14px 20px;
   }
 
   .doc-pre {
@@ -399,19 +638,16 @@
     font-size: 13px;
   }
 
-  /* 移动端隐藏代码块右上角的语言标签和 COPY 按钮 */
+  /* 移动端隐藏代码块右上角的语言标签；COPY 按钮保留——触屏没有 hover，
+     按钮本身不依赖 hover 显隐，缩小即可点中。 */
   .doc-pre:has(code[class*="language-"])::before {
     display: none;
   }
 
   .doc-code-copy-btn {
-    display: none;
-  }
-
-  .doc-pre:has(code[class*="language-"])::before {
-    top: 10px;
-    right: 80px;
-    line-height: 28px;
+    min-width: 42px;
+    height: 20px;
+    font-size: 9px;
   }
 
   .doc-table-wrapper {
@@ -426,7 +662,7 @@
 .doc-image-frame {
   display: block;
   width: 100%;
-  margin: 24px auto;
+  margin: 32px auto;
   text-align: center;
   border-radius: 8px;
   min-height: 120px;
@@ -467,7 +703,7 @@
   text-align: center;
   font-size: 14px;
   color: var(--text-secondary);
-  margin: 8px 0 16px;
+  margin: 10px 0 24px;
   font-style: italic;
 }
 

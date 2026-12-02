@@ -97,7 +97,7 @@ const TagPage = () => {
   }
 
   if (error || !meta) {
-    return <div className="tag-page-error">Failed to load metadata</div>;
+    return <div className="tag-page-error">目录数据加载失败，请刷新重试。</div>;
   }
 
   return (

@@ -31,6 +31,7 @@ function BookWorkspaceLayout({
           className={cn('sidebar-toggle-btn', desktopCollapsed && 'collapsed')}
           onClick={onToggleDesktopCollapsed}
           aria-label={desktopCollapsed ? '展开目录' : '收起目录'}
+          title={desktopCollapsed ? '展开目录' : '收起目录'}
           aria-expanded={!desktopCollapsed}
         >
           {desktopCollapsed ? <HiChevronRight /> : <HiChevronLeft />}

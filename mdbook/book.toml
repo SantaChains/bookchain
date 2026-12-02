@@ -13,5 +13,7 @@ create-missing = false
 # Catppuccin 配色（MIT，见 NOTICE）：默认 Latte 浅色，暗色 Mocha。
 # 主题 css 来自 https://github.com/catppuccin/mdBook/releases（catppuccin.css）
 additional-css = ["./theme/catppuccin.css"]
+# Jai 语法高亮（hljs 10 无内置 jai，注册 clike-based 语法）
+additional-js = ["./theme/jai-highlight.js"]
 default-theme = "latte"
 preferred-dark-theme = "mocha"

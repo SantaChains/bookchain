@@ -5,6 +5,7 @@ import { ThemeProvider } from './contexts/ThemeContext';
 import { AuthProvider } from './contexts/AuthContext';
 import { HistoryProvider } from './contexts/HistoryContext';
 import PageTransitionLoader from './components/PageTransitionLoader';
+import ReadingProgress from './components/ReadingProgress';
 import { lazyWithMinLoadTime } from './utils/lazyWithMinLoadTime';
 import { ROUTE_MODULE_LOADERS } from './utils/routeModuleLoaders';
 import { APP_ROUTE_PATHS, PAGE_IDS } from './utils/pageConfig';
@@ -37,6 +38,7 @@ function App() {
               basename={process.env.PUBLIC_URL || '/'}
             >
               <div className="App dynamic-background">
+                <ReadingProgress />
                 <Suspense fallback={<PageTransitionLoader />}>
                   <Routes>
                     {/* 根目录跳转到 homePath（site.json 声明，默认第一个合集） */}

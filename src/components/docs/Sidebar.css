@@ -160,7 +160,7 @@
   justify-content: space-between;
   gap: 10px;
   padding: 10px 14px;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 400;
   color: var(--text-secondary);
   text-decoration: none;
@@ -333,9 +333,9 @@
   left: 230px;
   /* flush with sidebar's right edge (24 + 205 - 24) */
   transform: translateY(-50%);
-  width: 18px;
-  height: 40px;
-  border-radius: 8px;
+  width: 22px;
+  height: 52px;
+  border-radius: 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -347,8 +347,9 @@
   transition: left 0.28s cubic-bezier(0.4, 0, 0.2, 1),
     color 0.2s ease,
     background 0.2s ease,
-    border-color 0.2s ease;
-  opacity: 0.75;
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+  opacity: 0.85;
   z-index: 145;
 }
 
@@ -359,7 +360,14 @@
 .sidebar-toggle-btn:hover {
   color: var(--text-primary);
   background: color-mix(in srgb, var(--card-bg-hover) 86%, transparent);
-  border-color: color-mix(in srgb, var(--accent-start) 28%, var(--border-primary));
+  border-color: color-mix(in srgb, var(--accent-start) 38%, var(--border-primary));
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent-start) 22%, transparent);
+  opacity: 1;
+}
+
+.sidebar-toggle-btn:focus-visible {
+  outline: 2px solid var(--accent-start);
+  outline-offset: 2px;
   opacity: 1;
 }
 
