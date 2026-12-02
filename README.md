@@ -11,6 +11,8 @@
 
 - React 站（SPA）：dev server 与静态构建，文章目录自动生成
 - mdbook 静态站：同一份内容、同一套规则，产出 `SUMMARY.md` 并调用 mdbook 构建
+- 本地 LLM 翻译流水线：llama.cpp + Qwen3 全书中文化，含 QA 审计（见下文）
+- 阅读体验：阅读进度条、滚动位置记忆、代码块复制按钮、明暗双主题、giscus 评论
 
 ## 快速开始
 
@@ -103,13 +105,30 @@ mdbook CLI 需要单独安装：`scoop install mdbook`。静态产物在 `mdbook
 `mdbook/book.toml` 首次生成后是手写文件，脚本不会覆盖；`mdbook/src/`
 每次全量重建。
 
+## 中文翻译流水线（本地 LLM）
+
+完整操作手册见 [scripts/TRANSLATE-WORKFLOW.md](scripts/TRANSLATE-WORKFLOW.md)。
+核心链路：`serve-llama.sh` 起 llama.cpp（Qwen3-8B Q4_K_M，CUDA）→
+`translate-book.mjs` 逐段翻译（请求级关闭 thinking、空译文即中断）→
+`qa-translation.mjs` 结构对账（标题/编号/围栏指纹）→
+`fix-ghost-headings.mjs` / `scan-translation-quality.mjs` / `polish-translation.mjs`
+修幻觉标题与润色 → `audit-code-blocks.mjs` 代码块指纹审计。
+
+内容/资源/内链三类审计：`audit-assets.mjs`（图片等资源零缺失）、
+`audit-links.mjs`（内链可达）、`sync-sidebar-titles.mjs`（从中文 H1
+同步 frontmatter.title）。
+
+## 部署
+
+`.github/workflows/pages.yml` 已接入：push main → 自动构建 SPA + mdbook
+双产物并发布 GitHub Pages（https://santachains.github.io/bookchain）。
+SPA 与 mdbook 共用同一份 `public/docs/` 内容与 `_meta.json`。
+
 ## 待办占位（TODO(SantaChains)）
 
-- [ ] **内容中文化翻译**：上游两书为英文原文；翻译完成后再提交 `.github/workflows/pages.yml`（当前留本地未提交，push main 不会触发部署）触发 Pages 自动部署
-- [ ] 首次部署后在仓库 Settings → Pages 将 Source 设为 `gh-pages` 分支 (root)
-- [ ] `src/utils/siteConfig.js`：换成正式域名（当前指向 santachains.github.io/bookchain 占位）
-- [ ] giscus 评论配置（需在自己仓库安装 giscus App）
+- [ ] giscus 评论：代码已配置真实 repo/repoId/categoryId，唯一剩余步骤是在 https://github.com/apps/giscus 安装并授权 SantaChains/bookchain
 - [ ] LICENSE：上游无许可证，公开发布前需取得授权（见 NOTICE）
+- [ ] 如需绑定自定义域名，改 `src/utils/siteConfig.js` 的 `origin` 与 Pages 设置
 
 ## 致谢与第三方内容
 
@@ -136,5 +155,7 @@ scripts/import-book.mjs          ← 外部仓库 → public/docs（拷贝/切�
 scripts/lib/content-scan.mjs     ← 规则引擎（扫描/frontmatter/分组/兜底）
 scripts/build-index.mjs          → SPA 的 _meta.json
 scripts/build-mdbook.mjs         → mdbook 的 SUMMARY.md + 内容拷贝
+scripts/translate-book.mjs       → 本地 LLM 中文化翻译（QA 脚本见 TRANSLATE-WORKFLOW.md）
+scripts/audit-{assets,links}.mjs → 资源/内链零缺失审计
 src/components/docs/             ← 文章渲染引擎（布局/侧栏/TOC/分页），无需改动
 ```
