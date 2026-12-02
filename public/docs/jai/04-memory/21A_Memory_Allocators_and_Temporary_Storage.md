@@ -1,5 +1,5 @@
 ---
-title: 21A Memory Allocators and Temporary Storage
+title: 21A 内存分配器与临时存储
 section: 内存管理
 ---
 

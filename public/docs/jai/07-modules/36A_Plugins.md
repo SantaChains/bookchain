@@ -1,5 +1,5 @@
 ---
-title: 36A Plugins
+title: 36A 插件.
 section: 模块与生态
 ---
 

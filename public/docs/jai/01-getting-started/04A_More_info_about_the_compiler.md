@@ -1,5 +1,5 @@
 ---
-title: 04A More info about the compiler
+title: 04A 第四章 – 关于编译器的更多信息
 section: 上手环境
 ---
 

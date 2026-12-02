@@ -1,5 +1,5 @@
 ---
-title: 09A More about types
+title: 09A 关于类型更多内容
 section: 语言基础
 ---
 

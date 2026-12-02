@@ -1,5 +1,5 @@
 ---
-title: 16A Types in depth
+title: 16A 类型深入
 section: 语言基础
 ---
 

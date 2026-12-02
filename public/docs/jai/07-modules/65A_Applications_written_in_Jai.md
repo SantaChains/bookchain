@@ -1,5 +1,5 @@
 ---
-title: 65A Applications written in Jai
+title: 65A 用 Jai 编写的程序
 section: 模块与生态
 ---
 

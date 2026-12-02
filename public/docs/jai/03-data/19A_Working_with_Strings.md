@@ -1,5 +1,5 @@
 ---
-title: 19A Working with Strings
+title: 19A 处理字符串
 section: 数组与字符串
 ---
 

@@ -1,5 +1,5 @@
 ---
-title: 02A Setting up a Jai Development Environment
+title: 02A 第二章 - 设置 Jai 开发环境
 section: 上手环境
 ---
 

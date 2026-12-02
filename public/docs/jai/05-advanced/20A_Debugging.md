@@ -1,5 +1,5 @@
 ---
-title: 20A Debugging
+title: 20A 调试
 section: 进阶特性
 ---
 

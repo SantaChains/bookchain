@@ -1,5 +1,5 @@
 ---
-title: 11A Allocating and freeing memory
+title: 11A 分配和释放内存
 section: 内存管理
 ---
 

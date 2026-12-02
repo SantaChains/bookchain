@@ -1,5 +1,5 @@
 ---
-title: 04C The Preload module
+title: 04C 预加载模块
 section: 上手环境
 ---
 

@@ -1,5 +1,5 @@
 ---
-title: Jai 语言路线图（Planned / Not planned / Proposed）
+title: Jai 语言路线图（计划 / 不计划 / 提议）
 section: 现状与路线图
 ---
 

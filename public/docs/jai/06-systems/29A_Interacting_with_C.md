@@ -1,5 +1,5 @@
 ---
-title: 29A Interacting with C
+title: 29A 与 C 交互
 section: 系统编程
 ---
 

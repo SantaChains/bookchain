@@ -1,5 +1,5 @@
 ---
-title: 04B Options for giving code at the command-line
+title: 04B 命令行中提供代码的选项
 section: 上手环境
 ---
 

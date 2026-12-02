@@ -1,5 +1,5 @@
 ---
-title: 18B Ordered remove in arrays
+title: 18B 数组中有序删除
 section: 数组与字符串
 ---
 

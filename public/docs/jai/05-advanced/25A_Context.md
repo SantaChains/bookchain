@@ -1,5 +1,5 @@
 ---
-title: 25A Context
+title: 25A 上下文
 section: 进阶特性
 ---
 

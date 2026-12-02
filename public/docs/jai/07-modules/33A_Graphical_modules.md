@@ -1,5 +1,5 @@
 ---
-title: 33A Graphical modules
+title: 33A 图形（GUI）模块
 section: 模块与生态
 ---
 

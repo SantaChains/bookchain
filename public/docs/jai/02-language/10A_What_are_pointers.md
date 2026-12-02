@@ -1,5 +1,5 @@
 ---
-title: 10A What are pointers
+title: 10A 第十章 – 操作指针
 section: 语言基础
 ---
 

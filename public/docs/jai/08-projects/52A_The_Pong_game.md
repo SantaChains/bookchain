@@ -1,5 +1,5 @@
 ---
-title: 52A The Pong game
+title: 52A 乒乓球游戏
 section: 实战项目
 ---
 

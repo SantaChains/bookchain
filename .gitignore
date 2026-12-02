@@ -43,6 +43,19 @@ temp-article
 /public/docs/**/*.bmp
 /public/docs/**/*.ico
 
+# 例外：Jai 书籍自带插图必须入库，否则 CI checkout 后丢失、线上 404。
+# 这两本书的图是导入时从上游拷入的本地资源（非 jsDelivr 外链），
+# 不入库 = clone 后构建出的站点图全裂。
+!/public/docs/jai/images/*.png
+!/public/docs/jai/images/*.jpg
+!/public/docs/jai/images/*.jpeg
+!/public/docs/jai/images/*.gif
+!/public/docs/jai/images/*.webp
+!/public/docs/jai/images/*.svg
+!/public/docs/jai/images/*.avif
+!/public/docs/jai/images/*.bmp
+!/public/docs/jai/images/*.ico
+
 # mdbook 生成区（book.toml 手写保留，src/book 由脚本重建）
 mdbook/src/
 mdbook/book/

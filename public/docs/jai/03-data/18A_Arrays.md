@@ -1,5 +1,5 @@
 ---
-title: 18A Arrays
+title: 18A 数组
 section: 数组与字符串
 ---
 

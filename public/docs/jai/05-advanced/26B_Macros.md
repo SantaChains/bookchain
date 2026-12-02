@@ -1,5 +1,5 @@
 ---
-title: 26B Macros
+title: 26B 宏
 section: 进阶特性
 ---
 

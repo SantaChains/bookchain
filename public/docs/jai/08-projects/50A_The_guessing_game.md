@@ -1,5 +1,5 @@
 ---
-title: 50A The guessing game
+title: 50A 猜数字游戏
 section: 实战项目
 ---
 

@@ -1,5 +1,5 @@
 ---
-title: 08B The scope directives
+title: 08B #scope 指令
 section: 语言基础
 ---
 

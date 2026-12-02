@@ -1,5 +1,5 @@
 ---
-title: 06B Times and dates
+title: 06B 第六章B – 时间和日期
 section: 语言基础
 ---
 

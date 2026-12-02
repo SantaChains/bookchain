@@ -1,5 +1,5 @@
 ---
-title: 51A The Game of Life
+title: 51A 生命游戏
 section: 实战项目
 ---
 

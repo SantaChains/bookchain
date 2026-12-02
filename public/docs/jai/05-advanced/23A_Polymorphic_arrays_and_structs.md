@@ -1,5 +1,5 @@
 ---
-title: 23A Polymorphic arrays and structs
+title: 23A 多态数组和结构体
 section: 进阶特性
 ---
 

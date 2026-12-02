@@ -1,5 +1,5 @@
 ---
-title: 02B Compiler command line options
+title: 02B 编译器命令行选项
 section: 上手环境
 ---
 

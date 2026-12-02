@@ -1,5 +1,5 @@
 ---
-title: 30A Integrated build system
+title: 30A 集成构建系统
 section: 系统编程
 ---
 

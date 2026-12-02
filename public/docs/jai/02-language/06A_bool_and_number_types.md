@@ -1,5 +1,5 @@
 ---
-title: 06A bool and number types
+title: 06A 第六章 – 布尔和数字类型
 section: 语言基础
 ---
 

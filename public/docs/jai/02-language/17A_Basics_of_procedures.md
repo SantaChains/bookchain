@@ -1,5 +1,5 @@
 ---
-title: 17A Basics of procedures
+title: 17A 过程基础
 section: 语言基础
 ---
 

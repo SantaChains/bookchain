@@ -1,5 +1,5 @@
 ---
-title: 23B A showcase of inheritance using structs as and polymorphism
+title: 23B 文档类型：使用结构体、#as 和多态展示继承
 section: 进阶特性
 ---
 

@@ -1,5 +1,5 @@
 ---
-title: 04E What happens when Jai starts up
+title: 04E Jai 启动时发生了什么？
 section: 上手环境
 ---
 

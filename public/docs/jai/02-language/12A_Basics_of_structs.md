@@ -1,5 +1,5 @@
 ---
-title: 12A Basics of structs
+title: 12A 结构体基础
 section: 语言基础
 ---
 

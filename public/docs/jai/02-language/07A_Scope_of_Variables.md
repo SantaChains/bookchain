@@ -1,5 +1,5 @@
 ---
-title: 07A Scope of Variables
+title: 07A 变量的作用域
 section: 语言基础
 ---
 

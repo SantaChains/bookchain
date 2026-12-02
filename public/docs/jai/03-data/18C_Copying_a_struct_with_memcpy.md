@@ -1,5 +1,5 @@
 ---
-title: 18C Copying a struct with memcpy
+title: 18C 使用 memcpy 复制结构体
 section: 数组与字符串
 ---
 

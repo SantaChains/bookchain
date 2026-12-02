@@ -1,5 +1,5 @@
 ---
-title: 22A Polymorphic procedures
+title: 22A 多态过程
 section: 进阶特性
 ---
 

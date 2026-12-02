@@ -1,5 +1,5 @@
 ---
-title: 04D Memory management
+title: 04D 内存管理
 section: 内存管理
 ---
 

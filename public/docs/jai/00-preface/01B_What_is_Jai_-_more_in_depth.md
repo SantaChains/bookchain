@@ -1,5 +1,5 @@
 ---
-title: 01B What is Jai - more in depth
+title: 01B 第一章B – Jai 是什么语言？
 section: 序与概览
 ---
 

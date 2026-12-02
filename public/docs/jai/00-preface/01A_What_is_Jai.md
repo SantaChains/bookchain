@@ -1,5 +1,5 @@
 ---
-title: 01A What is Jai
+title: 01A 第一章 – 什么是 Jai？
 section: 序与概览
 ---
 

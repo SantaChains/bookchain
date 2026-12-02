@@ -1,5 +1,5 @@
 ---
-title: 31A Working with threads
+title: 31A 线程操作
 section: 系统编程
 ---
 

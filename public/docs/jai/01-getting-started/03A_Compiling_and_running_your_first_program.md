@@ -1,5 +1,5 @@
 ---
-title: 03A Compiling and running your first program
+title: 03A 第三章 – 编译和运行你的第一个程序
 section: 上手环境
 ---
 

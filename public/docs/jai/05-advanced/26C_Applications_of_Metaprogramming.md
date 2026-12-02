@@ -1,5 +1,5 @@
 ---
-title: 26C Applications of Metaprogramming
+title: 26C 元编程的应用
 section: 进阶特性
 ---
 

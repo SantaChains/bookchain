@@ -1,5 +1,5 @@
 ---
-title: 26A Metaprogramming
+title: 26A 元编程
 section: 进阶特性
 ---
 

@@ -1,5 +1,5 @@
 ---
-title: 00A Preface
+title: 00A 前言 - 本 Jai 教程的目标
 section: 序与概览
 ---
 

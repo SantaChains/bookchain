@@ -1,5 +1,5 @@
 ---
-title: 30B Manipulating the build process
+title: 30B 操控构建过程
 section: 系统编程
 ---
 

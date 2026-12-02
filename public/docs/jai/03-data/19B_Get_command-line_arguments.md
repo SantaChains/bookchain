@@ -1,5 +1,5 @@
 ---
-title: 19B Get command-line arguments
+title: 19B 获取命令行参数
 section: 数组与字符串
 ---
 
