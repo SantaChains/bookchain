@@ -1,7 +1,9 @@
 ---
-title: Other Cool Stuff
+title: 其他亮点
 section: Primer 专题
 ---
+
+# 其他亮点
 
 C/C++ 应该很久以前就拥有的特性：
 

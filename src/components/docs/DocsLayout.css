@@ -11,7 +11,7 @@
   width: 100%;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 205px 1fr;
+  grid-template-columns: 220px 1fr;
   gap: 16px;
   padding: 0 0 0 24px;
   position: relative;
@@ -28,7 +28,7 @@
 
 @media (max-width: 1200px) {
   .docs-container {
-    grid-template-columns: 200px 1fr;
+    grid-template-columns: 212px 1fr;
     gap: 24px;
   }
 }

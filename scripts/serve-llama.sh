@@ -23,4 +23,4 @@ fi
 
 echo "启动 llama-server：模型=$(basename "$MODEL") 端口=$PORT 上下文=$CTX GPU层=$NGL"
 cd "$ROOT"
-exec llama-server -m "$MODEL" -ngl "$NGL" -c "$CTX" --port "$PORT" --no-webui --host 127.0.0.1
+exec llama-server -m "$MODEL" -ngl "$NGL" -c "$CTX" --port "$PORT" --no-webui --host 127.0.0.1 --reasoning off

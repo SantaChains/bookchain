@@ -1,9 +1,11 @@
 ---
-title: Data-Oriented Structures
+title: 数据导向结构（SOA / AoS）
 section: Primer 专题
 ---
 
-**SOA 和 AOS**
+# 数据导向结构（SOA / AoS）
+
+## SOA 和 AOS
 
 现代处理器和内存模型在遵循空间局部性时速度会显著提升。这意味着将同时被修改的数据组合在一起对性能是有利的。因此，将结构体从数组的结构（AoS）风格：
 

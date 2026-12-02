@@ -1,6 +1,6 @@
 /* Desktop sidebar (>= 969px): in-flow sticky column. Collapse is a pure
  * opacity/visibility CSS toggle — no transform, no drawer, no popout.
- * The grid column (205px) is preserved both states, so .docs-main width
+ * The grid column (220px) is preserved both states, so .docs-main width
  * and position never change when toggling. */
 @media (min-width: 969px) {
   .docs-sidebar {
@@ -88,7 +88,7 @@
 }
 
 .sidebar-section-title {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--text-tertiary);
   text-transform: uppercase;
@@ -160,7 +160,7 @@
   justify-content: space-between;
   gap: 10px;
   padding: 10px 14px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 400;
   color: var(--text-secondary);
   text-decoration: none;
@@ -330,8 +330,8 @@
 .sidebar-toggle-btn {
   position: fixed;
   top: 44vh;
-  left: 230px;
-  /* flush with sidebar's right edge (24 + 205 - 24) */
+  left: 245px;
+  /* flush with sidebar's right edge (grid column 220px + gap) */
   transform: translateY(-50%);
   width: 22px;
   height: 52px;

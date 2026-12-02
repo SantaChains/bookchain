@@ -1,7 +1,9 @@
 ---
-title: Reflection and Run-Time Type Information
+title: 反射与运行时类型信息（RTTI）
 section: Primer 专题
 ---
+
+# 反射与运行时类型信息（RTTI）
 
 Jai 将所有类型信息存储在每个编译程序的数据段中。可以像这样查看：
 

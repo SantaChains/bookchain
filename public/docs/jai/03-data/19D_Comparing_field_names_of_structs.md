@@ -1,9 +1,9 @@
 ---
-title: 19D _结构体字段名比较.md
+title: 19D 结构体字段名比较
 section: 数组与字符串
 ---
 
-# 19C_结构体字段名比较.md
+# 19D 结构体字段名比较
 (Code snippet taken from how_to/044_using_advanced)
 
 See _19C.1_fields_comparison.jai_:

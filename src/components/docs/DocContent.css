@@ -5,11 +5,11 @@
  * children don't each compute their own right-margin math. */
 .doc-wrapper {
   --doc-rail-offset: 230px;
-  /* Reading measure. CJK full-width glyphs are ~1em wide, so 17px × 40 chars
-   * ≈ 680px of text. Add 2 × 28px gutters → 760px panel. This lands inside
-   * the 35–45 chars/line comfort band (WCAG 1.4.8 caps CJK at 40 chars)
-   * instead of letting the article stretch to the full wide-screen column. */
-  --reading-measure: 760px;
+  /* Reading measure. CJK full-width glyphs are ~1em wide; 17px × 48 chars
+   * ≈ 816px of text + 2 × 28px gutters → 880px panel. User preference:
+   * 40 chars/line (760px) felt cramped on wide screens, so the cap sits at
+   * the upper edge of the 35–50 comfort band instead of the middle. */
+  --reading-measure: 880px;
   --doc-gutter: 28px;
   display: block;
   width: 100%;

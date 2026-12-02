@@ -40,7 +40,7 @@
           "path": "/jai/01-getting-started/02A_Setting_up_a_Jai_Development_Environment",
           "file": "/docs/jai/01-getting-started/02A_Setting_up_a_Jai_Development_Environment.md",
           "publishedAt": "2026-12-02",
-          "excerpt": "截至本书写作时，Jai 仍处于封闭测试阶段（2026 年 1 月；原书误作 2029 年，已订正）。 小组成员可以下载编译器作为“原始”zip 文件（大小约 ±447 MB）。 解压此文件后会显示以下…"
+          "excerpt": "截至本书写作时，Jai 仍处于封闭测试阶段（2026 年 1 月）。 小组成员可以下载编译器作为“原始”zip 文件（大小约 ±447 MB）。 解压此文件后会显示以下内容："
         },
         {
           "title": "02B 编译器命令行选项",
@@ -237,14 +237,14 @@
           "excerpt": "经常需要在命令行启动程序时传入一些参数以改变程序的行为，例如："
         },
         {
-          "title": "19C Get console input",
+          "title": "19C 获取控制台输入",
           "path": "/jai/03-data/19C_Get_console_input",
           "file": "/docs/jai/03-data/19C_Get_console_input.md",
           "publishedAt": "2026-12-02",
-          "excerpt": "查看 19.7 linux input.jai : jai import \"Basic\"; import \"POSIX\";"
+          "excerpt": "（本节中的代码来自 Jai 社区维基。） 在 Linux 平台上，从控制台（终端）窗口获取字符串输入非常简单："
         },
         {
-          "title": "19D _结构体字段名比较.md",
+          "title": "19D 结构体字段名比较",
           "path": "/jai/03-data/19D_Comparing_field_names_of_structs",
           "file": "/docs/jai/03-data/19D_Comparing_field_names_of_structs.md",
           "publishedAt": "2026-12-02",
@@ -415,28 +415,28 @@
           "excerpt": "在 § 31 中我们使用 OpenGL（通过 SDL 和 GL 模块）绘制了一个简单的屏幕并更改了其标题。在这里我们将讨论编译器发行版中用于图形显示的其他模块。"
         },
         {
-          "title": "34A 其他有用的模块。",
+          "title": "34A 其他有用的模块",
           "path": "/jai/07-modules/34A_Other_useful_modules",
           "file": "/docs/jai/07-modules/34A_Other_useful_modules.md",
           "publishedAt": "2026-12-02",
           "excerpt": "参见 34.1 sorting.jai : jai import \"Basic\"; import \"Sort\"; import \"String\";"
         },
         {
-          "title": "35A 外部图形模块.",
+          "title": "35A 外部图形模块",
           "path": "/jai/07-modules/35A_External_modules",
           "file": "/docs/jai/07-modules/35A_External_modules.md",
           "publishedAt": "2026-12-02",
           "excerpt": "Jai 社区为绑定到 raylib 创建了几个模块版本： Raylib-Jai - 为 Raylib 4 自动生成的绑定 Raylib-Jai 示例 - 包含直接 Jai 实现的 raylib 示例。…"
         },
         {
-          "title": "36A 插件.",
+          "title": "36A 插件",
           "path": "/jai/07-modules/36A_Plugins",
           "file": "/docs/jai/07-modules/36A_Plugins.md",
           "publishedAt": "2026-12-02",
           "excerpt": "插件是元程序调用以实现某种功能的模块。因此，所有插件都应由元程序使用。"
         },
         {
-          "title": "37A 测试.",
+          "title": "37A 测试",
           "path": "/jai/07-modules/37A_Testing",
           "file": "/docs/jai/07-modules/37A_Testing.md",
           "publishedAt": "2026-12-02",
@@ -483,28 +483,28 @@
       "path": "/jai/09-primer/90A_Data-oriented_structures",
       "items": [
         {
-          "title": "Data-Oriented Structures",
+          "title": "数据导向结构（SOA / AoS）",
           "path": "/jai/09-primer/90A_Data-oriented_structures",
           "file": "/docs/jai/09-primer/90A_Data-oriented_structures.md",
           "publishedAt": "2026-12-02",
-          "excerpt": "SOA 和 AOS"
+          "excerpt": "现代处理器和内存模型在遵循空间局部性时速度会显著提升。这意味着将同时被修改的数据组合在一起对性能是有利的。因此，将结构体从数组的结构（AoS）风格："
         },
         {
-          "title": "Reflection and Run-Time Type Information",
+          "title": "反射与运行时类型信息（RTTI）",
           "path": "/jai/09-primer/90B_Reflection_and_RTTI",
           "file": "/docs/jai/09-primer/90B_Reflection_and_RTTI.md",
           "publishedAt": "2026-12-02",
           "excerpt": "Jai 将所有类型信息存储在每个编译程序的数据段中。可以像这样查看："
         },
         {
-          "title": "Code Refactoring",
+          "title": "代码重构",
           "path": "/jai/09-primer/90C_Code_refactoring",
           "file": "/docs/jai/09-primer/90C_Code_refactoring.md",
           "publishedAt": "2026-12-02",
           "excerpt": "所有代码在其生命之初都存在于某种代码块中，之后才会被用于更一般的情况。Jai 有一些特殊的语法可以帮助程序员将代码从特定情况提取到一般情况中，以促进代码重用。"
         },
         {
-          "title": "Other Cool Stuff",
+          "title": "其他亮点",
           "path": "/jai/09-primer/90D_Other_cool_stuff",
           "file": "/docs/jai/09-primer/90D_Other_cool_stuff.md",
           "publishedAt": "2026-12-02",
@@ -528,7 +528,7 @@
           "path": "/jai/10-roadmap/92A_Status_2026-12",
           "file": "/docs/jai/10-roadmap/92A_Status_2026-12.md",
           "publishedAt": "2026-12-02",
-          "excerpt": "截至本文写作时的 Jai 语言公开状态速览：封闭测试、版本节奏、《Order of the Sinking Star》与开源计划。"
+          "excerpt": "截至本文写作时的 Jai 语言公开状态速览：封闭测试、版本节奏、《Order of the Sinking Star》发售与开源承诺。"
         }
       ]
     }
