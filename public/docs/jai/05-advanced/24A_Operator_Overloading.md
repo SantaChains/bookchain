@@ -85,7 +85,7 @@ operator *[] :: (obj: *Obj, i: int) -> *int {    // (3)
 operator *= :: (obj: *Obj, scalar: int) {        // (4) 
     for obj.array  obj.array[it] *= scalar;
 // 替代方式：
-//     for *a: obj.array  { <<a *= scalar; }
+//     for *a: obj.array  { a.* *= scalar; }
 }
 
 main :: () {
@@ -101,9 +101,9 @@ main :: () {
     // => p.array = [0, 100, 200, 300, 400, 500, 600, 700, 800, 900]
 
     ptr := *p[7];              // (3B)
-    print("<<ptr is %\n", <<ptr); // => <<ptr is 700
-    <<ptr *= 3;
-    print("<<ptr is %\n", <<ptr); // => <<ptr is 2100
+    print("ptr is %\n", ptr.*); // => ptr is 700
+    ptr.* *= 3;
+    print("ptr is %\n", ptr.*); // => ptr is 2100
     print("p[7] is %\n", p[7]);   // => p[7] is 2100
 }
 ```
@@ -122,7 +122,7 @@ main :: () {
 ## 24.4 #poke_name 指令
 该指令不仅用于运算符，但我们将展示的例子使用了运算符，因此在这里讨论它。
 以下是其使用的一个例子：
-```
+```jai
 using Hash_Table :: #import "Hash_Table";
 #poke_name Hash_Table operator==;
 ```

@@ -185,7 +185,7 @@ main :: () {
 ```
 
 当窗口关闭时，它会将 GL Vendor 和 Version 打印到终端（可能在你的机器上有所不同）：
-```
+```text
 GL Vendor = NVIDIA Corporation
 GL Version = 4.6.0 NVIDIA 456.71
 ```
@@ -1127,14 +1127,14 @@ main :: () {
 - 图标存储在 assets 文件夹中的 icon.png 文件中） 
 
 1) 导入以下模块：
-```
+```jai
 #import "Windows_Resources";
 #import "Ico_File";
 ```
 
 2) 在 `build` 过程中编译完成后，添加以下代码：
 
-```
+```jai
 ico_data := create_ico_file_from_bitmap_filename("assets\\icon.png");
 defer free(ico_data);
 if !ico_data then 

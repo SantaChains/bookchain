@@ -144,7 +144,7 @@ exit program
 第(3)行启动了线程组，在第(4)行的循环中添加了工作。线程组在第(6)行被停止。如果没有第(5)行 main 线程的暂停，main 将退出并停止程序，线程组尚未开始工作。  
 从两次运行的输出中，我们看到线程被激活的顺序完全是随机的。  
 当 logging 设置为 true 时，输出内容更加详细：
-```
+```text
 '' added     work '' to the available list at time 0.
 '' added     work '' to the available list at time 0.000207.
 '' added     work '' to the available list at time 0.00033.
@@ -418,7 +418,7 @@ d:/Jai/The_Way_to_Jai/examples/31/31.7_mutex_order.jai:36: main
 */
 ```
 在第(1)行中我们定义 DEBUG 模块参数为 true。第(2)行及之后的代码初始化了三个互斥锁，其顺序通过它们的第3个参数定义。在接下来的部分，它们被正确地加锁和解锁。在第(4)行之后的部分，互斥锁的顺序是错误的。当取消注释该部分时，会给出以下错误：  
-```
+```text
 尝试以错误的顺序加锁互斥锁。
 虽然我们已经在顺序 2 处加锁了 'B' (d:/Jai/The_Way_to_Jai/examples/31/31.7_mutex_order.jai:32)...
 我们却在顺序 3 处尝试加锁 'C' (d:/Jai/The_Way_to_Jai/examples/31/31.7_mutex_order.jai:36)。
@@ -468,7 +468,7 @@ build :: () {
         if !message break; 
         if message.kind == {
             case .COMPLETE;         
-                print(" >> %\n", <<message);
+                print(" >> %\n", message.*);
                 message_complete := cast(*Message_Complete) message;  
                 success = message_complete.error_code == 0;           
                 break;

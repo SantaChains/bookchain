@@ -20,12 +20,12 @@ main :: ()  {
     str: string = "Hello."; // (0) 等同于: str := "Hello.";
     a := "Happy";
     print("a's length is %\n", a.count); // (1) => a's length is 5
-    print("a's data starts at % with value %\n", a.data, << a.data); // (2)
+    print("a's data starts at % with value %\n", a.data, a.data.*); // (2)
     // => a's data starts at 7ff7_d2ed_2007 with value 72
     
     ch := "世界"; // (3)
     print("ch's length is %\n", ch.count); // => ch's length is 6
-    print("ch's data starts at % with value %\n", ch.data, << ch.data); //
+    print("ch's data starts at % with value %\n", ch.data, ch.data.*); //
     // (4) => ch's data starts at 7ff7_fceb_6409 with value 228
 
     print(str); // => Hello.
@@ -153,7 +153,7 @@ Newstring    :: struct {
 }
 ```
 
-count 表示字符串的长度（字节数），data 是一个指向 u8（字节）的指针，即指向字符串的第一个字节。当我们解引用这个指针（<<a.data）时，我们得到 72，这是 ASCII 'H' 的十进制值。一个类型为 string 的变量始终是 16 字节大小。实际的字符存储在别处，例如常量字符串和字符串字面量存储在二进制可执行文件的只读段中。  
+count 表示字符串的长度（字节数），data 是一个指向 u8（字节）的指针，即指向字符串的第一个字节。当我们解引用这个指针（`a.data.*`）时，我们得到 72，这是 ASCII 'H' 的十进制值。一个类型为 string 的变量始终是 16 字节大小。实际的字符存储在别处，例如常量字符串和字符串字面量存储在二进制可执行文件的只读段中。  
 空字符串 `""` 是默认值，其 count 为 0，data 为 0x0。
 
 当我们声明一个 Unicode 字符串如第(3)行的 ch 时，我们看到字节数为 6，这与字符数（2）不一致。查阅第一个字符 ['世'](https://www.compart.com/en/unicode/U+4E16#:~:text=Unicode%20Character%20%E2%80%9C,%E4%B8%96%20%E2%80%9D%20%28U%2B4E16%29) 告诉我们，在 **UTF-8 编码** 中它由 3 个字节组成，顺序为：0xE4 0xB8 0x96。第一个字节 0xE4 是十六进制的 228，是第一个指针解引用后的数据（见第(4)行）。因此，Jai 字符串是 UTF-8 编码的。
@@ -162,7 +162,7 @@ count 表示字符串的长度（字节数），data 是一个指向 u8（字节
 一个类型为 string 的变量实际上是一个 _数组视图_，其中 data 是一个 u8 数组（写作 []u8），它不是以 '0' 结尾的。字符串可以始终转换为 []u8（见(10B)）。
 
 当你有一个长度为 length 的缓冲区并想创建一个字符串 strdata 时，第(14)行及后续展示了另一种方法：
-```
+```jai
 strdata: string;
 strdata.count = length;
 strdata.data = buffer;
@@ -300,7 +300,7 @@ main :: () {
 `print_to_builder :: (builder : *String_Builder, format_string : string, args: .. Any) -> bool;`
 
 其他可用的 `append` 过程有：
-```
+```jai
 append(*builder, s: *u8, length: s64)
 append(*builder, byte: u8)
 ```
@@ -491,11 +491,11 @@ main :: ()  {
     c_string := to_c_string(str1); // c_string 是以 0 结尾的
     defer free(c_string); // (1)
     print("the C string is %\n", c_string); // => the C string is 1ad_d867_56f0
-    print("the C string is %\n", << c_string); // => the C string is 76 // 'L' 的 ASCII 值
+    print("the C string is %\n", c_string.*); // => the C string is 76 // 'L' 的 ASCII 值
     print("Its length is %\n", c_style_strlen(c_string)); // => Its length is 6
     // 另一种方式：
     len := 0;
-    while << c_string {
+    while c_string.* {
         len += 1;
         c_string += 1; // (2) 指针运算
     }

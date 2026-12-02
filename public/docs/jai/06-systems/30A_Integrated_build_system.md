@@ -34,6 +34,8 @@ C/C++ 编译器没有指定如何构建程序的方法，依赖于语言之外�
 这里的“Target Program”指的是 `main.jai`。对于每个由编译器构建的程序，都会使用不同的 **工作区**。  
 一个工作区代表一个完全独立的环境，在其中我们可以编译程序。当编译器启动时，它会为命令行中你指定的第一个文件创建一个工作区。
 
+> 构建流程概览：编译器先在 Workspace 1 跑默认元程序（或你指定的 `build.jai` 元程序）；元程序通过 `Compiler` 模块读取源码 AST、类型与声明信息，设置输出类型、目录、优化开关、链接库等，再创建目标程序所在的 Workspace 2（以及按需的更多工作区）进行编译与链接。元程序只在编译期运行，不进入最终二进制。
+
 查看 *30.1_workspaces.jai*:
 ```jai
 #import "Basic";
@@ -291,7 +293,7 @@ main :: () {}
 
 程序中展示了几个最重要的构建选项，并在下面进行了讨论。你可以像代码中第 (1) 行及之后那样简单地打印出 Building_Struct 选项以供检查，运行命令 `jai 30.4_build_options.jai` 时会产生如下输出（详见程序代码以获取完整输出）：
 
-```
+```text
 Build_Options for Workspace 3 are: {
     output_type = EXECUTABLE;
     output_flags = 0;
@@ -341,7 +343,7 @@ Build_Options for Workspace 3 are: {
 如果你需要从不同于标准 *jai\modules* 的文件夹导入模块，请使用 `options.import_path` 如此处所示。
 
 ### 30.4.4 后端选项
-当前选项为 .LLVM 和 .X64；X64 是最快的后端。
+当前选项为 `.LLVM` 和 `.X64`。`.X64` 直接生成机器码、编译最快但不做优化，适合开发迭代；`.LLVM` 走 LLVM 代码生成，带优化、可移植到更多架构，适合发布版本。
 
 ### 30.4.5 运行时错误和崩溃信息
 `stack_trace` 选项默认为 true。对于发布版本，设置 `target_options.stack_trace = false;`  
@@ -367,7 +369,7 @@ Build_Options for Workspace 3 are: {
 
 LLVM 后端选项包含许多用于优化代码、开启或关闭 LLVM 功能的编译器选项。以下是 LLVM 选项中的一些标志，给定 `target_options.llvm_options` 结构：
 
-```
+```text
 .enable_tail_calls = false; 
 .enable_loop_unrolling = false;
 .enable_slp_vectorization = false; 

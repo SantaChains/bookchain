@@ -53,7 +53,7 @@ Jai 的理念是开发一种具有游戏程序员所需特性的新语言，同�
 
 - 联合分配：
 
-```cpp
+```jai
 Mesh :: struct {
     name: string;
     filename: string;
@@ -74,7 +74,7 @@ example_mesh.positions.reserve(positions: num_positions,
 
 - 可选类型：
 
-```cpp
+```jai
 do_something :: (a: Entity?) {
     a.x = 0; // 错误!
     if (a) {
@@ -87,7 +87,7 @@ do_something :: (a: Entity?) {
 
 - 自动版本控制：
 
-```cpp
+```jai
 Entity_Substance :: struct { @version 37
     flags: int;
     scale_color: Vector4;   @15

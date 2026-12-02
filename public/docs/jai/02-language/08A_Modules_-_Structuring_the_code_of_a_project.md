@@ -171,7 +171,7 @@ using,except(proc1) Lib1;
 
 对于中小型项目，通常使用以下文件夹结构：
 
-```
+```text
 \project_name
     \run
         \data

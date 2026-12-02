@@ -123,7 +123,7 @@ Sailor!
 * assert(success);
 
 如果文件读取返回错误，程序会输出类似以下的信息：
-```
+```text
 无法打开文件 "assets/example.txt": 代码 2, 系统找不到指定的文件。
 d:/Jai/The_Way_to_Jai/examples/27/27.1_working_with_files.jai:34,5: 断言失败： 
 错误。无法读取文件。
@@ -158,7 +158,7 @@ d:/Jai/The_Way_to_Jai/examples/27/27.1_working_with_files.jai:34: main
 _Index,User Id,First Name,Last Name,Sex,Email,Phone,Date of birth,Job Title_  
 通常这是 CSV 文件中的标题行。
 这些数据字段在每行中由逗号 (,) 分隔，例如这里前 3 条记录如下：  
-```
+```text
 Index,User Id,First Name,Last Name,Sex,Email,Phone,Date of birth,Job Title
 1,88F7B33d2bcf9f5,Shelby,Terrell,Male,elijah57@example.net,001-084-906-7849x73518,1945-10-26,Games developer
 2,f90cD3E76f1A9b9,Phillip,Summers,Female,bethany14@example.com,214.112.6044x4913,1910-03-24,Phytotherapist
@@ -370,7 +370,7 @@ main :: () {
 `delete_proc` 是实际执行删除的过程，`visit_files` 将此过程作为第四个参数传递。  
 
 以下是该程序的一些调用及其输出：  
-```
+```text
 D:\Jai\testing>deldirs
 Usage: deldirs [to-be-deleted_directory] [start_directory]
 Start directory will be working directory if not set.

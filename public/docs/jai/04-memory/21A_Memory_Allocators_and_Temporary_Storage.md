@@ -224,7 +224,7 @@ main :: () {
     free(x);                        // (2)
 
     report := make_leak_report();   // (3)
-    for report.sorted_summaries print("** Summary %: **\n%\n", it_index, <<it); // (3B)
+    for report.sorted_summaries print("** Summary %: **\n%\n", it_index, it.*); // (3B)
 
     log_leak_report(report);        // (4)
 }

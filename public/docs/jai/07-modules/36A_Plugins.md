@@ -46,7 +46,7 @@ message_loop :: (w: Workspace) {
 * *Autorun* 模块是一个插件，它在编译完成后运行你的程序。使用此选项从 Default Metaprogram 调用它：    
 `-plug Autorun`  
 例如：`jai test.jai -plug Autorun` 会得到以下结果：
-```  
+```text  
 [Autorun] 运行: d:/Jai/testing/test
 Hello, Sailor from Jai!
 ```

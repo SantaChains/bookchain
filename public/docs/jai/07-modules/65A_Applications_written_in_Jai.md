@@ -36,5 +36,6 @@ section: 模块与生态
 
 ## 65.4 Ark-VCS  
 Ark 是一个面向游戏的新版本控制系统，是 perforce 和 git 的替代品，由 Nuno Afonso（nafonso）编写。  
-它有自己的 [网站](https://ark-vcs.com/)。  
-一个生产版本可能在 2023 年第二季度发布。
+它有自己的 [网站](https://ark-vcs.com/)。
+
+> 说明：以上项目多为 2022–2023 年的社区作品，仓库存活状态与可编译性需以各仓库当前情况为准。2024 年以后的一手实践（如《Four Years of Jai》、Advent of Code 25 天 Jai 实战、开源编辑器 Focus 等）见末章 [92A](/jai/10-roadmap/92A_Status_2026-12.md) 的社区资源。

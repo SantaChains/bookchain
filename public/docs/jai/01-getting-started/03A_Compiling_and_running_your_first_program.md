@@ -59,7 +59,7 @@ main 过程不仅是起点，它还封装了整个程序执行从开始到结束
 由于没有代码，它不会做任何事情。但这是第一个可以编译的程序！  
 `jai 3.1_hello_sailor.jai` 现在输出：
 
-```
+```text
 运行链接器: "C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\VC\Tools\MSVC\14.29.30133\bin\Hostx64\x64\link.exe" /nologo d:/Jai/jai*projects/.build/hello_sailor_0_w2.obj d:/Jai/jai*projects/.build/hello_sailor_1_w2.obj d:/Jai/jai*projects/.build/hello_sailor_2_w2.obj d:/Jai/jai*projects/.build/hello_sailor_3_w2.obj /OUT:hello_sailor.exe /MACHINE:AMD64 /INCREMENTAL:NO /DEBUG /IMPLIB:d:/Jai/jai*projects/.build/hello_sailor.lib /libpath:"C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\VC\Tools\MSVC\14.29.30133\lib\x64" /libpath:"C:\Program Files (x86)\Windows Kits\10\Lib\10.0.18362.0\um\x64" /libpath:"C:\Program Files (x86)\Windows Kits\10\Lib\10.0.18362.0\ucrt\x64" -nodefaultlib libcmt.lib vcruntime.lib ucrt.lib kernel32.lib msvcrt.lib kernel32.lib
    创建库 d:/Jai/jai*projects/.build/hello_sailor.lib 和对象 d:/Jai/jai*projects/.build/hello_sailor.exp
 
@@ -76,7 +76,7 @@ llvm      时间：0.012493 秒。
 这显示了一些有用的编译器和链接器信息。你每次编译 Jai 代码时都会看到这些信息。
 在 Linux 上，您将看到如下输出：
 
-```
+```text
 运行链接器: /home/ivo/jai//bin/lld-linux -flavor Gnu --eh-frame-hdr -export-dynamic -o hello_sailor /home/ivo/jai*projects/.build/hello_sailor_0_w2.obj /home/ivo/jai*projects/.build/hello_sailor_1_w2.obj /home/ivo/jai*projects/.build/hello_sailor_2_w2.obj /home/ivo/jai*projects/.build/hello_sailor_3_w2.obj /lib/x86_64-linux-gnu/crt1.o /lib/x86_64-linux-gnu/crti.o /lib/x86_64-linux-gnu/crtn.o -L /home/ivo/jai*projects --dynamic-linker /lib64/ld-linux-x86-64.so.2 -rpath='$ORIGIN' -L /lib -L /lib64 -L /usr/lib -L /usr/lib64 -L /usr/local/lib/x86_64-linux-gnu -L /lib/x86_64-linux-gnu -L /usr/lib/x86_64-linux-gnu -L /usr/local/lib -L /usr/lib/x86_64-linux-gnu/libfakeroot -L /usr/lib/wsl/lib -L /home/ivo/jai/modules/ --start-group /lib/x86_64-linux-gnu/libpthread.so /lib/x86_64-linux-gnu/libm.so /lib/x86_64-linux-gnu/libc.so /lib/x86_64-linux-gnu/libdl.so /lib/x86_64-linux-gnu/librt.so /home/ivo/jai/modules/stb_sprintf/linux/stb_sprintf.a --end-group
 
 Workspace 2 ("目标程序") 的统计信息：
@@ -238,7 +238,7 @@ main :: () {
 让我们看看一些其他的编译期错误。  
 移除 print 语句末尾的 ; 并再次编译。编译器会给出以下错误信息：
 
-```
+```text
 d:/Jai/The Way to Jai/3-Compiling_and_running_your_first_program/code/hello_sailor.jai:4,37:  
 错误：表达式后预期分号。
 

@@ -105,7 +105,7 @@ Person[4]: name= , age= 0, is_cool= false
 这在第(9)行被调用：`soa_person: SOA(Person, 5);`  
 其中新的 SOA 类型以 T 等于类型 Person，count 等于 5 构造，并如通过 for 循环打印所示进行零初始化。  
 `soa_person` 内部看起来像这样：
-```
+```jai
     soa_person {
         name[5];
         age[5];
@@ -139,7 +139,7 @@ Person[4]: name= , age= 0, is_cool= false
 在 § 26.4.5 中我们看到 #code 可以将一段代码转换为类型为 Code 的对象。另一种方法是调用 `code_of` 过程对一段代码进行处理。有关 code_of 的一些示例，可以查看 jai/examples/here_string_detector.jai 和 self_inspect.jai
 ### 26.12.1 compiler_get_nodes 过程
 辅助过程 `compiler_get_nodes` 可以接收 `#code` 或 `code_of` 的结果，并从中获取 AST 节点：
-```
+```jai
 compiler_get_nodes :: (code: Code) -> (root: *Code_Node, expressions: [] *Code_Node) #compiler;
 ```
 
@@ -148,9 +148,9 @@ compiler_get_nodes :: (code: Code) -> (root: *Code_Node, expressions: [] *Code_N
 
 查看 *26.11_code_nodes.jai*:
 ```jai
-# import "Basic";
-# import "Compiler";
-# import "Program_Print";                   // (1)
+#import "Basic";
+#import "Compiler";
+#import "Program_Print";                   // (1)
 
 code :: #code a := Vector3.{1,2,3};
 
@@ -327,16 +327,16 @@ main :: () {
     print("%\n", hi);                    // (4) => Type
     ti := cast(*Type_Info) Handle;
     print("%\n", ti.type);               // (5) => VARIANT
-    print("hi is %\n", <<hi.variant_of); // (5B) => hi is {INTEGER, 4}
+    print("hi is %\n", hi.variant_of.*); // (5B) => hi is {INTEGER, 4}
 
     fn: Filename = "/home/var/usr/etc/dev/cake";
     f := type_info(Filename);
-    print("f is %\n", <<f.variant_of); // (6) => f is {STRING, 16}
+    print("f is %\n", f.variant_of.*); // (6) => f is {STRING, 16}
 
     va: Velocity3 = .{1,2,3};
     print("va has type %\n", type_of(va));  // => va has type Velocity3
     g := type_info(Velocity3);
-    print("g is %\n", <<g.variant_of); // (7) => g is {STRUCT, 12}
+    print("g is %\n", g.variant_of.*); // (7) => g is {STRUCT, 12}
 }
 ```
 
@@ -521,7 +521,7 @@ if !serialize(s.health, builder) return false;
 
 我们希望将 (Player) 结构体的字段值存储在一个字符串中，以后可能将其写入文件。 
 本例中的所有过程都是多态的。在 `serialize_structure` 中，T 变为 Player。在行 (1) 中，`for_each_member` 在编译前被调用，这会插入 2 行代码（如 .build/.added_strings_w2.jai 中所示）：
-```
+```jai
 if !serialize(s.status, builder) return false;
 if !serialize(s.health, builder) return false;
 ```
@@ -604,7 +604,7 @@ tag_union.string_c = James Bond tag_union.tag = string
 在上面的代码中，结构体 `Tag_Union` 包含一个字段 `tag`，用于存储当前类型，结构体参数 `fields` 的类型为 [] string，`types` 的类型为 []Type。`fields` 是可能的联合字段名称，`types` 是它们对应的类型。
 
 结构体代码使用 `#insert -> string` 动态构建，根据结构体参数生成。你可以在 .build/.added_strings_w2.jai 中找到该代码：
-```
+```jai
 union {
   int_a: s64;
   float_b: float32;

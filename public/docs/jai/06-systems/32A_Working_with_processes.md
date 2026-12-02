@@ -11,7 +11,7 @@ section: 系统编程
 ## 32.1 在程序中运行一个进程
 从程序中启动一个进程的程序名为 `run_command`。参数通过 args 参数传递给该函数。
 
-```
+```jai
 run_command :: (args: .. string, working_directory := "", capture_and_return_output := false,  
 print_captured_output := false, timeout_ms := -1,  
 arg_quoting := Process_Argument_Quoting.QUOTE_IF_NEEDED) ->  
@@ -28,7 +28,7 @@ arg_quoting := Process_Argument_Quoting.QUOTE_IF_NEEDED) ->
 
 ## 32.2 创建一个进程
 这是通过以下程序完成的：  
-```
+```jai
 create_process :: (process: *Process, args: .. string, working_directory := "",  
 capture_and_return_output := false, arg_quoting := Process_Argument_Quoting.QUOTE_IF_NEEDED,  
 kill_process_if_parent_exits := true) -> success: bool;
@@ -47,14 +47,14 @@ if create_process(process1) {
 ## 32.3 向进程写入
 这是通过以下程序完成的，该程序将字节数组写入进程：
 
-```
+```jai
 write_to_process :: (process: *Process, data: [] u8) -> success: bool, bytes_written: int;
 ```
 
 ## 32.4 从进程读取
 这是通过以下程序完成的，该程序从进程读取字节数组：
   
-```
+```jai
 read_from_process :: (process: *Process, output_buffer: [] u8, error_buffer: [] u8, timeout_ms := -1)
 -> success: bool, output_bytes: int, error_bytes: int;
 ```

@@ -10,13 +10,13 @@ section: 语言基础
 ## 8B.1 #scope_file 和 #scope_export 指令
 源文件的声明会被 _导出_ 到应用程序（全局）作用域。如果你想让某些定义仅在文件本身（在 _文件作用域_）中可见，请将这些声明放在 **#scope_file;** 指令之后，例如在 `file1.jai` 中：  
 
-```
+```jai
 #scope_file;
 tango :: "File Scope (in file1)";
 ```
 
 因此，建议将这些声明放在所有导出定义之后。如果你想再次从文件作用域切换到应用程序（导出）作用域，可以通过编写：  
-```
+```jai
 #scope_export;
 ```
 接着是应处于应用程序作用域中的声明来实现。  
@@ -86,7 +86,7 @@ tango   :: "File Scope        (in file beta)";
 
 编译 `8.2_file_and_global_scopes.jai` 并运行可执行文件，输出结果为：  
 
-```
+```text
 From the main file:
 Whiskey: Application Scope (from the main file).
 Tango:   Application Scope (from the main file).

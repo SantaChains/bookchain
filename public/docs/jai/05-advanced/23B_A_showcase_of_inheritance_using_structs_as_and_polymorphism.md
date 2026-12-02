@@ -10,6 +10,8 @@ section: 进阶特性
 
 在下面的程序中，我们构造了一种数据结构的层次，其中包含一个类型标签，用于告知你正在处理哪种子类型。这个示例展示了相当多的类似面向对象的特性。
 
+> 边界说明：Jai 本身没有内式子类型继承与虚函数。这里的"继承"是用结构体嵌入（`using #as base: Document`）把基类字段铺进派生结构体，再靠运行时 `type` 标签做向下转换；多态分发由过程或 `#as` 显式完成，不是编译器生成的虚表。
+
 查看 *23B.1_documents.jai*:
 ```jai
 #import "Basic";
@@ -101,8 +103,8 @@ main :: () {
     defer free(heap_vid);   // (13)
     defer free(heap_aud);
 
-    report(<< heap_vid); // (14) => Document type Video_File, filename 'blow_up_the_moon.mp4'.
-    report(<< heap_aud); // => Document type Audio_File, filename 'some_summers_they_drop_like_flys.wav'.
+    report(heap_vid.*); // (14) => Document type Video_File, filename 'blow_up_the_moon.mp4'.
+    report(heap_aud.*); // => Document type Audio_File, filename 'some_summers_they_drop_like_flys.wav'.
 
     heap_vid.width  = 800;
     heap_vid.height = 600;
@@ -143,6 +145,6 @@ main :: () {
 从第(12)行开始，我们在堆上构建两个Document。请注意，我们现在必须在第(13)行释放它们的内存。
 我们仍然可以对它们调用`report`，但现在必须将解引用后的指针作为参数传递。
 
-在第(7)行，我们展示了更完整的`full_report`过程，它接受一个*Document。它是一个指针，但无需任何问题，我们可以访问其字段（我们不需要使用<<）。在其中，我们使用if-case结构，以便报告专门化的文档信息。
+在第(7)行，我们展示了更完整的 `full_report` 过程，它接受一个 *Document。它是一个指针，但可以直接访问其字段（无需显式解引用）。在其中，我们使用 if-case 结构，以便报告专门化的文档信息。
 
 第(5)行定义了一个Executable_File文档类型。它表明基础类型可以在结构体本身中设置为默认值（它在结构体的初始化器中发生，这里类似于递归定义），因此我们不需要在过程中外部设置这个值。

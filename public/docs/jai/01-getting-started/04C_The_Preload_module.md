@@ -11,7 +11,7 @@ section: 上手环境
 它还包含非常底层的函数或 **内建函数**，这些函数非常类似于对应的 C 函数，例如以下所示。
 
   memcpy :: (dest: *void, source: *void, count: s64) #intrinsic;
-	memcmp :: (a: *void, b: *void, count: s64) -> s16  #intrinsic;
+	memcmp :: (a: *void, b: *void, count: s64) -> s32  #intrinsic;
 	memset :: (dest: *void, value: u8, count: s64)     #intrinsic;
    
 **memcpy** 将 source 中的 count 字节复制到 dest 中。

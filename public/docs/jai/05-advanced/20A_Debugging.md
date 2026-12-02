@@ -25,7 +25,7 @@ main :: () {
 在行(1)中，我们进行了除以零的操作，这将始终导致崩溃。行(2)中的字符串"Done!"将永远不会被打印。
 （尝试运行 b := 1/0 将导致编译器错误：错误：除以零。）
 仅仅运行这个程序在Windows上会得到以下输出：
-```
+```text
 程序崩溃。打印堆栈跟踪：
 handle_exception                  c:\jai\modules\Runtime_Support_Crash_Handler.jai:211
 ... (跳过操作系统内部过程)
@@ -52,7 +52,7 @@ proc1 :: () {  // 可能包含错误？
 ```
 
 当你找到有错误的程序过程后，使用打印语句如 `print("var v is %\n", v);` 显示变量的值。  
-或者当它是一个指针时，使用：`print("pointer ptr points to %\n", <<ptr);`  
+或者当它是一个指针时，使用：`print("pointer ptr points to %\n", ptr.*);`  
 明显的缺点是这需要大量工作，而且额外的行会弄乱你的代码。  
 但你也可以在编译期这样做！只需让编译器打印出某个变量 `var1` 的值或类型，就可以快速检查非常热的代码路径中的变量 `var1` 的值或类型，使用 
 `#run print("value: %, type: %", var1, type_of(var1));`  
@@ -105,7 +105,7 @@ proc1 :: () {  // 可能包含错误？
 ```
 ### 20.2.2 编译期交互式 Jai 调试器
 如何在编译期运行时进行调试？只需在程序 20.1 的源代码开头或结尾添加 `#run main();`。当你现在编译时，会得到以下输出：
-```
+```text
 >jai 20.1_crash.jai
 错误：Jai 在运行程序时遇到了异常并终止。
 
@@ -127,7 +127,7 @@ proc1 :: () {  // 可能包含错误？
 `jai -debugger 20.1_crash.jai`
 
 我们现在得到与之前相同的输出，接着是：
-```
+```jai
     b := 1 / a; // (1) 引发崩溃
 
    3|        binop   v2, v3 / v1
@@ -137,7 +137,7 @@ v3 = 1, v1 = 0
 
 显示了崩溃行，以及导致错误的 Jai 字节码行，以及变量的值！这足以解决我们这个简单的错误，但还有一个交互式 **调试器提示符 >**  
 在 > 提示符处输入 **?** 可以查看此调试器中的可用命令：
-```
+```text
 ------------------------- 命令帮助 -------------------------
 c, cont, continue: 继续运行，不为每条指令暂停调试器。
 
@@ -157,7 +157,7 @@ w, where: 显示当前调用栈。
 ```
 
 你可以使用 w 查看当前调用栈，使用 vn 显示所有变量值，并使用 n 继续执行：
-```
+```text
 > v3
 v3 = 1
 > v1
@@ -279,7 +279,7 @@ ac: Tokyo
 ```
 
 将此代码插入到你希望开始调试会话的程序行中：
-```
+```jai
 Debug.attach_to_debugger();
 Debug.breakpoint();
 ```
@@ -307,7 +307,7 @@ natvis 支持文件可以在发行版的 editor_support\msvc\jai.natvis 和 jai.
 如需更多信息，请参见 [这篇文章](https://simoncoenen.com/blog/programming/Natvis)。
 ## 20.6 WinDbg 调试工具
 在 Windows 平台上进行调试，一个新的工具是 WinDbg 预览应用，它可在 Microsoft Store 中免费获取（处于预览阶段）。它可以用于调试内核模式和用户模式代码，分析崩溃转储，并在代码执行时检查 CPU 寄存器。  
-你可以从 Microsoft Store 免费下载它（https://apps.microsoft.com/store/detail/windbg-preview/9PGJGD53TN86），无需安装 Visual Studio 即可获得良好的调试体验。
+你可以从 [Microsoft Store](https://apps.microsoft.com/store/detail/windbg-preview/9PGJGD53TN86) 免费下载它，无需安装 Visual Studio 即可获得良好的调试体验。
 
 编译你的源文件并启动可执行文件。
 从菜单栏中选择“文件” -> “开始调试” -> “启动可执行文件”。  
@@ -315,7 +315,7 @@ natvis 支持文件可以在发行版的 editor_support\msvc\jai.natvis 和 jai.
 
 ![WinDbg 窗口](/docs/jai/images/WinDbg.png)
 
-如需更多关于 Windows 调试的信息，请参阅（https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/debugger-download-tools）。
+如需更多关于 Windows 调试的信息，请参阅 [Microsoft 调试器下载文档](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/debugger-download-tools)。
 
 ## 20.7 一些通用信息
 _Basic_ 模块提供了一个内置的内存调试器，详见 § 21.4 中的使用方法。

@@ -418,17 +418,17 @@ main :: ()  {
 
     for pinfo.members {       // (3)
         print("% - ", it.name);  
-        print("% - ", << it.type);
-        print("% - ", (<< it.type).type);   
+        print("% - ", it.type.*);
+        print("% - ", (it.type.*).type);   
         print("% - ", type_to_string(it.type));   
-        print("% - ", (<< it.type).runtime_size);  
+        print("% - ", (it.type.*).runtime_size);  
         print("% - ", it.offset_in_bytes);
         print("% - ", it.notes);  // (4)
         print("% - \n", it.flags);  
     }
     print("\n");
     member, offset := get_field(pinfo, "age");  // (5)
-    print("info age 字段: % 和偏移量 %\n", << member, offset);
+    print("info age 字段: % 和偏移量 %\n", member.*, offset);
     print("\n");
 }
 /*

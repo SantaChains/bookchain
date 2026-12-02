@@ -144,6 +144,7 @@ main                              d:\Jai\The_Way_to_Jai\examples\6\6.3_numbers.j
     // (5) 转换:
     b = cast(u8) c;
     b = xx c;
+    // ifx 是条件表达式（类似三元运算符，详见 § 14.2）：取 '.' 或 '#' 的字符码，再由 xx 自动转为 u8
     foo: u8 = xx ifx true then #char "." else #char "#";
     // 将 u8 转换为 float 是可行的:
     f: float;
@@ -152,12 +153,12 @@ main                              d:\Jai\The_Way_to_Jai\examples\6\6.3_numbers.j
     print("%\n", f); // => 74
     // 运行时转换错误:
     // b = cast(u8) a;
-    // (6) => 转换边界检查失败。数字必须在 [0, 255] 范围内；它为 -5069105。位置是 D:/Jai/The Book of Jai/3_Constants_Variables_Types_Operations/code/5_numbers.jai:19。恐慌。
+    // (6) => 转换边界检查失败。数字必须在 [0, 255] 范围内；它为 -5069105。位置是示例源文件的相应行。恐慌。
     // b = xx a; // => 相同错误
     b = cast, no_check(u8) a;
     print("a is % and b is %\n", a, b); // => a is -5069105 and b is 207
     a, b += 1;
-    print("a is % and b is %\n", a, b); // =>  is -5069104 and b is 208
+    print("a is % and b is %\n", a, b); // => a is -5069104 and b is 208
  
     // 将浮点数转换为整数类型会截断:
     pi := 3.14; 
@@ -174,7 +175,7 @@ main                              d:\Jai\The_Way_to_Jai\examples\6\6.3_numbers.j
     // 将整数转换为布尔值:
     b1: bool = cast(bool) 0;
     print("%\n", b1);       // (8C) => false
-    b1 = cast(bool) -50;  // 正整数也适用
+    b1 = cast(bool) -50;  // 非零整数同样为 true
     print("%\n", b1);       // (8D) => true
     
     // (9) 运算符优先级
@@ -226,7 +227,7 @@ true 转换为整数结果为 1，false 结果为 0。
 如果发生信息丢失，当你非常确定不会出错时，可以_截断_你不在意的位：
 **cast, trunc(type)** 
 
-!! 检查 ?? 截至目前（2026 年 1 月），数学边界检查尚未实现：转换检查溢出，当编译器可以用常量值检查时。有关溢出的示例，请参见 26.19_modify4。使用多态过程处理此问题的一种方法是编写一个 #modify 来检查类型，参见 § 26.10 !
+> 注：数学边界检查在早期 beta 中尚未完全实现；转换溢出检查仅在编译器能用常量值判断时生效。有关溢出的示例，参见 26.19_modify4；使用多态过程处理此问题的一种方法是编写 `#modify` 来检查类型，参见 § 26.10。具体行为以当前 beta 内置模块与编译器报错为准。
 ### 6.2.5 - 使用 xx 进行自动类型转换
 当编译器能够推断在某个时刻需要进行哪种类型转换时，可以使用自动类型转换，这通过 **xx** 表示：  
 xx variable;   	// 自动类型转换变量到所需类型  
@@ -289,7 +290,8 @@ main :: () {
     print("11001100 | 10000011 is %\n", 0b11001100 | 0b10000011); // => 207
     n := 8;
     print("%\n", n % 2 == 0); // => true
-    print("%\n", n & 1 == 0); // => true}
+    print("%\n", n & 1 == 0); // => true
+}
 
 /*
 al is: 2
@@ -356,7 +358,7 @@ main :: () {
 }
 
 /*
-108 6c i2 = ff
+108 6c
 07 2.252
 3.140
 3.14
@@ -406,16 +408,18 @@ main :: () {
 以下过程定义在 _Random_ 模块中（这只是 _modules_ 文件夹中的一个文件 *Random.jai*），用于处理随机数生成。    
 ```jai
 // 将全局随机种子设置为传入的参数值
-random_seed :: (new_seed: u32) 
+random_seed :: (new_seed: u32)
 
-// 返回一个32位无符号整数，随机数在0到4,294,967,295之间
+// 返回一个 64 位无符号整数，取值在 0 到 2^64-1 之间
 random_get :: () -> u64
 
-// 返回一个32位浮点数，在0.0和1.0之间，如.1358701
+// 返回一个 32 位浮点数，在 0.0 和 1.0 之间，如 .1358701
 random_get_zero_to_one :: () -> float
-// 返回一个32位浮点数，在min和max之间
+// 返回一个 32 位浮点数，在 min 和 max 之间
 random_get_within_range :: (min: float, max: float) -> float
 ```
+
+> 注：以上签名以 beta `Random.jai` 模块为准；若当前 beta 的位宽或返回类型有调整，以编译器内置模块声明为准。
 
 这通常与一个Apollo时间值（在§ 6B中讨论）一起使用，如下所示：  
 `r := random_seed(current_time_monotonic().low);`  

@@ -25,7 +25,7 @@ for (int k = 0; k < 1024; k++)
     update_orientation(&all_entities[k].orientation);
 ```
 
-转换为结构体数组（SoA）风格：
+转换为结构体数组（SoA）风格（以下为 C 语言对照）：
 
 ```cpp
 struct Entity {
@@ -47,7 +47,7 @@ for (int k = 0; k < 1024; k++)
 
 然而，随着程序规模变大，重新组织数据变得越来越困难。测试一个简单更改是否对性能有影响可能需要开发者花费很长时间，因为一旦数据结构发生变化，所有操作该数据结构的代码都会出错。因此，Jai 提供了机制，可以在不破坏支持代码的情况下自动在 SoA 和 AoS 之间切换。例如：
 
-```cpp
+```jai
 Vector3 :: struct {
     x: float = 1;
     y: float = 4;
@@ -67,7 +67,7 @@ v2 : [4] Vector3SOA;  // 内存将包含：1 1 1 1 4 4 4 4 9 9 9 9
 
 回到我们之前的例子，在 Jai 中：
 
-```cpp
+```jai
 Entity :: struct SOA {
     position : Vector3;
     orientation : Quaternion

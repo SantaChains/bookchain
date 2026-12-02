@@ -48,7 +48,7 @@ quick_sort 也在 how_to/460 中使用。
 这是一个非常有用的数据结构，大多数语言都实现了，Jai 也不例外。哈希表（有时也称为哈希映射）是一种实现关联数组抽象数据类型的结构。它是一种可以将键映射到值的结构。  
 哈希表让我们实现诸如电话簿或字典之类的东西；在其中，我们存储值（如单词“lamp”的字典定义）与其键（单词“lamp”本身）之间的关联。我们可以使用哈希表根据其唯一的键来存储、检索和删除数据。  
 哈希表使用一个 _哈希_ 函数来计算一个索引，也称为哈希码，进入一个桶或槽的数组中，从而找到相关的值。
-（如需更多信息，请参见：[https://en.wikipedia.org/wiki/Hash_table]）
+（如需更多信息，请参见：[哈希表词条](https://en.wikipedia.org/wiki/Hash_table)）
 
 查看 *34.2_hash_table.jai*:
 ```jai
@@ -268,11 +268,11 @@ main :: () {
     fpalloc.proc = flat_pool_allocator_proc;    // (2)
     fpalloc.data = *pool;
     thing := New(Thing, allocator = fpalloc);   // (3)
-    print("'thing' is: %\n", <<thing);
+    print("'thing' is: %\n", thing.*);
     // => 'thing' is: {"A Thing", 42}
 
     reset(*pool, overwrite_memory=true);        // (4)
-    print("(2) 'thing' is: %\n", <<thing);      // (5)
+    print("(2) 'thing' is: %\n", thing.*);      // (5)
     // =>  'thing' is: {"", -107374176}         
 
     fini(*pool);                                // (6)
@@ -348,7 +348,7 @@ main :: () {
 不要忘记在 Windows 上将 `libcurl.dll` 和 `libcurl.lib`（或其他操作系统上的等效文件）放在与 `mailing.exe` 相同的文件夹中。
 
 运行该可执行文件后输出如下：
-```
+```text
 D:\Jai\testing>mailing.exe
 Email sent!
 ```

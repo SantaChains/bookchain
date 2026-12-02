@@ -43,4 +43,4 @@ __system_entry_point :: (argc: s32, argv: **u8) -> s32 #c_call {
 ```
 
 首先在第 (1) 行启动了一个 `__jai_runtime_init(argc, argv)` 过程。该过程也定义在 _Runtime_Support_ 模块中。它的作用是接收命令行参数 argc 和 argv，并将它们存储在数组 `__command_line_arguments` 中。它还初始化了主上下文并定义了一个临时存储 ts。
-然后回到 `__system_entry_point`，创建的上下文 `first_thread_context` 被压入（见第 (2) 行），并启动了你的程序的 `main`（见第 (3) 行）。(另见 https://jai.community/docs?topic=131)
+然后回到 `__system_entry_point`，创建的上下文 `first_thread_context` 被压入（见第 (2) 行），并启动了你的程序的 `main`（见第 (3) 行）。(另见 [社区文档 topic 131](https://jai.community/docs?topic=131))

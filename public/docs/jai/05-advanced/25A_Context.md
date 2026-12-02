@@ -90,7 +90,7 @@ main :: () {
 
     print("Temp storage is %\n", context.temporary_storage); 
     // => Temp storage is 7ff7_b9b3_b000
-    print("Temp storage is %\n", <<context.temporary_storage);  // (6)
+    print("Temp storage is %\n", context.temporary_storage.*);  // (6)
     /* Temp storage is {data = 7ff6_5ef1_c080; size = 32768; occupied = 88; 
     high_water_mark = 88; overflow_allocator = {procedure 0x7ff6_5eee_8a50, null}; 
     overflow_pages = null; original_data = 7ff6_5ef1_c080; original_size = 32768; }

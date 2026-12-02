@@ -7,6 +7,8 @@ section: 系统编程
 ## 30.6 拦截编译器消息循环
 作为开发者，你可以通过编译器消息循环来访问编译器的工作过程。
 
+> 消息循环机制：`compiler_begin_intercept` 挂接当前工作区；随后 `compiler_wait_for_message` 在编译期逐条取回编译器事件（文件加载、导入、阶段推进、类型检查完成、可执行写出等），元程序按 `message.kind` 分支处理，最后 `compiler_end_intercept` 解除挂接。这是在不改动编译器源码的前提下观察/干预构建流程的入口。
+
 参见 *30.5_compiler_intercept.jai*:
 ```jai
 #import "Basic";
@@ -33,11 +35,11 @@ build :: () {
 message_loop :: () {
     while true {                     // (2)          
         message := compiler_wait_for_message();  // (3)
-//        print(" >> %\n", <<message); // (4) => see output below
+//        print(" >> %\n", message.*); // (4) => see output below
         if !message break; 
         if message.kind == {
             case .COMPLETE;          // (5)
-                print(" >> %\n", <<message);
+                print(" >> %\n", message.*);
                 break;
             case .FILE; {            
                 message_file := cast(*Message_File) message;    // (6)
@@ -124,7 +126,7 @@ Stats for Workspace 3 (unnamed):
 
 1) `.FILE` 每次加载一个源代码文件时触发一次。你可以看到加载了哪些文件：查看第(6)-(7)行。  
 这会输出：  
-```
+```text
 Loading file 'c:/jai/modules/Preload.jai'.
 Loading file 'D:/Jai/The_Way_to_Jai/examples/30/main.jai'.
 Loading file 'c:/jai/modules/Runtime_Support.jai'.
@@ -144,7 +146,7 @@ Loading file 'c:/jai/modules/stb_sprintf/module.jai'.
 
 2) `.IMPORT` 每次加载一个新模块时触发。每个模块只导入一次；即使你有多个 `#import "Basic"`，_Basic_ 的导入也只发生一次。你可以看到导入了哪些模块：查看第(8)-(9)行。  
 
-```
+```text
 Import module 'Preload'
 Import module ''
 Import module 'Runtime_Support'
@@ -157,7 +159,7 @@ Import module 'stb_sprintf'
 ```
 
 3) `.PHASE` 每次进入编译的新阶段时触发（在枚举 Message_Phase 中定义）。你可以看到连续的编译阶段：查看第(10)-(11)行。  
-```
+```text
 Entering phase ALL_SOURCE_CODE_PARSED
 Entering phase ALL_SOURCE_CODE_PARSED
 Entering phase ALL_SOURCE_CODE_PARSED
@@ -184,7 +186,7 @@ phase: enum u32 {
 
 4) `.TYPECHECKED` 每次代码通过类型检查时都会触发，这会产生大量输出：参见第（12）-（13）行。
 
-```
+```text
 代码声明：{adb_1168, [adb_11f0, adb_1168]}
 代码声明：{adb_22f0, [adb_2378, adb_22f0]}
 代码声明：{adb_23d8, [adb_2460, adb_23d8]}
@@ -236,7 +238,7 @@ build :: () {
         if !message break; 
         if message.kind == {
             case .COMPLETE;          // (1)
-                print(" >> %\n", <<message);
+                print(" >> %\n", message.*);
                 message_complete := cast(*Message_Complete) message;  // (2)
                 success = message_complete.error_code == 0;           // (3)
                 break;
@@ -265,7 +267,7 @@ This program was built with meta-program 30.8_build_and_run.jai
 
 这很容易实现：当收到 .COMPLETE 消息时，我们检查该消息的 error_code 是否为 0。如果是，我们将全局变量 `success` 设置为 true（见行 (2) 和 (3))。然后在构建程序的末尾，我们打印一个 "SUCCESS" 消息，并使用模块 _Process_ 中的 `run_command` 过程运行我们编译后的程序。  
 在输出中我们看到：
-```
+```text
 ...
 >> {COMPLETE, 3}
 [SUCCESS!]
@@ -383,7 +385,7 @@ build :: () {
         if !message break; 
         if message.kind == {
             case .COMPLETE;         
-                print(" >> %\n", <<message);
+                print(" >> %\n", message.*);
                 message_complete := cast(*Message_Complete) message;  
                 success = message_complete.error_code == 0;           
                 break;
@@ -561,7 +563,7 @@ misra_checks :: (message: *Message) {
 
 运行检查命令：`jai 30.9_house_rules.jai`。如果程序遵守规则，则不会有任何输出，但如果你将 main5.jai（其指针间接访问层级过多）替换为 main.jai，则会得到以下输出：
 
-```
+```text
 在工作区 2 ("目标程序")：
 D:/Jai/The_Way_to_Jai/examples/30/main5.jai:4,3: 错误：指针间接层级过多。
 
@@ -727,7 +729,7 @@ elephant :: () {
 `jai 30.11_using_notes.jai`  
 然后运行生成的可执行文件 `notes.exe`：   
 其输出结果为：  
-```
+```text
 apple
 banana
 cherry
@@ -862,7 +864,7 @@ main :: () {
 此文件导入了 *Bindings_Generator* 模块和 *BuildCpp* 模块，后者是一个辅助模块，用于使用 Jai 构建 C++ 项目。  
 *first.jai* 开始使用该模块并运行 `build_cpp_dynamic_lib` 过程，该过程创建库 `cpp_library.lib` 和对象 `cpp_library.exp`，以及动态库 `cpp_library.dll`。  
 然后执行 `generate_bindings` 过程，生成适用于你所使用的操作系统的适当输出文件（例如：Windows 上的 *windows.jai*），显示如下：
-```
+```text
 生成 31 个全局作用域成员...
     25 个函数
     4 个结构体
@@ -1053,7 +1055,7 @@ main :: () {
 #import "Basic";
 ```
 运行此可执行文件会输出：
-```
+```text
 CppBase:
 CppBase
 CppBase::virtual_method
@@ -1082,10 +1084,9 @@ VirtualCppSub::virtual_method2
 
 当为更复杂的 C++ 库（如 ImGui）生成 FFI 绑定时，构建文件通常被称为 *generate.jai*，因此绑定生成是通过命令 `jai generate.jai` 完成的。
 
-以下是一个来自更复杂项目的构建文件示例：`https://github.com/shiMusa/Jai-Plot/blob/main/first.jai`
+以下是一个来自更复杂项目的构建文件示例：[Jai-Plot first.jai](https://github.com/shiMusa/Jai-Plot/blob/main/first.jai)
 ## 30.17 为 Raylib C 库生成绑定  
-这里是一个生成绑定的示例，针对 C++ raylib 库：  
-`https://git.koikoder.com/shared/jai_raylib_module`
+这里是一个生成绑定的示例，针对 C++ raylib 库：[jai_raylib_module](https://git.koikoder.com/shared/jai_raylib_module)
 
 我们将逐步进行。
 
@@ -1213,7 +1214,7 @@ main :: () {
 
 *步骤 4 - 编译构建文件*  
 这是通过命令 `jai build.jai` 完成的，输出如下：  
-```
+```text
 生成 990 个全局作用域成员...
     755 个函数
     39 个结构体

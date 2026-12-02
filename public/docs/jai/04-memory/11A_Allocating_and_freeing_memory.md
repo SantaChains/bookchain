@@ -131,10 +131,10 @@ main :: () {
     n1 := cast(*int) alloc(size_of(int));  // (2) - 在堆上
     defer free(n1);             // (3)
     print("The address n1 points at is %\n", n1); // => The address n1 points at is 2ad_131f_5700
-    print("The value n1 points at is %\n", << n1); // => The value n1 points at is 0
+    print("The value n1 points at is %\n", n1.*); // => The value n1 points at is 0
     print("The type of n1 is %\n", type_of(n1)); // => The type of n1 is *s64
-    << n1 = 7;   // (4) 为 n1 指向的值赋值
-    print("%\n", << n1); // => 7
+    n1.* = 7;   // (4) 为 n1 指向的值赋值
+    print("%\n", n1.*); // => 7
 
     length := 108;
     buffer := cast(*u8) alloc(length); // (4B)
@@ -143,8 +143,8 @@ main :: () {
     n2 := New(int);   // (5)
     defer free(n2);   // (6)
     print("%\n", type_of(n2)); // => *s64
-    << n2 = 8;
-    print("%\n", << n2); // => 8
+    n2.* = 8;
+    print("%\n", n2.*); // => 8
     n2 = null;  // (7) 真正地清除该内存位置之前的值
 }
 
@@ -170,7 +170,7 @@ defer free(n1);                        // (3)
 
 `alloc` 默认在 _堆_ 上分配内存，这也被称为 _动态分配_。`alloc` 的第一个参数是需要分配的内存大小（以字节为单位）；在这里我们分配了 8 字节（这是 int 的大小）。`alloc` 返回一个指向所分配内存第一个字节的 (void) 指针，这形成了一系列连续的字节（我们稍后会讨论 `alloc` 的第二个分配器参数，见 § 21），因此它是一个指向未初始化内存的指针。因为我们知道 n1 会指向一个 int，我们可以使用 `cast(*int)` 进行类型转换，这样编译器也知道这一点。由于分配是在堆上进行的，我们必须自行释放这部分内存。这在第 (3) 行通过 `free(n1)` 完成。
 请注意，我们使用了前一节中的 `defer` 函数。结果是，n1 的 8 字节内存会在它所在过程的 } 结束时被释放，这标志着 n1 的作用域或生命周期的结束。
-在第 (4) 行，为 `<< n1` 分配了值 7。
+在第 (4) 行，为 `n1.*` 指向的值分配了 7。
 
 `alloc` 和 `free` 函数都在模块 _Basic_（文件 module.jai）中定义。
 

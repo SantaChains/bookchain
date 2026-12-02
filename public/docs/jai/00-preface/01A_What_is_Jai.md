@@ -11,13 +11,13 @@ Jai 是由 Jonathan Blow 开发的一种编程语言，他是一位知名的游�
 
 由于对使用 C++ 进行游戏开发感到不满，Blow 在 2014 年 9 月下旬开始着手开发一种新的游戏编程语言，名为 **Jai**。后来，他的团队也加入了这项开发工作。
 
-大约在 2020 年 1 月，一个封闭的 beta 测试计划开始实施，一小部分但逐渐增长的人群获得了编译器的二进制分发。到 2021 年底，大约有 100 名 beta 测试用户，这个数字在 2022 年 5 月翻了一番。这个小型社区已经开发出了许多有趣的 Jai 库和应用程序（参见 https://github.com/Jai-Community/Jai-Community-Library/wiki/References#community-libraries）
+封闭 beta 测试计划自 2019 年末/2020 年初启动，参与者逐年扩大；截至 2025 年 12 月约有 800 名 beta 开发者。这个小型社区已经开发出了许多有趣的 Jai 库和应用程序（参见 [社区库参考](https://github.com/Jai-Community/Jai-Community-Library/wiki/References#community-libraries)）。版本演进与生态现状以末章 [Jai 语言现状（2026 年 12 月）](/jai/10-roadmap/92A_Status_2026-12.md) 为准。
 
-最终，目标是随着第一款用 Jai 编写的商业 Sokoban 类游戏《Order of the Sinking Star》的发布，将语言开源。
+Thekla 计划在首款用 Jai 编写的商业 Sokoban 类游戏《Order of the Sinking Star》发售后开源配套引擎，编译器开源为长期目标；截至 2026 年 12 月，二者均未落地。
 
 ## 1.2 Jai 是一种什么样的语言？
 
-Blow 将他的新语言描述为一种更现代、更优秀的 C 语言，也可以说是正确实现的 C++。Jai 的主要关注点是 *游戏编程*，但它同样适用于 *系统编程*，如 C/C++、D 或 Rust。Jai 的级别比 Java 或 C# 更低，它并不是一种面向对象的语言。
+Blow 将他的新语言描述为一种更现代、更优秀的 C 语言，也可以说是正确实现的 C++。Jai 的主要关注点是 *游戏编程*，但它同样适用于 *系统编程*，如 C/C++、D 或 Rust。Jai 的级别比 Java 或 C# 更低，它不以类继承式面向对象为核心，只提供基于结构体嵌入与多态的模拟继承能力。
 
 Jai 是一种 **提前编译（AOT）** 的语言，具有强大的 *元编程和编译期代码执行* 支持。此外，它还允许你精细调整执行优化。
 

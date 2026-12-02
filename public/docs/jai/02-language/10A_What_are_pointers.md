@@ -9,14 +9,16 @@ section: 语言基础
 指针对于高效地访问内存是非常必要的，而不是每次都要在内存中移动大量数据。
 为了进行底层操作并获得最佳性能，我们需要直接访问内存位置，就像 C 和其他底层语言一样。这就是指针的用途。Jai 采用了 C 的指针模型，允许在代码中的任何地方使用指针。Jai 没有像 C++ 那样的智能指针。
 ## 10.1 什么是指针？
-??
-从版本 1.0.65（2023 年 6 月 4 日）开始：你现在可以使用后缀 .* 显式解引用指针，而不是使用前缀 <<。这看起来稍微不那么丑陋，需要的括号更少，并且在没有括号和花括号的 'if' 语句中不会导致解析问题。我们仍将在一段时间内支持 unary <<，但计划最终逐步淘汰它。由 << 和 .* 生成的 Code_Nodes 是无法区分的。
+
+取址与解引用：`*var` 取变量地址得到指针；`ptr.*` 解引用读取指针指向的值。历史上曾用前缀 `<<` 解引用（`<< ptr`），从版本 1.0.65（2023 年 6 月 4 日）起，后缀 `.*` 成为推荐写法：括号需求更少，也不会在无括号/无花括号的 `if` 语句中引发解析问题。前缀 `<<` 在过渡期内仍被支持，但计划最终淘汰；二者生成的 Code_Node 等价。新代码应优先使用 `.*`。
 
 示例：
 
-        a := 5;
-        b := *a;
-        c := b.*;
+```jai
+a := 5;
+b := *a;   // b 指向 a
+c := b.*;  // c = 5，解引用
+```
 
 一个变量的指针包含该变量的内存地址，它 _指向_ 该变量。因此，它是一个内存位置的引用，该位置可以位于栈上或堆上（参见 § 4D）。如果 var 是变量，那么指向 var 的指针 ptr 写法如下：
 
@@ -45,39 +47,39 @@ main :: () {
     b : *int;     // (1A) 声明：b 是一个指向整数的指针。
     b = *a;       // (1B) 初始化指针：让 b 指向 a。
     print("Value of a is %, address of a is %\n", a, *a);
-    print("Value b points to is %, which is located at address of a: %\n", << b, b);
+    print("Value b points to is %, which is located at address of a: %\n", b.*, b);
     // (2) => Value b points to is 42, which is located at address of a: 54_8d14_fb50
     print("Type of b is %\n", type_of(b)); // (3) => Type of b is *s64
 
     c := *a; // (4)
-    print("Value c points to is %, which is located at address of a: %\n", << c, c);
+    print("Value c points to is %, which is located at address of a: %\n", c.*, c);
     // => Value c points to is 42, which is located at address of a: 54_8d14_fb50
-    << c = 108; // (4B)
-    print("Value c points to is now %\n", << c); // => Value c points to is now 108
+    c.* = 108; // (4B)
+    print("Value c points to is now %\n", c.*); // => Value c points to is now 108
  
     // null 指针：
     d: *u32; // (5)
     print("Value of d is %\n", d); // => Value of d is null
-    // print("d is %\n", << d); // => 程序在运行时崩溃!
+    // print("d is %\n", d.*); // => 程序在运行时崩溃!
     print("Type of null is %\n", type_of(null)); // (6) => Type of null is *void
    
     // void 指针：
     ptr: *void; // (7)
     print("ptr contains %\n", ptr); // => ptr contains null
-    print("Value ptr is %\n", << ptr); // => Value ptr is void
+    print("Value ptr is %\n", ptr.*); // => Value ptr is void
    
     // (8) 指针的指针：
     a2: int = 3;
     b2: *int = *a2;
     c2: **int = *b2;
     d2: ***int = *c2;
-    print("%\n", << << << d2); // => 3 - 打印出 a2 的值，即 3
+    print("%\n", d2.*.*.*); // => 3 - 打印出 a2 的值，即 3
 
     // New:
     n := New(int);      // (9)
     print("%\n", n);    // => 1d3_156b_0080
     print("%\n", type_of(n));    // (10) => *s64
-    print("%\n", << n); // => 0
+    print("%\n", n.*); // => 0
     free(n);            // (11)
 }
 
@@ -99,17 +101,17 @@ Value ptr is void
 ```
 在第(1A-B)行中，我们首先声明然后初始化一个指向int的指针。b包含变量a的内存地址，在这个例子中是9e_02cf_f898（这个值每次执行都会变化）。
 
-要获取指针指向的值（通常称为_解引用_指针），使用<<符号在指针上，像在C中一样（见第(2)行）：
+要获取指针指向的值（通常称为_解引用_指针），在指针上使用后缀 `.*`（见第(2)行）；旧写法前缀 `<< ptr` 仍兼容，但新代码请用 `ptr.*`：
 
 ```jai
-val = << ptr;   
+val = ptr.*;    // 等价于旧写法 val = << ptr;
 ```
 在某些情况下，使用指针本身时会自动进行解引用，以简化语法。
 从第(3)行可以看出，b的类型是`*s64`。
 在第(4)行可以看出，这种类型可以用更短的:=符号推断出来。我们还看到在第(4B)行中，可以通过使用解引用运算符作为左操作数来更改值：
 
 ```jai
-<< ptr = new_val;   
+ptr.* = new_val;   // 旧写法：<< ptr = new_val;
 ```
 指针指向的地址值被更改，但指针所包含的地址保持不变。
 
@@ -131,9 +133,9 @@ New在堆上分配内存，因此你必须自己释放它，如第(11)行所示�
 *void可以转换为任何类型，其功能与C中相同。
 
 取一个指针然后解引用会相互抵消：
-```
+```jai
 a : int = 5;
-b := <<*a; // b也具有值5
+b := (*a).*; // b也具有值5
 ```
 
 一些语言（如Java）使用_引用_而不是指针。引用用于用另一个名称引用一个已存在的变量，而指针用于存储变量的地址。Jai没有引用，只有值和指针。
@@ -143,7 +145,7 @@ b := <<*a; // b也具有值5
 
 ```jai
     d2: ***int = *c2;
-    print("%\n", << << << d2); // => 3，a2的值
+    print("%\n", d2.*.*.*); // => 3，a2的值
 ```
 ## 10.3 解引用空指针
 **危险区域：尝试解引用空指针会导致程序在运行时崩溃。**  
@@ -162,7 +164,7 @@ main :: () {
     // print("%\n", c);    // (1) => null
     // assert(c != null);  // (2) => 断言失败!
 
-    print("%\n", << c);    // (3) 程序可以编译但运行时崩溃并打印堆栈跟踪
+    print("%\n", c.*);    // (3) 程序可以编译但运行时崩溃并打印堆栈跟踪
 }
 
 // #run main();             // (4)
@@ -170,7 +172,7 @@ main :: () {
 
 在 Windows 上运行上述程序会得到以下输出：
 
-```
+```text
 程序崩溃。打印堆栈跟踪：
 handle_exception                  c:\jai\modules\Runtime_Support_Crash_Handler.jai:211
 ... (跳过操作系统内部过程)
@@ -185,7 +187,7 @@ main                              d:\Jai\The_Way_to_Jai\examples\10\10.2_derefer
 调用 `get_s64_from_void_pointer` 告诉你问题出在哪里。
 
 在 Linux 上你会得到以下输出：
-```
+```text
 段错误。错误地址是 0x0，来自 0x234f01。
 ./10(get_s64_from_void_pointer_700001078+0xf1) [0x234f01]
 ./10(print_integer_700001391+0x271) [0x225d21]
@@ -207,7 +209,7 @@ main                              d:\Jai\The_Way_to_Jai\examples\10\10.2_derefer
 或者更好的方法是使用 `assert`，如第 (2) 行所示：
 这会输出：  
 
-```
+```text
 d:/Jai/The_Way_to_Jai/examples/10/10.2_dereference_a_null_pointer.jai:9,3: 断言失败!
 
 堆栈跟踪：
@@ -220,7 +222,7 @@ d:/Jai/The_Way_to_Jai/examples/10/10.2_dereference_a_null_pointer.jai:9: main
 更聪明的方法是使用 #run main() 在编译时运行程序，如第 (4) 行所示。
 这给了你几乎与运行时崩溃时相同的输出，但现在只有你能看到它 ;-），并且你也能得到相同的信息：
 
-```
+```text
 此崩溃发生在编译期执行 Workspace #2 期间，因此可能是用户级程序中的错误，而不是编译器的错误。
 
 以下是用户级程序的堆栈跟踪：
@@ -239,12 +241,12 @@ get_s64_from_void_pointer (c:/jai/modules/Basic/Print.jai:152,23)
 main :: () {
   a := New(int);
   print("%\n", a);    // => 14a_f407_6710
-  print("%\n", << a); // => 0
-  << a = 5;
-  print("%\n", << a); // => 5
+  print("%\n", a.*); // => 0
+  a.* = 5;
+  print("%\n", a.*); // => 5
 
   free(a);            // (1)
-  print("%\n", << a); // => 5
+  print("%\n", a.*); // => 5
   print("%\n", a);    // => 14a_f407_6710
   a = null;           // (2)
   print("%\n", a);    // => null
@@ -255,7 +257,7 @@ main :: () {
 
 ## 10.5 指针类型转换
 因为指针类型与其他类型一样，你可以将一个指针变量转换为指针类型，如下所示：
-```
+```jai
 ptr1 := cast(*int) ptr;
 ```
 

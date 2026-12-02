@@ -7,7 +7,7 @@ section: Primer 专题
 
 Jai 将所有类型信息存储在每个编译程序的数据段中。可以像这样查看：
 
-```cpp
+```jai
 for _type_table {
     // 它是一个迭代器，正在检查的类型。it_index 是迭代索引，it 是一个整数
     print("%:\n", it_index);
@@ -18,7 +18,7 @@ for _type_table {
 
 所有结构体、函数和枚举都提供了完整的内省数据。例如，一个过程可能看起来像这样：
 
-```cpp
+```jai
 print("% (", info_procedure.name);
 for info_procedure.argument_types {
     print_type(it);
@@ -30,7 +30,7 @@ print_type(info_procedure.return_type);
 
 前面的代码可能打印出类似 `get_name(id : uint32) -> string` 的内容。一个枚举可以像这样查看：
 
-```cpp
+```jai
 Hello :: enum u16 {
     FIRST,
     SECOND,

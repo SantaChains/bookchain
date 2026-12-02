@@ -233,22 +233,22 @@ main :: () {
     bob.name = "Robert";           
     bob.age = 42;
     print("%\n", bob);             // (3) => 2d1_e8d2_c100
-    print("%\n", << bob);          // (4) => {"Robert", 42}
+    print("%\n", bob.*);          // (4) => {"Robert", 42}
 
     ps := New(Person);
     defer free(ps);                // (5B)
-    << ps = .{"Jim", 67};          // (5C)
-    print("%\n", << ps);           // => {"Jim", 67}
+    ps.* = .{"Jim", 67};          // (5C)
+    print("%\n", ps.*);           // => {"Jim", 67}
 }
 ```
-在行 (1) 中我们使用 New 来在堆上创建我们的结构体变量。行 (2) 表示变量现在是一个指向堆中某个位置的指针，类型为 *Person。这就是为什么在行 (3) 中打印的是地址。要打印出值，现在必须解引用 << 变量，见行 (4)。  
+在行 (1) 中我们使用 New 来在堆上创建我们的结构体变量。行 (2) 表示变量现在是一个指向堆中某个位置的指针，类型为 *Person。这就是为什么在行 (3) 中打印的是地址。要打印出值，现在必须用后缀 `.*` 解引用变量，见行 (4)。  
 此外，由于分配是在堆上进行的，记得使用 `free` 来释放内存，如行 (5A) 和 (5B) 所示，Jai 在你忘记时不会发出警告！结构体字面量记法可以像 (5C) 那样使用，但我们必须解引用因为它是一个指针。
 
 为什么要在堆上使用结构体？  
 栈的大小是有限的。如果你的程序需要大量结构体，最好使用堆。但为了更快的内存管理：尽可能将结构体按值存储（即在栈上）。
 
 > 模块 _Basic_ 还包含一个过程 `Dynamic_New`，它类似于 New，但可以在编译期不知道类型时使用：
-```
+```jai
 z := Dynamic_New(T);  
 defer free(z);
 ```
@@ -286,8 +286,8 @@ main :: () {
     c.next = null; // 当前链表结束于此
 
     print("Our list is: %\n", lst); // => Our list is: 1e0_7637_0080        
-    print("Our << list is: %\n", << lst); 
-    // => Our << list is: {0, 1e0_7637_0090}
+    print("Our list is: %\n", lst.*); 
+    // => Our list is: {0, 1e0_7637_0090}
 
     print("List data is % -> % -> % -> % \n", lst.data, a.data, b.data, c.data); 
     // => List data is 0 -> 12 -> 24 -> 36
@@ -537,7 +537,7 @@ main :: () {
     rob := *bob;        // (1)
     print("rob is %\n", rob);   // => rob is 8d_425b_fe20
     print("The type of rob is %\n", type_of(rob)); // => The type of rob is *Person
-    print("The value rob points to is %\n", << rob); 
+    print("The value rob points to is %\n", rob.*); 
     // => The value rob points to is {"Robert", 42, {64.139999, -21.92}}
 
     // 第二个示例：
@@ -551,7 +551,7 @@ main :: () {
 //    ptr = *e;               // (4) ptr 是指向 e 的指针 - 初始化
     // 更短的写法：
     ptr := *e;                // (5)
-    print("e's value is: %\n", << ptr); // => e's value is: {349825645}
+    print("e's value is: %\n", ptr.*); // => e's value is: {349825645}
 }
 ```
 
@@ -599,7 +599,7 @@ main :: () {
 （关于填充的详细解释，请参见 [C 中的结构体填充](https://www.javatpoint.com/structure-padding-in-c)）
 ## 12.12 使用 using 使内模块中的定义可见
 创建一个名为 TestInside 的模块，内容如下：
-```
+```jai
 Struct1 :: struct {
     number: int;
 }
@@ -607,7 +607,7 @@ Struct1 :: struct {
 （你可以通过在 c:\jai\modules 或 d:\jai\The_Way_To_Jai\my_modules 中创建 TestInside.jai 文件，并使用 -import_dir "d:\jai\The_Way_To_Jai\my_modules" 编译来实现此操作。）
 
 同时创建一个名为 TestScope 的模块，内容如下：
-```
+```jai
 #import "TestInside";
 ```
 
@@ -627,7 +627,7 @@ main :: () {
 这会得到错误 `Error: Undeclared identifier 'Str'`。原因是 Struct1 的定义进入了模块 TestScope 的 #scope_module 中，并且在我们的程序中不可见。  
 
 如果你想让 `Struct1` 在程序中可见，将 TestScope 的内容更改为：  
-```
+```jai
 using TestInside :: #import "TestInside"; 
 ```
 

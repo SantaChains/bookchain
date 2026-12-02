@@ -26,7 +26,7 @@ main :: () {
 ```
 
 运行时输出如下：
-```
+```text
 Hello, Sailor from Jai!
 n is 42
 ```

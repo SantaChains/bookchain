@@ -7,8 +7,8 @@ section: 上手环境
 
 ## 2.1 打开 Jai 编译器工具包
 
-截至本书写作时，Jai 仍处于封闭测试阶段（2026 年 1 月）。
-小组成员可以下载编译器作为“原始”zip 文件（大小约 ±447 MB）。
+截至 2026 年 12 月，Jai 仍处于邀请制封闭测试阶段，未公开下载。
+beta 成员可以下载编译器作为“原始”zip 文件（压缩包大小随版本变化，下文 447 MB 为历史快照）。
 解压此文件后会显示以下内容：
 
 ![Jai 文件夹结构](/docs/jai/images/jai_folder.png)
@@ -29,7 +29,7 @@ section: 上手环境
 使用以下命令在临时文件夹中解压 zip 文件：
 
     - 在 Windows 上：右键点击文件并选择“全部解压” 
-    - 在 Linux/macOS（或 Windows 上的 WSL2）上：在终端中使用 tar -xvf
+    - 在 Linux/macOS（或 Windows 上的 WSL2）上：在终端中使用 `tar -xvf`
 
 现在将 _jai_ 子文件夹完整复制到目标位置（我们称之为 _Jai 根文件夹_），如下所示：
 
@@ -91,7 +91,7 @@ Windows 是 Jai 的主要开发平台，因为大多数游戏首先都是为 Win
 ### 2.2.6 在 Linux 发行版上安装问题的解决方案
 在许多 64 位 Linux 平台（Mint、Ubuntu 等）上启动 Jai 编译器时会出现以下错误信息：
 
-```
+```text
 在工作区 1 ("First Workspace")：
 /etc/jai/modules/POSIX/libc_bindings.jai:243,20: 错误：/lib/i386-linux-gnu/libdl.so.2：动态库加载失败。错误代码 2，信息：没有这样的文件或目录
 
@@ -121,9 +121,8 @@ Windows 是 Jai 的主要开发平台，因为大多数游戏首先都是为 Win
 
 由于某种原因，当你请求 `libdl` 或 `librt` 或 `libpthread` 时，操作系统会指向 32 位版本而不是 64 位版本。
 
-根据 Discord 渠道的建议，解决这些问题只需安装 **libc6-dev-amd64**。  
-这可以通过在终端中执行以下命令完成：  
-```
+根据社区建议，这类 32/64 位 ELF 类错误通常是缺少 64 位 C 开发库导致。在 Debian/Ubuntu 上可尝试安装 `libc6-dev-amd64`（包名随发行版版本可能调整，请以实际报错与发行版文档为准）：  
+```text
 1) sudo apt-get update -y
 2) sudo apt-get install -y libc6-dev-amd64
 ```
@@ -146,7 +145,7 @@ Windows 是 Jai 的主要开发平台，因为大多数游戏首先都是为 Win
 备注：在 Windows 上我们始终使用一个终端窗口，该窗口集成了最新的 Powershell 命令。
 ### 2.3.1 不同编辑器概述
 
-1) **vim**: [Jai.vim](github.com/rluba/jai.vim): 为 Jai 编程语言提供 Vim 语法高亮。  
+1) **vim**: [Jai.vim](https://github.com/rluba/jai.vim): 为 Jai 编程语言提供 Vim 语法高亮。  
      
 2) **Emacs**:  [Jai-mode.el](https://github.com/krig/jai-mode/blob/master/jai-mode.el)
 
@@ -158,7 +157,7 @@ Windows 是 Jai 的主要开发平台，因为大多数游戏首先都是为 Win
 安装 [JaiTools 插件](https://packagecontrol.io/packages/JaiTools) 提供了一个简单的构建系统。  
 激活构建系统的方法如下：
 - 从菜单选择：工具 / 构建系统 / 新建构建系统。在构建文件中复制以下内容，并保存为 *jai.sublime-build*：  
-```
+```json
 {
 	"cmd": ["jai", "$file"],
 	"selector" : "source.jai",
@@ -171,8 +170,8 @@ Windows 是 Jai 的主要开发平台，因为大多数游戏首先都是为 Win
 
 此插件的源代码如下：[RobinWragg/JaiTools](https://github.com/RobinWragg/JaiTools)。它为 Jai 语言提供语法高亮、自动补全和跳转到符号/任意位置功能。 
 
-5) **Visual Studio Code**: (参见 § 2.2.2)
-Iain King: [The Language - Visual Studio Marketplace - v0.0.86](https://marketplace.visualstudio.com/items?itemName=onelivesleft.the-language) – 
+5) **Visual Studio Code**: (参见 § 2.3.2)
+Iain King: [The Language - Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=onelivesleft.the-language) – 
 
 
 6) **语言服务器**:	
@@ -184,13 +183,11 @@ Iain King: [The Language - Visual Studio Marketplace - v0.0.86](https://marketpl
 jai_lsp 版本与 [此](https://github.com/Sl3dge78/jai-lsp-vscode) VS Code 插件配合使用，该插件需通过 .vsix 文件安装。
 两个 GitHub 文件夹都包含设置客户端和服务器的说明。  
 
-一个旧的 Visual Studio 插件存在：
-7) **Visual Studio**: [Jai Revolution](https://inductive.no/jai/jai-revolution/) 
-   由 Inductive AS 开发的 Visual Studio 2013 / 2015 插件，发布于 2015 年
-  语法高亮。 
-  无法在 VS 2017 中安装。希望在 Jai 发布时会有新版本。 
+7) **Visual Studio**: [Jai Revolution](https://inductive.no/jai/jai-revolution/) 是 Inductive AS 为 Visual Studio 2013 / 2015 开发的旧插件（2015 年发布），仅提供语法高亮，无法在 VS 2017 及更高版本中安装，已基本废弃。
 
-目前我推荐使用 VSCode 插件，因为它可能功能最全面。Sublime-Text 插件也很不错。
+此外存在一个完全用 Jai 编写的编辑器 **Focus**（开源、活跃维护，支持 Windows/macOS/Linux），见 [focus-editor.dev](https://focus-editor.dev/)。
+
+目前推荐优先使用 VSCode 插件或 Focus 编辑器；Sublime Text 插件也可用。各插件的成熟度随 beta 版本变化，以仓库当前状态为准。
 ### 2.3.2 使用 Visual Studio Code 插件
 
 Visual Studio Code（VSCode）是当今最流行的程序员编辑器之一，可以从 [VSCode](https://code.visualstudio.com/) 安装，它提供了大量基础功能（代码折叠、括号匹配、行号显示等）以及众多扩展。

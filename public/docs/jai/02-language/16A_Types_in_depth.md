@@ -37,18 +37,18 @@ Any 是一种类型安全的 void 指针版本。
 
 main :: () {
     x: Any = 3.0; 
-    print("x contains this float: %\n", << cast(*float) x.value_pointer); // (0A)
+    print("x contains this float: %\n", (cast(*float) x.value_pointer).*); // (0A)
     // => x contains this float: 3
     x = "foo";
-    print("now x contains this string: %\n", << cast(*string) x.value_pointer); // (0B)
+    print("now x contains this string: %\n", (cast(*string) x.value_pointer).*); // (0B)
     // => now x contains this string: foo
 
     n: s32 = 5;
     a: Any = n;
-    print("a's Type_Info is: %\n", << a.type); // (1) => a's Type_Info is: {INTEGER, 4}
+    print("a's Type_Info is: %\n", a.type.*); // (1) => a's Type_Info is: {INTEGER, 4}
     print("a's type is: %\n", a.type.type); // => a's type is: INTEGER
     print("a's value_pointer is: %\n", a.value_pointer); // => c3_2d9c_f844
-    print("The value inside a's value_pointer is: %\n", << cast(*s32) a.value_pointer);  // (0C)
+    print("The value inside a's value_pointer is: %\n", (cast(*s32) a.value_pointer).*);  // (0C)
     // => The value inside a's value_pointer is: 5
 
     if  a.type.type == {        // (2)
@@ -58,10 +58,10 @@ main :: () {
 }
 ```
 如（1）行及之后所示，如果 a 是 Any 类型的变量，那么 Any 中存储的类型是：  
-`<< a.type`，例如：{INTEGER, 4} 或 {STRUCT, 48}  
+`a.type.*`，例如：{INTEGER, 4} 或 {STRUCT, 48}  
 `a.type.type` 会给你类型，如 INTEGER 或 STRUCT；这是从 Type_Info_Tag 中的成员值。  
 如果 Type1 是 Any 中包含的变量的类型，那么：  
-`<< cast(*Type1) a.value_pointer` 会给你它包含的值（0A-C）。
+`(cast(*Type1) a.value_pointer).*` 会给你它包含的值（0A-C）。
 
 我们可以使用 if/else 或 if/case 来测试 a.type.type，如（2）行所示。  
 但 Type_Info 是什么？
@@ -120,7 +120,7 @@ Type_Info_Integer :: struct {
 
 main :: () {
     // type_info():
-    typ1 := << type_info(float64); // (3)
+    typ1 := type_info(float64).*; // (3)
     print("float64 的类型信息是 %\n", typ1); // => float64 的类型信息是 {{FLOAT, 8}}
     print("typ1 的类型是 %\n", typ1.type); // => typ1 的类型是 FLOAT
    
@@ -138,11 +138,11 @@ main :: () {
 
     print("\n");
     z_info :=  get_field(type_info(Vector3), "z");   // (3)
-    print("z 的 Type_Info_Struct_Member 是 %\n", <<z_info);
+    print("z 的 Type_Info_Struct_Member 是 %\n", z_info.*);
     // => z 的 Type_Info_Struct_Member 是 {name = "z"; 
     // type = 7ff7_1e05_1b18; offset_in_bytes = 8; flags = 0; notes = []; offset_into_constant_storage = 0; }
 
-    typ2 := << type_info(Vector3);      // (4)
+    typ2 := type_info(Vector3).*;      // (4)
     print("Vector3 的类型信息是 %\n", typ2); // => 
     // => Vector3 的类型信息是 {info = {STRUCT, 12}; name = "Vector3"; 
     // specified_parameters = []; members = [{name = "x"; type = 7ff6_21db_41b0; offset_in_bytes = 0; 
@@ -154,7 +154,7 @@ main :: () {
     // textual_flags = 0; polymorph_source_struct = null; initializer = null; 
     // constant_storage.count = 0; constant_storage.data = null; }
     print("typ2 的类型是 %\n", typ2.type); // => typ2 的类型是 STRUCT
-    tis := << cast(*Type_Info_Struct) Vector3;   // (5)
+    tis := (cast(*Type_Info_Struct) Vector3).*;   // (5)
     print("从 tis 获取的信息是 %\n", tis);
     // => 从 tis 获取的信息是 {info = {STRUCT, 12}; name = "Vector3"; ...
 }
@@ -168,9 +168,9 @@ main :: () {
 
 `get_field` 函数（参见第 (3) 行）可以为你提供指定字段的详细信息。  
 它在用于结构体时特别有用。
-类型信息通常在多态过程（见第22节）中用于测试$T参数的类型。如果你在任何Type1上调用`<< type_info(Type1)`，它将为你提供该类型的所有信息，这可能相当多（见第4行及后续）。  
+类型信息通常在多态过程（见第22节）中用于测试$T参数的类型。如果你在任何 Type1 上调用 `type_info(Type1).*`，它将为你提供该类型的所有信息，这可能相当多（见第4行及后续）。  
 对于结构体，可以通过显式执行  
-`<< cast(*Type_Info_Struct)` 获取相同的信息，如第5行所示。
+`(cast(*Type_Info_Struct) Vector3).*` 获取相同的信息，如第5行所示。
 ## 16.4 其他有用的查看类型信息的方法
 
 ## 16.4.1 检查枚举是否为 #specified
@@ -323,7 +323,7 @@ Patient is NOT a subclass of Person
 * **#type_info_procedures_are_void_pointers** ：在带有该指令的结构体中，过程不会在运行时保留其信息。  
 
 同样的效果也可以通过编译器标志来实现，例如：  
-```
+```jai
 #run compiler_set_type_info_flags(NoThing, .NO_TYPE_INFO);
 #run compiler_set_type_info_flags(Bundle_B, .PROCEDURES_ARE_VOID_POINTERS);
 ```  

@@ -50,14 +50,14 @@ _一些示例：_
 > .dll（或 .so）文件必须复制到 Jai .exe 旁边 
 
 然后你声明从该库中你想要使用的函数（它们的签名），例如：
-```
+```jai
 LZ4_compressBound :: (inputSize: s32) -> s32    #foreign lz4;
 LZ4_compress_fast :: (source: *u8, dest: *u8, sourceSize: s32, maxDestSize: s32, acceleration: s32)  
  -> s32  #foreign lz4;
 LZ4_sizeofState :: () -> s32    #foreign lz4;
 ```
 你也可以给它们在 Jai 代码中使用的新名称，如下所示：
-```
+```jai
 compress_bound :: (inputSize: s32) -> s32 #foreign lz4 "LZ4_compressBound";
 compress_fast :: (source: *u8, dest: *u8, sourceSize: s32, maxDestSize: s32, acceleration: s32)  
  -> s32 #foreign lz4 "LZ4_compress_fast";
@@ -204,7 +204,7 @@ Windows 上的 dll 需要一个导入库（.lib）来进行链接。这个导入
 
 7) 运行前一步生成的可执行文件  
 在终端中输入 `29`。这会显示：
-```
+```text
 11
 121.8
 ```

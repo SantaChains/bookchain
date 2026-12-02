@@ -25,7 +25,7 @@ Jai 是一种 **提前编译（AOT）、命令式、静态** 且 **强类型** �
 
 1. 编译器是用 C++ 编写的。Jai 没有头文件，也没有前向声明。此外，构建过程可以从语言内部控制，所有平台的构建过程相同（见 §30）；不需要 make 文件或其他外部构建系统。Jai 具有广泛的编译期元编程功能，甚至可以运行编译期程序（见 §3.2.4）。它还支持编译期多态（见 §22-23），并拥有强大的宏系统（见 §26.5）。
 
-目标是将 100 万行代码编译在 \< 1 秒内（从头开始，不使用增量构建）。根据 beta 0.0.045 的 CHANGELOG，使用 x64 后端时，编译器的官方编译速度为每秒 250,000 行代码（以 Sokoban 风格游戏 _Order of the Sinking Star_ 作为基准）。
+目标是将 100 万行代码编译在 \< 1 秒内（从头开始，不使用增量构建）。早期 beta（0.0.045，2022 年）CHANGELOG 记录，使用 x64 后端时以 Sokoban 风格游戏 _Order of the Sinking Star_ 为基准，编译速度约为每秒 250,000 行；上述数字来自项目目标与社区非正式报告，非标准化基准。
 
 2. 对优化和性能特性的显式控制：例如内联代码（见 §17.8）和 LLVM 优化（见 §30.4.8）。Jai 也有效使用指针，并具有隐式上下文系统来切换内存分配方案。对于简单的串行代码（标量值的数学运算），Jai 的速度几乎等同于 C。对于 SIMD 处理，生成的代码比 C 慢 4-8%（见 [Benchmarks](https://github.com/Jai-Community/Jai-Community-Library/wiki/Snippets-and--Benchmarks#benchmarks)）。
 
@@ -83,28 +83,20 @@ Jai 显然属于 C 家族的语言，与 C++、Objective C、Java、C# 等语言
 ## 1.3 Jai 的性能  
 Jai 是基于一些概念构建的，这些概念保证了高性能。  
 
-2022 年 12 月 28 日，Daniel Tan 发布了第一个基准测试，比较了他用纯 Jai 编写的最新国际象棋引擎 Ceij 与 C++ 引擎 Stockfish（https://github.com/Jai-Community/Jai-Community-Library/wiki/Snippets-and--Benchmarks#benchmarks）。他发现 Jai 版本的速度比 C++ 慢大约 20%。当将一些 SIMD 汇编代码替换为纯 C 代码后，Ceij 的速度仅比 Stockfish 慢 5%。  
-在手动优化了 #asm 块之后，代码的速度现在与 Stockfish 完全相同。  
-结论：编写良好的 Jai 代码可以与 C 代码的速度一样快。
+2022 年 12 月，Daniel Tan 发布过一个早期基准：用纯 Jai 编写的国际象棋引擎 Ceij 对比 C++ 引擎 Stockfish（[社区基准页](https://github.com/Jai-Community/Jai-Community-Library/wiki/Snippets-and--Benchmarks#benchmarks)）。最初 Jai 版本约慢 20%，替换部分 SIMD 汇编后差距缩小到约 5%，再经手工优化 `#asm` 块后基本持平。这是 2022 年的单点历史案例，不代表当前 beta 的通用性能；总体结论仍是：编写良好、控制好内存布局与内联的 Jai 代码可以接近 C 的速度。
 ## 1.4 Jai 发展历程中的几个阶段
 
-启动 Jai 开发的视频演讲名为：_关于一种用于游戏的新编程语言的想法_，发布于 2014 年 9 月 17 日 **(**[https://www.youtube.com/watch?v=TH9VCN6UkyQ&index=1&list=PLmV5I2fxaiCKfxMBrNsU1kgKJXD3PkyxO](https://www.youtube.com/watch?v=TH9VCN6UkyQ&index=1&list=PLmV5I2fxaiCKfxMBrNsU1kgKJXD3PkyxO))。  
-2017 年 4 月，Blow 在 Reboot Development 2017 上展示了该语言的一个小型演示，名为 ["Making Game Programming Less Terrible"](https://www.youtube.com/watch?v=gWv_vUgbmug)(https://www.youtube.com/watch?v=gWv\_vUgbmug)。  
-2018 年 1 月，发布了一段状态更新视频 ([https://www.youtube.com/watch?v=rFaBs-CUX5w](https://www.youtube.com/watch?v=rFaBs-CUX5w))。  
+启动 Jai 开发的视频演讲名为：_关于一种用于游戏的新编程语言的想法_，发布于 2014 年 9 月 17 日（[演讲视频](https://www.youtube.com/watch?v=TH9VCN6UkyQ&index=1&list=PLmV5I2fxaiCKfxMBrNsU1kgKJXD3PkyxO)）。  
+2017 年 4 月，Blow 在 Reboot Development 2017 上展示了该语言的一个小型演示，名为 ["Making Game Programming Less Terrible"](https://www.youtube.com/watch?v=gWv_vUgbmug)。  
+2018 年 1 月，发布了一段状态更新视频 ([链接](https://www.youtube.com/watch?v=rFaBs-CUX5w))。  
 2018 年 3 月，Jai 被提供给 Blow 的几位亲密同事。  
 2019 年初，Blow 解散了编译器团队，因为他们不理解 Jon 对 Jai 的意图（他们希望更早地开放它）。
 
-一个 _封闭的 beta 测试计划_（编译器/文档发送给有限数量的人）于 2019 年 12 月 21 日启动：这是第一个有 10 人的 beta 测试。2020 年 4 月：20 人。  
-这个测试在 2020 年 10 月 25 日达到版本 0.0.30。2020 年 11 月：40 人。2021 年 1 月 1 日发布 beta 37，有 51 名参与者。  
-2021 年 12 月 24 日，发布 beta 100，约有 100 名 beta 用户。  
-引入了一种新的 _传递邀请_ 方式来扩大 beta 用户群：2022 年 5 月，beta 达到版本 0.1.025，扩展到约 200 名用户。  
-2022 年 8 月，beta 达到版本 0.1.036，扩展到约 250 名用户。  
-2023 年 1 月 26 日，beta 达到版本 0.1.054，扩展到约 362 名用户。  
-2025 年 12 月，beta 达到版本 0.2.024，约有 800 名开发者。
+一个 _封闭的 beta 测试计划_（编译器/文档发送给有限数量的人）于 2019 年 12 月 21 日启动，首批 10 人；此后通过邀请制逐年扩大，2022 年中约 200 人，2023 年初约 362 人，2025 年 12 月约 800 名开发者。版本号与人数的逐月流水账属于历史快照，不再逐条罗列；最新可查预览版本与生态现状见末章 [92A](/jai/10-roadmap/92A_Status_2026-12.md)。
 
-在 2014-2018 年期间，Jonathan Blow 经常制作关于 Jai 开发的教育视频概述（一系列关于该语言的演讲/演示在此：[Jonathan Blow - YouTube](https://www.youtube.com/user/jblow888/videos)），并通过问答和邮件获取反馈。在封闭 beta 期间，Blow 转而制作关于编译器和游戏开发的视频，并主要通过邮件获取用户反馈，也通过视频问答会。 
+在 2014-2018 年期间，Jonathan Blow 经常制作关于 Jai 开发的教育视频概述（一系列关于该语言的演讲/演示在此：[Jonathan Blow - YouTube](https://www.youtube.com/@jblow888/videos)），并通过问答和邮件获取反馈。在封闭 beta 期间，Blow 转而制作关于编译器和游戏开发的视频，并主要通过邮件获取用户反馈，也通过视频问答会。
 
-Jai 的健壮性和可用性通过正在用 Jai 开发的 Sokoban 游戏进行了广泛测试（约 250,000 行代码），同时也通过 beta 用户完成的许多项目进行了测试。
+Jai 的健壮性和可用性通过正在用 Jai 开发的 Sokoban 游戏进行了广泛测试（约 25 万行代码），同时也通过 beta 用户完成的许多项目进行了测试。
 
 商业模式基于 Thekla 公司用 Jai 编写的商业游戏的发布，首部游戏是 _Order of the Sinking Star_。  
 
@@ -181,19 +173,6 @@ Jai 社区的维基页面位于：
 
 存在一个名为 [SB (Secret Beta)](https://discord.gg/wB52e2ND) 的 Discord 渠道，还有一个用于 [Twitch 流媒体](https://discord.com/invite/vVfYxhU) 的 Discord 渠道。
 
-## 1.8 Jai 的受欢迎程度
+## 1.8 社区规模与资源
 
-Blow 关于 Jai 设计和开发的视频非常受欢迎：观看次数从几千到 55,000，甚至第一段视频达到 229,000。
-
-**Reddit / Discord / Twitter JB / YouTube JB / Jai Community Library Wiki / SB**  
-（成员）（关注者）（订阅者）/（观看 - 收藏）  
-2022 年 2 月 25 日：**1.4 K /** / 122.4 K / **62.3 K / 40 - 129**  
-2022 年 5 月 21 日：**1.4 K / 199 /** 122.3 K / **62.3 K / 42 - 151**  
-2022 年 7 月 4 日：**1.5 K / 236 /** 122.6 K / **63.7 K / 46 – 177 / 45**  
-2022 年 7 月 27 日：**1.6 K / 255 /** 123 K / **64.3 K / 48 – 186 / 49**  
-2022 年 11 月 13 日：Discord 上有 300 人  
-2022 年 12 月 12 日：有 328 人加入封闭测试版  
-2023 年 1 月 2 日：有 349 人加入封闭测试版  
-2023 年 2 月 21 日：Reddit 订阅者：1762  
-2023 年 6 月 20 日：有 550 人加入封闭测试版  
-2025 年 12 月 12 日：有 800 人加入封闭测试版
+Blow 关于 Jai 设计和开发的视频长期受到关注，早期讲解视频播放量达数十万。社区规模的逐月订阅/成员数字属于历史快照，此处不再罗列；当前可用的社区入口与一手资料见末章 [92A](/jai/10-roadmap/92A_Status_2026-12.md) 的资源表。

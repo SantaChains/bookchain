@@ -173,7 +173,7 @@ main :: () {
 ## 52.2  使用 Raylib 的版本
 （关于 Raylib 的介绍：参见 § 35.1）
 
-`hopeforsenegal` 创建了多个漂亮的简单游戏，详见 [https://github.com/hopeforsenegal/SimpleGames-Jai]。这些游戏是用 Jai 编写的，并使用了一个 Jai 的 Raylib 模块封装。  
+`hopeforsenegal` 创建了多个漂亮的简单游戏，详见 [SimpleGames-Jai](https://github.com/hopeforsenegal/SimpleGames-Jai)。这些游戏是用 Jai 编写的，并使用了一个 Jai 的 Raylib 模块封装。  
 以下是该集合中的 Pong 游戏版本。
 
 参见 *52.2_jai_raylib_pong.jai*:

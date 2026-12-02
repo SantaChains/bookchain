@@ -8,7 +8,7 @@ section: 实战项目
 
 这是一个控制台游戏。程序会随机选择一个小于某个最大值（例如 100）的数字。玩家输入一个介于 0 和 100 之间的整数。程序会告诉玩家这个数字是太高还是太低，当玩家猜中正确数字时，还会显示猜了多少步。  
 以下是程序与玩家之间的交互示例：  
-```
+```text
 ivo@DESKTOP-KN14QQK:~/jai*projects$ ./guessing_game  
 Guess a number between 1 and 100: 75  
 75 is too high  
@@ -75,7 +75,7 @@ play :: (game: *Game) {
     while !game.done {
         guess := ask_guess_multi(game.high);
         report(game, guess);
-        <<game = update(game, guess);
+        game.* = update(game, guess);
         // Could reset_temporary_storage() here.
     }
 }
@@ -199,7 +199,7 @@ play :: (game: *Game) {
     while !game.done {
         guess := ask_guess_multi(game.high);
         report(game, guess);
-        <<game = update(game, guess);
+        game.* = update(game, guess);
         // Could reset_temporary_storage() here.
     }
 }
